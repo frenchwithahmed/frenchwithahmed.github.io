@@ -930,6 +930,8 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 @keyframes gpop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 @keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.cheer,.cf,.spk,.gopt.ok,.gopt.bad{animation-duration:.01s!important}.cf,.spk{display:none}}
+.ghint{margin:12px 0;padding:12px 14px;border-radius:14px;background:#FFF6DC;border:1.5px solid #F0D98A;color:#6B5316;font-weight:700;font-size:15px;line-height:1.6;animation:gpop .35s ease both}
+.gopt.dim:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -3749,16 +3751,67 @@ const GAME_ROUND = 8;
 const shuf = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 let _ac = null;
 const CHEER = {
-  ar:{ok:['أحسنت! 🎉','رائع! ⭐','ممتاز! 👏','برافو! 🌟','عمل جميل! 💫','إجابة صحيحة! ✨'],bad:['حاول مرة أخرى 💪','لا بأس، أنت تتعلم 🌱','قريب جداً! 🙂'],win:['نتيجة رائعة! 🏆','مذهل! أنت بطل! 🏆'],s3:'🔥 ثلاث إجابات متتالية!',s5:'🔥 خمس إجابات متتالية! مدهش!'},
-  fr:{ok:['Bravo ! 🎉','Super ! ⭐','Excellent ! 👏','Très bien ! 🌟','Magnifique ! 💫','Bonne réponse ! ✨'],bad:['Essaie encore 💪','Ce n’est pas grave, tu apprends 🌱','Presque ! 🙂'],win:['Résultat superbe ! 🏆','Incroyable ! Tu es un champion ! 🏆'],s3:'🔥 Trois bonnes réponses de suite !',s5:'🔥 Cinq de suite ! Bravo !'},
-  en:{ok:['Great job! 🎉','Awesome! ⭐','Excellent! 👏','Well done! 🌟','Brilliant! 💫','Correct! ✨'],bad:['Try again 💪','No worries, you are learning 🌱','Almost there! 🙂'],win:['Superb result! 🏆','Amazing! You are a champion! 🏆'],s3:'🔥 Three in a row!',s5:'🔥 Five in a row! Wow!'}
+  ar:{ok:['أحسنت! 🎉','رائع! ⭐','ممتاز! 👏','برافو! 🌟','عمل جميل! 💫','إجابة صحيحة! ✨','يا سلام! 🤩','ذكي جداً! 🧠','هذا هو المطلوب! 🎯','أنت تتألق! 🌈','فرنسيتك تتحسّن! 🇫🇷','ما شاء الله عليك! 🌹','إتقان! 💎','انطلاقة رائعة! 🚀','عين الصواب! ✅','موفّق! 🍀','أداء جميل! 🎶','واصل يا بطل! 🦸','تفكير سليم! 💡','لا أحد يوقفك! 🔥'],
+    fast:['سريع كالبرق! ⚡','إجابة في لمح البصر! 🚀','سرعة وصواب! ⚡'],
+    back:['عودة قوية! 💪','هكذا يتعلّم الأبطال من الخطأ! 🌱','أحسنت التصحيح! 🔄'],
+    retry:['نجحت في المحاولة الثانية! 💪','الإصرار يصنع النجاح! 🌟','التلميح نفع، أحسنت! 💡'],
+    last:['أنجزت آخر سؤال! 🏁','وصلت إلى خط النهاية! 🏁'],
+    hint:['ليست هذه، لكن معك تلميح! 💡','قريب! جرّب مرة أخرى 💪','فكّر من جديد، وضعت لك تلميحاً 🔍','لا تقلق، لديك فرصة ثانية! 🍀'],
+    bad:['لا بأس، أنت تتعلّم 🌱','الخطأ جزء من التعلّم 💛','تذكّر الجواب وستنجح المرة القادمة 🧠','قريب! لا تستسلم 🙂'],
+    win:['نتيجة رائعة! 🏆','مذهل! أنت بطل! 🏆','علامة كاملة! أنت نجم! 👑'],
+    t:{2:'🔥 إجابتان متتاليتان!',3:'🔥 ثلاث إجابات متتالية!',4:'🔥🔥 أربع متتالية! استمر!',5:'🔥 خمس متتالية! أنت مشتعل!',7:'🌋 سبع متتالية! لا يُصدَّق!',10:'👑 عشر متتالية! أنت أسطورة!'}},
+  fr:{ok:['Bravo ! 🎉','Super ! ⭐','Excellent ! 👏','Très bien ! 🌟','Magnifique ! 💫','Bonne réponse ! ✨','Formidable ! 🤩','Quel cerveau ! 🧠','En plein dans le mille ! 🎯','Tu brilles ! 🌈','Ton français progresse ! 🇫🇷','Du grand art ! 🎨','Impeccable ! 💎','Quel départ ! 🚀','Exact ! ✅','Belle réussite ! 🍀','Joli travail ! 🎶','Continue, champion ! 🦸','Bien réfléchi ! 💡','Rien ne t’arrête ! 🔥'],
+    fast:['Rapide comme l’éclair ! ⚡','Réponse en un clin d’œil ! 🚀','Vite et juste ! ⚡'],
+    back:['Quel retour ! 💪','C’est comme ça qu’on apprend de ses erreurs ! 🌱','Belle correction ! 🔄'],
+    retry:['Réussi au deuxième essai ! 💪','La persévérance paie ! 🌟','L’indice a servi, bravo ! 💡'],
+    last:['Dernière question réussie ! 🏁','Tu as passé la ligne d’arrivée ! 🏁'],
+    hint:['Pas celle-ci, mais voici un indice ! 💡','Presque ! Essaie encore 💪','Réfléchis encore, je t’aide avec un indice 🔍','Pas de souci, deuxième chance ! 🍀'],
+    bad:['Ce n’est pas grave, tu apprends 🌱','L’erreur fait partie de l’apprentissage 💛','Retiens la réponse, et la prochaine fois ce sera bon 🧠','Presque ! Ne lâche pas 🙂'],
+    win:['Résultat superbe ! 🏆','Incroyable ! Tu es un champion ! 🏆','Sans faute ! Tu es une star ! 👑'],
+    t:{2:'🔥 Deux de suite !',3:'🔥 Trois bonnes réponses de suite !',4:'🔥🔥 Quatre de suite ! Continue !',5:'🔥 Cinq de suite ! Tu es en feu !',7:'🌋 Sept de suite ! Incroyable !',10:'👑 Dix de suite ! Tu es une légende !'}},
+  en:{ok:['Great job! 🎉','Awesome! ⭐','Excellent! 👏','Well done! 🌟','Brilliant! 💫','Correct! ✨','Fantastic! 🤩','Big brain! 🧠','Bullseye! 🎯','You’re shining! 🌈','Your French is improving! 🇫🇷','Nicely done! 🎨','Flawless! 💎','What a start! 🚀','Spot on! ✅','Lucky streak! 🍀','Beautiful work! 🎶','Keep going, champ! 🦸','Smart thinking! 💡','Nothing can stop you! 🔥'],
+    fast:['Lightning fast! ⚡','Answered in a blink! 🚀','Fast and right! ⚡'],
+    back:['What a comeback! 💪','That’s how champions learn from mistakes! 🌱','Nice correction! 🔄'],
+    retry:['Got it on the second try! 💪','Persistence pays off! 🌟','The hint helped, well done! 💡'],
+    last:['Last question done! 🏁','You crossed the finish line! 🏁'],
+    hint:['Not that one, but here’s a hint! 💡','Close! Try again 💪','Think again — I added a hint 🔍','No worries, you get a second chance! 🍀'],
+    bad:['No worries, you are learning 🌱','Mistakes are part of learning 💛','Remember the answer and you’ll nail it next time 🧠','Almost there! Don’t give up 🙂'],
+    win:['Superb result! 🏆','Amazing! You are a champion! 🏆','Perfect score! You’re a star! 👑'],
+    t:{2:'🔥 Two in a row!',3:'🔥 Three in a row!',4:'🔥🔥 Four in a row! Keep going!',5:'🔥 Five in a row! You’re on fire!',7:'🌋 Seven in a row! Unreal!',10:'👑 Ten in a row! You’re a legend!'}}
 };
-const cheerPick = a => a[Math.floor(Math.random() * a.length)];
+const GHT = {
+  ar:{elim:'تلميح: حذفتُ خيارين خاطئين، اختر من الخيارين الباقيين.',start:c=>` الإجابة الصحيحة تبدأ بالحرف «${c}».`,fill:(p,n)=>`تلميح: الكلمة تبدأ بـ «${p[0]}» وعدد حروفها ${n}: ${p}`,scr:c=>`تلميح: الحرف الأول هو «${c}». أعد المحاولة.`,ord:c=>`تلميح: الكلمة الأولى هي «${c}». أعد المحاولة.`},
+  fr:{elim:'Indice : j’ai retiré deux mauvais choix, choisis parmi les deux restants.',start:c=>` La bonne réponse commence par « ${c} ».`,fill:(p,n)=>`Indice : le mot commence par « ${p[0]} » et compte ${n} lettres : ${p}`,scr:c=>`Indice : la première lettre est « ${c} ». Réessaie.`,ord:c=>`Indice : le premier mot est « ${c} ». Réessaie.`},
+  en:{elim:'Hint: I removed two wrong choices — pick from the two left.',start:c=>` The right answer starts with “${c}”.`,fill:(p,n)=>`Hint: the word starts with “${p[0]}” and has ${n} letters: ${p}`,scr:c=>`Hint: the first letter is “${c}”. Try again.`,ord:c=>`Hint: the first word is “${c}”. Try again.`}
+};
+const gcl = () => (G.lang === 'en' ? 'en' : (UL === 'fr' ? 'fr' : (UL === 'en' ? 'en' : 'ar')));
+function ghKey(){ return G.i + '|' + G.tot; }
+function ghState(){ const k = ghKey(); if(!G.hs || G.hs.key !== k) G.hs = { key:k, tries:0, elim:[], txt:'' }; return G.hs; }
+function ghGive(q){
+  const h = ghState(); if(h.tries >= 1 || !q) return false;
+  const L = GHT[gcl()] || GHT.ar;
+  if(G.game === 'mcq' || G.game === 'odd' || G.game === 'listen'){
+    if(!q.o || q.o.length < 4) return false;
+    const wrong = q.o.map((_, i) => i).filter(i => i !== q.a && i !== G.pick);
+    h.elim = [G.pick, wrong[Math.floor(Math.random() * wrong.length)]];
+    const c = String(q.o[q.a] || ''); h.txt = L.elim + (/^[A-Za-zÀ-ÿ]/.test(c) ? L.start(c[0].toUpperCase() === c[0] && c.length > 1 ? c[0] : c[0]) : '');
+  } else if(G.game === 'fill'){
+    const a = String((q.acc && q.acc[0]) || ''); if(a.length < 2) return false;
+    h.txt = L.fill(a[0] + Array.from(a).slice(1).map(x => x === ' ' ? '  ' : ' _').join(''), a.replace(/ /g, '').length); G.val = '';
+  } else if(G.game === 'scramble' || G.game === 'order'){
+    const w = String(q.w || ''), f = G.game === 'order' ? w.split(' ')[0] : w[0]; if(!f) return false;
+    h.txt = (G.game === 'order' ? L.ord : L.scr)(f); G.sel = [];
+  } else return false;
+  h.tries = 1; G.hintMode = true; return true;
+}
+const ghBox = () => { const h = G.hs; return (h && h.key === ghKey() && h.txt && G.pick === null) ? `<div class="ghint" role="status">💡 ${esc(h.txt)}</div>` : ''; };
+let _lastCheer = '';
+const cheerPick = a => { let m, k = 0; do{ m = a[Math.floor(Math.random() * a.length)]; }while(m === _lastCheer && a.length > 1 && ++k < 6); _lastCheer = m; return m; };
 function cheerShow(msg, cls){
   try{
     document.querySelectorAll('.cheer').forEach(e => e.remove());
     const d = document.createElement('div'); d.className = 'cheer ' + (cls || ''); d.textContent = msg; d.setAttribute('aria-live', 'polite'); document.body.appendChild(d);
-    setTimeout(() => d.remove(), 1400);
+    setTimeout(() => d.remove(), 1800);
   }catch(e){}
 }
 function cheerConfetti(){
@@ -3769,16 +3822,25 @@ function cheerConfetti(){
 }
 function cheerSparks(){
   try{
-    ['⭐','✨','🌟'].forEach((s, k) => { const e = document.createElement('span'); e.className = 'spk'; e.textContent = s; e.style.left = (30 + Math.random() * 40) + 'vw'; e.style.top = (46 + Math.random() * 14) + 'vh'; e.style.animationDelay = (k * .12) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 1500); });
+    [['⭐','✨','🌟'],['🎈','🎉','✨'],['💫','🌈','⭐'],['🍀','⭐','💛'],['🎊','🌟','💎']][Math.floor(Math.random() * 5)].forEach((s, k) => { const e = document.createElement('span'); e.className = 'spk'; e.textContent = s; e.style.left = (30 + Math.random() * 40) + 'vw'; e.style.top = (46 + Math.random() * 14) + 'vh'; e.style.animationDelay = (k * .12) + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 1500); });
   }catch(e){}
 }
 function cheer(kind){
-  const L = CHEER[UL] || CHEER.ar;
+  const L = CHEER[gcl()] || CHEER.ar;
   if(kind === 'ok'){
-    if(G.streak === 5){ cheerShow(L.s5, 'big'); cheerSparks(); cheerSay('Bravo !'); }
-    else if(G.streak === 3){ cheerShow(L.s3, 'big'); cheerSparks(); }
-    else { cheerShow(cheerPick(L.ok)); cheerSparks(); }
-  }else if(kind === 'bad') cheerShow(cheerPick(L.bad), 'soft');
+    const st = G.streak, last = G.qs && G.i + 1 >= G.qs.length;
+    let m;
+    if(G.second){ m = cheerPick(L.retry); G.second = false; G.wasBad = false; G.msg = m; cheerShow(m); cheerSparks(); return; }
+    if(L.t[st]){ m = L.t[st]; cheerShow(m, 'big'); cheerSparks(); if(st === 5 || st === 10) cheerSay('Bravo !'); }
+    else if(G.wasBad && st === 1){ m = cheerPick(L.back); cheerShow(m); cheerSparks(); }
+    else if(last){ m = cheerPick(L.last); cheerShow(m, 'big'); cheerSparks(); }
+    else if(G.t && G.t <= 4 && Math.random() < .6){ m = cheerPick(L.fast); cheerShow(m); cheerSparks(); }
+    else { m = cheerPick(L.ok); cheerShow(m); cheerSparks(); }
+    G.wasBad = false; G.msg = m;
+  }else if(kind === 'bad'){
+    if(G.hintMode){ G.hintMode = false; cheerShow(cheerPick(L.hint), 'soft'); }
+    else { G.wasBad = true; cheerShow(cheerPick(L.bad), 'soft'); }
+  }
   else if(kind === 'win'){ cheerShow(cheerPick(L.win), 'big'); cheerConfetti(); cheerSay('Bravo !'); }
 }
 function cheerSay(s){ try{ if(G.snd && typeof speak === 'function') speak(s, .95); }catch(e){} }
@@ -3819,7 +3881,8 @@ function gameAnswer(k){
   if(G.view!=='play' || G.pick!==null) return;
   k = +k; const q = G.qs[G.i]; if(!q || k<0 || k>=(q.o?q.o.length:2)) return;
   G.pick = k; G.t = (Date.now()-G.t0)/1000;
-  if(k===q.a){ G.ok++; G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.pts += 10 + (G.t<=5?5:0) + (G.streak>=3?5:0); beep('ok'); }
+  if(k===q.a){ const sec = ghState().tries >= 1; G.ok++; if(sec){ G.streak = 0; G.pts += 3; G.second = true; } else { G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.pts += 10 + (G.t<=5?5:0) + (G.streak>=3?5:0); } beep('ok'); }
+  else if(ghGive(q)){ G.pick = null; G.streak = 0; beep('bad'); }
   else { G.streak = 0; beep('bad'); }
   render();
 }
@@ -3841,7 +3904,7 @@ function hgKey(c){
   if(Array.from(q.w).every(x=>!lt(x) || G.hg.g.includes(noAcc(x)))) return gameFinish(true);
   render();
 }
-function gameFinish(ok, pts){ G.pick = ok ? 1 : 0; G.t = (Date.now()-G.t0)/1000; if(ok){ G.ok++; G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.pts += 10 + (G.t<=8?5:0) + (G.streak>=3?5:0); beep('ok'); } else { G.streak = 0; beep('bad'); } render(); }
+function gameFinish(ok, pts){ G.pick = ok ? 1 : 0; G.t = (Date.now()-G.t0)/1000; if(ok){ const sec = ghState().tries >= 1; G.ok++; if(sec){ G.streak = 0; G.pts += 3; G.second = true; } else { G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak); G.pts += 10 + (G.t<=8?5:0) + (G.streak>=3?5:0); } beep('ok'); } else { G.streak = 0; beep('bad'); } render(); }
 const norm = s => String(s||'').toLowerCase().replace(/[\u2019\u2018`]/g,"'").replace(/\s+/g,' ').trim();
 const noAcc = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function fillCheck(){
@@ -3850,11 +3913,12 @@ function fillCheck(){
   const q = G.qs[G.i]; G.val = val;
   if(q.acc.some(a=>norm(a)===val)){ G.close = ''; return gameFinish(true); }
   if(q.acc.some(a=>noAcc(a)===noAcc(val))){ G.close = 'انتبه للحروف المشكَّلة (الأكسنت). الصحيح: ' + q.acc[0]; return gameFinish(true); }
+  if(ghGive(q)){ G.streak = 0; beep('bad'); render(); setTimeout(() => { const e = document.getElementById('gfill'); if(e) e.focus(); }, 60); return; }
   G.close = 'الإجابة الصحيحة: ' + q.acc[0]; gameFinish(false);
 }
 function scrTile(k){
   if(G.view!=='play' || G.pick!==null) return; k = +k; if(G.sel.includes(k)) return; G.sel.push(k);
-  const q = G.qs[G.i]; if(G.sel.length===q.tiles.length){ const w = G.sel.map(x=>q.tiles.find(t=>t.k===x).c).join(q.sep||''); return gameFinish(w===q.w); }
+  const q = G.qs[G.i]; if(G.sel.length===q.tiles.length){ const w = G.sel.map(x=>q.tiles.find(t=>t.k===x).c).join(q.sep||''); if(w!==q.w && ghGive(q)){ G.streak = 0; beep('bad'); render(); return; } return gameFinish(w===q.w); }
   render();
 }
 function scrBack(){ if(G.pick===null){ G.sel.pop(); render(); } }
@@ -3992,12 +4056,12 @@ function renderGames0(v){
         <div class="glives" aria-label="المحاولات المتبقية">${'❤️'.repeat(6-G.hg.wrong)}${'🖤'.repeat(G.hg.wrong)}</div>
         <div class="gkeys" dir="ltr">${'abcdefghijklmnopqrstuvwxyz'.split('').map(c=>`<button class="gkey ${G.hg.g.includes(c)?(noAcc(q.w).includes(c)?'ok':'bad'):''}" data-a="gKey" data-id="${c}" ${ans||G.hg.g.includes(c)?'disabled':''}>${c}</button>`).join('')}</div>`;
     }
-    else if(G.game==='mcq' || G.game==='odd' || G.game==='listen') body = `<div class="gopts">${q.o.map((t,k)=>`<button class="gopt ${ans?(k===q.a?'ok':k===G.pick?'bad':'dim'):''}" data-a="gAns" data-id="${k}" ${ans?'disabled':''}><i>${k+1}</i><span dir="auto">${esc(t)}</span></button>`).join('')}</div>`;
+    else if(G.game==='mcq' || G.game==='odd' || G.game==='listen'){ const el = (G.hs && G.hs.key===ghKey() && !ans) ? G.hs.elim : []; body = `<div class="gopts">${q.o.map((t,k)=>`<button class="gopt ${ans?(k===q.a?'ok':k===G.pick?'bad':'dim'):(el[0]===k?'bad':el.includes(k)?'dim':'')}" data-a="gAns" data-id="${k}" ${ans||el.includes(k)?'disabled':''}><i>${k+1}</i><span dir="auto">${esc(t)}</span></button>`).join('')}</div>`; }
     else body = `<div class="gtf">${['صح ✓ Vrai','خطأ ✗ Faux'].map((t,k)=>`<button class="gopt ${ans?(k===q.a?'ok':k===G.pick?'bad':'dim'):''}" data-a="gAns" data-id="${k}" ${ans?'disabled':''}><i>${k+1}</i><span>${t}</span></button>`).join('')}</div>`;
-    const fb = ans ? `<div class="gfb ${G.pick===q.a?'ok':'bad'}"><b>${G.pick===q.a?'أحسنت! 🎉':'ليست الإجابة الصحيحة'}</b><span>${esc(q.e||'')}${G.close&&G.game==='fill'?' — '+esc(G.close):''}</span></div><button class="gnext" data-a="gNext" autofocus>${G.i+1>=n?'عرض النتيجة':'السؤال التالي'} ←</button>` : '';
+    const fb = ans ? `<div class="gfb ${G.pick===q.a?'ok':'bad'}"><b>${G.pick===q.a?esc(G.msg||'أحسنت! 🎉'):'ليست الإجابة الصحيحة'}</b><span>${esc(q.e||'')}${G.close&&G.game==='fill'?' — '+esc(G.close):''}</span></div><button class="gnext" data-a="gNext" autofocus>${G.i+1>=n?'عرض النتيجة':'السؤال التالي'} ←</button>` : '';
     v.innerHTML = `<div class="ghead"><span>${esc(d.title)} · ${G.lessonId ? esc(G.lessonTitle||'') : G.level}</span><span>⭐ ${G.pts}</span>${G.streak>=2?`<span>🔥 ${G.streak}</span>`:''}${snd}</div>
       <div class="gbar"><i style="width:${(G.i+(ans?1:0))/n*100}%"></i></div>
-      <div class="gq"><small>السؤال ${G.i+1} من ${n}</small><h3 dir="auto">${esc(G.game==='listen'?'استمع ثم اختر الكلمة التي سمعتها':(G.game==='scramble'||G.game==='order'||G.game==='hangman')?q.h:q.q)}</h3>${G.game==='odd'?'<small dir="ltr" style="display:block;text-align:right">Quel est l\'intrus ?</small>':G.game==='scramble'?'<small>رتّب الحروف لتكوين الكلمة الفرنسية</small>':G.game==='order'?'<small>رتّب الكلمات لتكوين الجملة الفرنسية</small>':''}</div>${G.game==='listen'?'<div class="gacts" style="margin-bottom:14px"><button class="gnext" data-a="gSpeak">🔊 استمع</button><button class="chip" data-a="gSlow">🐢 ببطء</button></div>':''}${body}${fb}
+      <div class="gq"><small>السؤال ${G.i+1} من ${n}</small><h3 dir="auto">${esc(G.game==='listen'?'استمع ثم اختر الكلمة التي سمعتها':(G.game==='scramble'||G.game==='order'||G.game==='hangman')?q.h:q.q)}</h3>${G.game==='odd'?'<small dir="ltr" style="display:block;text-align:right">Quel est l\'intrus ?</small>':G.game==='scramble'?'<small>رتّب الحروف لتكوين الكلمة الفرنسية</small>':G.game==='order'?'<small>رتّب الكلمات لتكوين الجملة الفرنسية</small>':''}</div>${ghBox()}${G.game==='listen'?'<div class="gacts" style="margin-bottom:14px"><button class="gnext" data-a="gSpeak">🔊 استمع</button><button class="chip" data-a="gSlow">🐢 ببطء</button></div>':''}${body}${fb}
       <button class="chip" data-a="gMenu" style="margin-top:18px">إنهاء اللعبة</button>`;
     return;
   }
