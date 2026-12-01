@@ -592,7 +592,7 @@ button,a,.chip,.tile{touch-action:manipulation;-webkit-tap-highlight-color:trans
   .dash{grid-template-columns:minmax(0,1fr)}
   .dash>*,.dpanel{min-width:0}
   .dmain,.dside{display:contents}
-  .dash .p-stats{order:1}.dash .p-cont{order:2}.dash .p-courses{order:3}.dash .p-week{order:4}.dash .p-rec{order:5}
+  .dash .p-stats{order:1}.dash .p-gam{order:1}.dash .p-cont{order:2}.dash .p-courses{order:3}.dash .p-week{order:4}.dash .p-rec{order:5}
 }
 @media(max-width:560px){
   .dwel{padding:16px}.dwel h1{font-size:22px}
@@ -932,6 +932,7 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 @media(prefers-reduced-motion:reduce){.cheer,.cf,.spk,.gopt.ok,.gopt.bad{animation-duration:.01s!important}.cf,.spk{display:none}}
 .ghint{margin:12px 0;padding:12px 14px;border-radius:14px;background:#FFF6DC;border:1.5px solid #F0D98A;color:#6B5316;font-weight:700;font-size:15px;line-height:1.6;animation:gpop .35s ease both}
 .gopt.dim:disabled{opacity:.4}
+.gambd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 2px}.gambd .gb{display:flex;flex-direction:column;align-items:center;width:76px;padding:8px 4px;border-radius:14px;background:#f1f1ee;opacity:.42;filter:grayscale(1);text-align:center}.gambd .gb.on{background:#FFF6DC;opacity:1;filter:none;border:1.5px solid #F0D98A}.gambd .gb i{font-style:normal;font-size:26px}.gambd .gb small{font-size:11px;line-height:1.3;margin-top:3px;font-weight:700}
 </style>
 </head>
 <body>
@@ -3166,6 +3167,7 @@ async function bellDel(id){
 /* ---------- لوحة المتابعة (للمدرس) ---------- */
 let trk = { cls:'all', data:null };
 async function loadTrack(){
+  trk.wk = null; trk.rev = null;
   const [r, s, g] = await Promise.all([
     sb.from('results').select('id,quiz_id,student,student_id,score,total,created_at').order('created_at',{ascending:false}).limit(5000),
     sb.from('submissions').select('id,assignment_id,student,student_id,grade,note,created_at').order('created_at',{ascending:false}).limit(5000),
@@ -3207,6 +3209,34 @@ function trkStats(){
   const dayAgo = d => (Date.now() - new Date(d).getTime()) / 86400000;
   return { list, rs, ss, gs, rows, pct, inactive: rows.filter(r => !r.last || dayAgo(r.last) > 14).length };
 }
+
+/* أكثر الأسئلة خطأً (من إجابات الطلاب المحفوظة في النتائج) — قراءة فقط */
+async function trkWeakLoad(){
+  trk.wk = 'loading'; try{ drawTrack(document.getElementById('view'), ''); }catch(e){}
+  try{
+    if(!trk.rev){ const r = await sb.from('results').select('id,quiz_id,student_id,review').order('created_at', { ascending:false }).limit(2000); if(r.error) throw r.error; trk.rev = r.data || []; }
+    const st = trkStats(), ids = new Set(st.rs.map(r => r.id)), agg = {};
+    trk.rev.forEach(r => { if(!ids.has(r.id) || !r.review || !Array.isArray(r.review.answers) || !Array.isArray(r.review.correct)) return;
+      const z = quizzes.find(x => x.id === r.quiz_id); if(!z) return;
+      z.questions.forEach((q, i) => { if(q.type === 'essay' || r.review.correct[i] == null || r.review.correct[i] < 0) return;
+        const k = r.quiz_id + '|' + i, o = agg[k] || (agg[k] = { z, i, n:0, ok:0, wrong:{}, right:r.review.correct[i] });
+        o.n++; const a = r.review.answers[i]; if(a === r.review.correct[i]) o.ok++; else if(a >= 0) o.wrong[a] = (o.wrong[a] || 0) + 1; }); });
+    trk.wk = Object.values(agg).filter(o => o.n >= 3).sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n).slice(0, 10);
+  }catch(e){ trk.wk = { err:errMsg(e) }; }
+  try{ if(state.tab === 'track') drawTrack(document.getElementById('view'), ''); }catch(e){}
+}
+function trkWeakHtml(){
+  const w = trk.wk;
+  const head = `<h2 class="st"><span>${I('chart')} ${lT('أكثر الأسئلة خطأً', 'Questions les plus ratées', 'Most-missed questions')}</span><small>${lT('حسب الصف المحدد', 'selon la classe choisie', 'for the selected class')}</small></h2>`;
+  if(!w) return head + `<div class="card" style="padding:14px"><p class="cap">${lT('يحلّل إجابات الطلاب في الاختبارات ويُظهر الأسئلة التي أخطأ فيها أكثرهم، لتعرف ما يحتاج إعادة شرح.', 'Analyse les réponses des élèves aux quiz et montre les questions les plus ratées, pour savoir quoi réexpliquer.', 'Analyses students’ quiz answers and shows the questions most of them missed, so you know what to re-explain.')}</p><button class="btn" data-a="trkWeak">${lT('تحليل الآن', 'Analyser', 'Analyse now')}</button></div>`;
+  if(w === 'loading') return head + `<div class="card" style="padding:14px"><p class="cap">${lT('جارٍ التحليل…', 'Analyse en cours…', 'Analysing…')}</p></div>`;
+  if(w.err) return head + `<div class="errbox">${esc(w.err)}</div>`;
+  if(!w.length) return head + `<div class="card" style="padding:14px"><p class="cap">${lT('لا توجد بيانات كافية (يلزم 3 إجابات على الأقل للسؤال الواحد).', 'Pas assez de données (au moins 3 réponses par question).', 'Not enough data (at least 3 answers per question).')}</p><button class="btn sec" data-a="trkWeak">${lT('تحديث', 'Actualiser', 'Refresh')}</button></div>`;
+  return head + `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>${lT('السؤال', 'Question', 'Question')}</th><th>${lT('الاختبار', 'Quiz', 'Quiz')}</th><th>${lT('الإجابات', 'Réponses', 'Answers')}</th><th>${lT('الصحيح', 'Correct', 'Correct')}</th><th>${lT('الخطأ الشائع', 'Erreur fréquente', 'Common mistake')}</th></tr>
+    ${w.map(o => { const q = o.z.questions[o.i], pc = Math.round(o.ok / o.n * 100), top = Object.keys(o.wrong).sort((a, b) => o.wrong[b] - o.wrong[a])[0], opt = x => esc(String((q.options || [])[x] == null ? '' : q.options[x]));
+      return `<tr><td data-label="${esc(lT('السؤال', 'Question', 'Question'))}" dir="auto">${esc(String(q.q).slice(0, 140))}<br><small>✓ ${opt(o.right)}</small></td><td data-label="${esc(lT('الاختبار', 'Quiz', 'Quiz'))}" dir="auto">${esc(o.z.title)}</td><td data-label="${esc(lT('الإجابات', 'Réponses', 'Answers'))}">${o.n}</td><td data-label="${esc(lT('الصحيح', 'Correct', 'Correct'))}"><span class="pbar ${pc < 50 ? 'low' : ''}"><i style="width:${pc}%"></i></span> ${pc}%</td><td data-label="${esc(lT('الخطأ الشائع', 'Erreur fréquente', 'Common mistake'))}" dir="auto">${top !== undefined ? opt(top) + ' (' + o.wrong[top] + ')' : '—'}</td></tr>`; }).join('')}</table></div>
+    <div class="actions"><button class="btn sec" data-a="trkWeak">${lT('تحديث', 'Actualiser', 'Refresh')}</button></div>`;
+}
 function drawTrack(v, err){
   if(state.tab !== 'track') return;
   const st = trkStats(), cname = id => (classes.find(c=>c.id===id)||{}).name || '—';
@@ -3245,6 +3275,8 @@ function drawTrack(v, err){
       ${quizRows.map(x=>`<tr><td data-label="الاختبار" dir="auto">${esc(x.z.title)}</td><td data-label="المحاولات">${x.n}</td><td data-label="المتوسط">${Math.round(x.avg)}%${bar(x.avg)}</td></tr>`).join('')}</table></div>`
       : emptyBox('quiz','c-green','لا توجد محاولات بعد','ستظهر هنا نتائج الطلاب عند حلّهم الاختبارات.')}
 
+    ${trkWeakHtml()}
+
     <h2 class="st"><span>${I('assign')} الواجبات</span></h2>
     ${asgRows.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الواجب</th><th>التسليمات</th><th>بانتظار التصحيح</th></tr>
       ${asgRows.map(x=>`<tr><td data-label="الواجب" dir="auto">${esc(x.a.title)}</td><td data-label="التسليمات">${x.n}</td><td data-label="بانتظار التصحيح">${x.un?`<span class="tag warn">${x.un}</span>`:'<span class="tag ok">لا شيء</span>'}</td></tr>`).join('')}</table></div>`
@@ -3266,7 +3298,7 @@ function trkOpen(id){
     <div class="actions"><button class="btn lg" data-a="close">إغلاق</button></div>`, true);
   if(!x.s.orphan) trkProgress(id);
 }
-document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; drawTrack($('#view'), ''); } });
+document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
 
 /* ---- صفحة نتائجي (للطالب) ---- */
 async function renderMine(v, err){
@@ -4883,7 +4915,7 @@ const V = { view:'menu', level:'A1', cat:null, mean:'ar', q:'', deck:[], i:0, fl
   try{ const p = JSON.parse(localStorage.getItem('fo_voc_pref')||'{}'); if(['A1','A2','B1','B2'].includes(p.level)) V.level = p.level; if(['ar','en','fr','both'].includes(p.mean)) V.mean = p.mean; }catch(e){}
   try{ V.known = new Set(JSON.parse(localStorage.getItem('fo_voc_known')||'[]')); }catch(e){}
 })();
-function vSave(){
+function vSave(){ try{ gamDay(); }catch(e){}
   try{ localStorage.setItem('fo_voc_pref', JSON.stringify({ level:V.level, mean:V.mean })); localStorage.setItem('fo_voc_known', JSON.stringify([...V.known])); }catch(e){}
   try{ progSchedule(); }catch(e){}
 }
@@ -4893,7 +4925,7 @@ const SRS_INT = [1, 2, 4, 8, 16, 32];
 const srsToday = () => Math.floor(Date.now() / 864e5);
 let SRS = {};
 try{ SRS = JSON.parse(localStorage.getItem('fo_voc_srs') || '{}') || {}; }catch(e){ SRS = {}; }
-const srsSave = () => { try{ localStorage.setItem('fo_voc_srs', JSON.stringify(SRS)); }catch(e){} };
+const srsSave = () => { try{ gamDay(); }catch(e){} try{ localStorage.setItem('fo_voc_srs', JSON.stringify(SRS)); }catch(e){} };
 function srsAdd(w){ if(!SRS[w]){ SRS[w] = [0, srsToday() + SRS_INT[0]]; srsSave(); } }
 function srsDrop(w){ if(SRS[w]){ delete SRS[w]; srsSave(); } }
 function srsSync(){ // كلمات معروفة بلا موعد (قديمة أو من جهاز آخر): نوزّع مواعيدها على 7 أيام كي لا تتراكم كلها اليوم
@@ -7488,7 +7520,7 @@ const GRS = { view:'menu', level:'A1', lang:'both', id:null, ans:[], ord:[], don
   try{ const p = JSON.parse(localStorage.getItem('fo_gr_pref')||'{}'); if(['A1','A2','B1','B2'].includes(p.level)) GRS.level = p.level; if(['ar','en','both'].includes(p.lang)) GRS.lang = p.lang; }catch(e){}
   try{ GRS.done = JSON.parse(localStorage.getItem('fo_gr_done')||'{}') || {}; }catch(e){}
 })();
-function grSave(){ try{ localStorage.setItem('fo_gr_pref', JSON.stringify({ level:GRS.level, lang:GRS.lang })); localStorage.setItem('fo_gr_done', JSON.stringify(GRS.done)); }catch(e){} }
+function grSave(){ try{ gamDay(); }catch(e){} try{ localStorage.setItem('fo_gr_pref', JSON.stringify({ level:GRS.level, lang:GRS.lang })); localStorage.setItem('fo_gr_done', JSON.stringify(GRS.done)); }catch(e){} }
 const grLessons = () => GR[GRS.level] || [];
 const grLesson = id => grLessons().find(l => l.id === id);
 /* نص بلغتين: 'عربي|English' */
@@ -7929,6 +7961,8 @@ const RESH = {
   resRefresh:() => { RES.ok = false; RES.err = ''; return resLoad(); },
   resCsv:() => resCsv(),
   backupAll:() => backupAll(),
+  gamCert:id => gamCert(id),
+  trkWeak:() => trkWeakLoad(),
   resPrint:() => { const old = RES.limit; RES.limit = 1e9; resUpdate(); document.body.classList.add('resprint'); setTimeout(() => { try{ window.print(); }finally{ document.body.classList.remove('resprint'); RES.limit = old; resUpdate(); } }, 200); },
   resPer:id => { RES.per = id; RES.limit = 30; resUpdate(); },
   resBand:id => { RES.band = id; RES.limit = 30; resUpdate(); },
@@ -10841,7 +10875,7 @@ const LVH = {
   lvLisOpen:id => { const L = LJ.L, i = +id, p = (LIS_DATA[L] || [])[i]; if(!p) return; LJ.view = 'listen'; LJ.lx = { L, i, txt:false, items:p.q.map(q => { const idx = shuf(q.o.map((_, k) => k)); return { q:q.q, o:idx.map(k => q.o[k]), a:idx.indexOf(0), pick:null }; }) }; render(); window.scrollTo(0, 0); },
   lvLisBack:() => { LJ.lx = null; render(); },
   lvLisPlay:id => { const X = LJ.lx; if(!X) return; const p = LIS_DATA[X.L][X.i]; if(!speak(p.t, +id ? .9 : .6)) toast(lT('جهازك أو متصفحك لا يدعم النطق الصوتي.', 'Ton appareil ou navigateur ne prend pas en charge la voix.', 'Your device or browser does not support speech.'), 'err'); },
-  lvLisAns:id => { const X = LJ.lx; if(!X) return; const [k, oi] = String(id).split('|').map(Number), q = X.items[k]; if(!q || q.pick !== null) return; q.pick = oi; beep(oi === q.a ? 'ok' : 'bad'); if(X.items.every(z => z.pick !== null)){ const sc = X.items.filter(z => z.pick === z.a).length; try{ if(sc > lisBest(X.L, X.i)) localStorage.setItem(lisKey(X.L, X.i), String(sc)); }catch(e){} if(sc === X.items.length) beep('win'); } render(); },
+  lvLisAns:id => { try{ gamDay(); }catch(e){} const X = LJ.lx; if(!X) return; const [k, oi] = String(id).split('|').map(Number), q = X.items[k]; if(!q || q.pick !== null) return; q.pick = oi; beep(oi === q.a ? 'ok' : 'bad'); if(X.items.every(z => z.pick !== null)){ const sc = X.items.filter(z => z.pick === z.a).length; try{ if(sc > lisBest(X.L, X.i)) localStorage.setItem(lisKey(X.L, X.i), String(sc)); }catch(e){} if(sc === X.items.length) beep('win'); } render(); },
   lvLisTxt:() => { if(LJ.lx){ LJ.lx.txt = !LJ.lx.txt; render(); } },
   lvLevel:() => { LJ.view = 'level'; LJ.as = null; LJ.lx = null; render(); window.scrollTo(0, 0); },
   lvLesson:id => lvOpenLesson(id), lvStep:id => { LJ.step = id; LJ.ex = id === 'ex' ? LJ.ex : LJ.ex; render(); const b = document.querySelector('.lvhead'); if(b) b.scrollIntoView({ block:'start' }); },
@@ -10907,6 +10941,66 @@ function dashRecentHtml(R){
   if(!all.length) return `<div class="dmuted">لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك وواجباتك.</div>`;
   return `<div class="drec">${all.map(x => `<div class="dri"><div class="ic ${x.col}">${I(x.ic)}</div><div class="t"><b dir="auto">${esc(x.t)}</b><small>${fmtDT(x.at)}</small></div><span class="r">${esc(x.r)}</span></div>`).join('')}</div>`;
 }
+
+/* ---- الإنجازات: أيام متتالية + نقاط + شارات + شهادة المستوى ---- */
+const gamDayOf = d => Math.floor((+d - d.getTimezoneOffset() * 6e4) / 864e5);
+const gamKey = () => 'fo_gam_days_' + (state.uid || 'x');
+function gamDay(){
+  try{ if(!state.uid || !(state.me && state.me.student)) return; const a = JSON.parse(localStorage.getItem(gamKey()) || '[]'), t = gamDayOf(new Date()); if(a[a.length - 1] !== t){ a.push(t); localStorage.setItem(gamKey(), JSON.stringify(a.slice(-200))); } }catch(e){}
+}
+function gamStats(R){
+  const days = new Set();
+  try{ JSON.parse(localStorage.getItem(gamKey()) || '[]').forEach(d => days.add(d)); }catch(e){}
+  if(R){ [].concat(R.q || [], R.g || [], R.a || []).forEach(x => { if(x && x.created_at){ const d = new Date(x.created_at); if(!isNaN(d)) days.add(gamDayOf(d)); } }); }
+  const t = gamDayOf(new Date()), arr = [...days].sort((a, b) => a - b);
+  let cur = 0, d = days.has(t) ? t : t - 1; while(days.has(d)){ cur++; d--; }
+  let best = 0, run = 0, prev = null; arr.forEach(x => { run = prev !== null && x === prev + 1 ? run + 1 : 1; if(run > best) best = run; prev = x; });
+  const gr = Object.values(GRS.done || {}).reduce((n, v) => n + 15 + (Number.isFinite(v) ? v : 0), 0);
+  const xp = V.known.size * 2 + gr + (R ? R.g.reduce((n, x) => n + (x.correct || 0) * 2, 0) + R.q.reduce((n, x) => n + (x.score || 0) * 3, 0) + (R.a || []).length * 20 : 0);
+  return { cur, best, xp, today:days.has(t) };
+}
+const GAM_BADGES = [
+  ['🔥', 'ثلاثة أيام متتالية', '3 jours de suite', '3-day streak', S => S.best >= 3],
+  ['🔥', 'أسبوع متتالٍ', '7 jours de suite', '7-day streak', S => S.best >= 7],
+  ['🌋', 'شهر متتالٍ', '30 jours de suite', '30-day streak', S => S.best >= 30],
+  ['📚', '50 كلمة', '50 mots', '50 words', S => V.known.size >= 50],
+  ['📖', '200 كلمة', '200 mots', '200 words', S => V.known.size >= 200],
+  ['🧠', '500 كلمة', '500 mots', '500 words', S => V.known.size >= 500],
+  ['⭐', '250 نقطة', '250 points', '250 points', S => S.xp >= 250],
+  ['🌟', '1000 نقطة', '1000 points', '1000 points', S => S.xp >= 1000],
+  ['🎮', '10 ألعاب', '10 jeux', '10 games', (S, R) => R && R.g.length >= 10],
+  ['📝', '5 اختبارات', '5 quiz', '5 quizzes', (S, R) => R && R.q.length >= 5],
+  ['💯', 'علامة كاملة', 'Note parfaite', 'Perfect score', (S, R) => R && R.q.some(x => x.total && x.score === x.total)]
+];
+function gamPanel(R){
+  const S = gamStats(R), lvOk = ['A1', 'A2', 'B1', 'B2'].filter(L => { try{ return lvLevel(L).complete; }catch(e){ return false; } });
+  const bd = GAM_BADGES.map(b => ({ ic:b[0], n:lT(b[1], b[2], b[3]), ok:!!b[4](S, R) }));
+  lvOk.forEach(L => bd.push({ ic:'🏆', n:lT('إتمام ' + L, 'Niveau ' + L + ' terminé', 'Level ' + L + ' completed'), ok:true }));
+  const n = bd.filter(x => x.ok).length, lvl = Math.floor(S.xp / 250) + 1, pc = Math.round((S.xp % 250) / 250 * 100);
+  return `<section class="dpanel p-gam"><h2>🏅 ${lT('إنجازاتي', 'Mes réussites', 'My achievements')}</h2>
+    <div class="dstats"><div class="dst"><div class="ic">🔥</div><b>${S.cur}</b><span>${lT('أيام متتالية', 'jours de suite', 'day streak')}</span></div><div class="dst"><div class="ic">⭐</div><b>${S.xp}</b><span>${lT('نقاطي', 'mes points', 'my points')}</span></div></div>
+    <p class="cap" style="margin:8px 2px">${lT('مستواك في الإنجاز: ' + lvl, 'Niveau d’engagement : ' + lvl, 'Achievement level: ' + lvl)} · ${lT('الأفضل: ' + S.best + ' يوماً', 'Record : ' + S.best + ' jours', 'Best: ' + S.best + ' days')}</p>
+    <div class="vbar" style="display:block;height:8px;margin:0 2px 10px"><i style="width:${pc}%"></i></div>
+    ${S.today ? '' : `<p class="cap" style="margin:0 2px 8px">${lT('تعلّم اليوم لتحافظ على سلسلتك!', 'Apprends aujourd’hui pour garder ta série !', 'Learn today to keep your streak!')}</p>`}
+    <div class="gambd">${bd.map(b => `<span class="gb ${b.ok ? 'on' : ''}" title="${esc(b.n)}"><i aria-hidden="true">${b.ic}</i><small>${esc(b.n)}</small></span>`).join('')}</div>
+    <p class="cap" style="margin:8px 2px">${n} / ${bd.length} ${lT('شارة', 'badges', 'badges')}</p>
+    ${lvOk.length ? `<div class="actions">${lvOk.map(L => `<button class="btn" data-a="gamCert" data-id="${L}">🎓 ${lT('شهادة ' + L, 'Certificat ' + L, 'Certificate ' + L)}</button>`).join('')}</div>` : ''}</section>`;
+}
+function gamCert(L){
+  const stu = state.me && state.me.student; if(!stu) return; let ok = false; try{ ok = lvLevel(L).complete; }catch(e){}
+  if(!ok){ toast(lT('أكمل دروس المستوى واجتز اختباره أولاً.', 'Termine les leçons et réussis l’évaluation du niveau.', 'Finish the level lessons and pass its assessment first.'), 'err'); return; }
+  const nm = esc(String(stu.full_name || '').trim()), d = new Date(), dt = d.toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' }), da = d.toLocaleDateString('ar-EG', { day:'numeric', month:'long', year:'numeric' });
+  const nmAr = /[؀-ۿ]/.test(nm);
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificat ${L} — ${nm}</title>
+<style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Georgia,'Times New Roman',serif;color:#0B1F3A}.pg{width:297mm;height:210mm;margin:0 auto;background:#fffdf7;padding:12mm;position:relative}.bd{height:100%;border:3mm solid #0055A4;outline:1.2mm solid #EF4135;outline-offset:-5mm;padding:12mm 16mm;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4mm}h1{font-size:40pt;margin:0;letter-spacing:1px}.s{font-size:15pt;margin:0;color:#444}.n{font-size:32pt;font-weight:bold;margin:2mm 0;border-bottom:.4mm solid #0B1F3A;display:inline-block;padding:0 12mm;align-self:center}.l{font-size:22pt;color:#0055A4;font-weight:bold;margin:0}.ar{font-size:16pt;direction:rtl;font-family:Tahoma,Arial,sans-serif;margin:0}.f{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6mm;font-size:13pt}.sg{border-top:.4mm solid #0B1F3A;padding-top:2mm;min-width:60mm}.pr{position:fixed;top:10px;right:10px;padding:10px 16px;background:#0055A4;color:#fff;border:0;border-radius:8px;font-size:16px}@media print{.pr{display:none}body{background:#fff}}</style></head><body>
+<button class="pr" onclick="window.print()">🖨 PDF / Print</button>
+<div class="pg"><div class="bd"><p class="s">FRENCH ONLINE by Monsieur Ahmed</p><h1>Certificat de réussite</h1><p class="ar">شهادة إتمام مستوى</p>
+<p class="s">Ce certificat est décerné à</p><p class="n" ${nmAr ? 'dir="rtl"' : ''}>${nm}</p>
+<p class="s">pour avoir terminé avec succès toutes les leçons et réussi l’évaluation du niveau</p><p class="l">${L}</p>
+<p class="ar">أتمّ بنجاح جميع دروس المستوى واجتاز اختباره</p>
+<div class="f"><div>${dt}<br><span class="ar" style="font-size:12pt">${da}</span></div><div class="sg">Monsieur Ahmed<br><span class="ar" style="font-size:12pt">الأستاذ أحمد</span></div></div></div></div></body></html>`;
+  try{ const b = new Blob([html], { type:'text/html;charset=utf-8' }), u = URL.createObjectURL(b), w = window.open(u, '_blank'); if(!w){ const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }catch(e){ toast(lT('تعذّر فتح الشهادة.', 'Impossible d’ouvrir le certificat.', 'Could not open the certificate.'), 'err'); }
+}
 function dashBody(){
   const stu = state.me && state.me.student; if(!stu) return '';
   const R = DASH.uid === state.uid ? DASH.rows : null;
@@ -10938,6 +11032,7 @@ function dashBody(){
       <div class="dside">
         <section class="dpanel p-stats"><h2>${I('chart')} إحصائياتي</h2>
           <div class="dstats">${stats.map(([ic, n, l]) => `<div class="dst"><div class="ic">${I(ic)}</div><b>${n}</b><span>${l}</span></div>`).join('')}</div></section>
+        ${gamPanel(R)}
         <section class="dpanel p-week"><h2>${I('sparkle')} نشاط الأسبوع</h2><div id="dashweek">${R ? dashWeekHtml(R) : '<div class="dmuted">جارٍ التحميل…</div>'}</div></section>
       </div>
     </div>`;
