@@ -933,6 +933,7 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .ghint{margin:12px 0;padding:12px 14px;border-radius:14px;background:#FFF6DC;border:1.5px solid #F0D98A;color:#6B5316;font-weight:700;font-size:15px;line-height:1.6;animation:gpop .35s ease both}
 .gopt.dim:disabled{opacity:.4}
 .gambd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 2px}.gambd .gb{display:flex;flex-direction:column;align-items:center;width:76px;padding:8px 4px;border-radius:14px;background:#f1f1ee;opacity:.42;filter:grayscale(1);text-align:center}.gambd .gb.on{background:#FFF6DC;opacity:1;filter:none;border:1.5px solid #F0D98A}.gambd .gb i{font-style:normal;font-size:26px}.gambd .gb small{font-size:11px;line-height:1.3;margin-top:3px;font-weight:700}
+.livedot{position:relative}.livedot::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#EF4135;box-shadow:0 0 0 2px #fff;animation:gpop 1.2s ease infinite alternate}
 </style>
 </head>
 <body>
@@ -1230,16 +1231,84 @@ function renderContact(){
     ${pl.length ? `<h4 class="lsh4">${esc(lT('منصات التعلّم الخاصة بي', 'Mes plateformes d\'apprentissage', 'My learning platforms'))}</h4><div class="ctgrid">${pl.join('')}</div>` : ''}
     ${contactAny() ? '' : `<p class="note">${esc(lT('ستُضاف بيانات التواصل قريباً.', 'Les coordonnées seront ajoutées bientôt.', 'Contact details will be added soon.'))}</p>`}</section>${pwaCard()}`;
 }
+
+/* ---------- الحصة المباشرة (Jitsi Meet المجاني داخل الموقع) ---------- */
+const LIVE = { key:null, ch:null, on:false, api:null, started:false, loading:false, err:'' };
+const liveGeneral = () => 'general-' + String(SUPABASE_URL).replace(/^https?:\/\//, '').split('.')[0];
+const liveRoom = key => 'FrenchOnline-' + String(key).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+const liveUrl = key => 'https://meet.jit.si/' + liveRoom(key);
+const liveMyKey = () => { const st = state.me && state.me.student; return st && st.class_id ? st.class_id : liveGeneral(); };
+function liveDot(){ try{ const b = document.querySelector('#nav [data-id="live"]'); if(b) b.classList.toggle('livedot', !!LIVE.on && !state.teacher); }catch(e){} }
+function liveWatch(key){ // مراقبة هل المدرّس داخل الغرفة الآن (Supabase Realtime presence — لا جداول ولا تغيير في القاعدة)
+  try{
+    if(!sb || !sb.channel || !key) return;
+    if(LIVE.ch && LIVE.key === key) return;
+    if(LIVE.ch){ try{ sb.removeChannel(LIVE.ch); }catch(e){} LIVE.ch = null; }
+    LIVE.key = key; LIVE.on = false;
+    const ch = sb.channel('live-' + liveRoom(key).slice(-30), { config:{ presence:{ key:(state.uid || 'x') + ':' + Math.random().toString(36).slice(2, 7) } } });
+    ch.on('presence', { event:'sync' }, () => { try{ const st = ch.presenceState(); LIVE.on = Object.values(st).some(a => a.some(m => m && m.role === 'teacher')); }catch(e){ LIVE.on = false; } liveDot(); if(state.tab === 'live' && !LIVE.started) renderLiveStatus(); });
+    ch.subscribe(); LIVE.ch = ch;
+  }catch(e){}
+}
+function liveTrack(on){ try{ if(LIVE.ch){ on ? LIVE.ch.track({ role:'teacher', at:Date.now() }) : LIVE.ch.untrack(); } }catch(e){} }
+function renderLiveStatus(){ const el = document.getElementById('livestat'); if(!el) return; el.innerHTML = state.teacher ? '' : (LIVE.on ? `<span class="tag ok">🔴 ${lT('الحصة مباشرة الآن — ادخل!', 'Le cours est en direct — entre !', 'The class is live now — join!')}</span>` : `<span class="tag">${lT('لم تبدأ الحصة بعد. يمكنك الدخول والانتظار.', 'Le cours n’a pas commencé. Tu peux entrer et attendre.', 'The class has not started yet. You can enter and wait.')}</span>`); }
+function liveLoadApi(){ return new Promise((res, rej) => { if(window.JitsiMeetExternalAPI) return res(); const sc = document.createElement('script'); sc.src = 'https://meet.jit.si/external_api.js'; sc.async = true; sc.onload = () => window.JitsiMeetExternalAPI ? res() : rej(new Error('no api')); sc.onerror = () => rej(new Error('load')); document.head.appendChild(sc); }); }
+async function liveJoin(){
+  const key = LIVE.sel || liveMyKey(), box = document.getElementById('livebox'); if(!box || LIVE.loading) return;
+  LIVE.loading = true; LIVE.err = ''; box.innerHTML = `<p class="cap" style="padding:14px">${lT('جارٍ تحميل غرفة الحصة…', 'Chargement de la salle…', 'Loading the classroom…')}</p>`;
+  try{
+    await liveLoadApi();
+    if(LIVE.api){ try{ LIVE.api.dispose(); }catch(e){} LIVE.api = null; }
+    box.innerHTML = '';
+    const nm = (state.me && state.me.student && state.me.student.full_name) || (state.teacher ? 'Monsieur Ahmed' : 'Student'), lg = UL === 'fr' ? 'fr' : UL === 'en' ? 'en' : 'ar';
+    LIVE.api = new window.JitsiMeetExternalAPI('meet.jit.si', { roomName:liveRoom(key), width:'100%', height:Math.max(460, Math.min(window.innerHeight - 170, 760)), parentNode:box, lang:lg, userInfo:{ displayName:String(nm) },
+      configOverwrite:{ prejoinPageEnabled:true, disableDeepLinking:true, startWithAudioMuted:!state.teacher, startWithVideoMuted:!state.teacher, defaultLanguage:lg, subject:'French Online' },
+      interfaceConfigOverwrite:{ MOBILE_APP_PROMO:false } });
+    LIVE.started = true;
+    if(state.teacher){ liveWatch(key); LIVE.api.addListener('videoConferenceJoined', () => liveTrack(true)); }
+    LIVE.api.addListener('readyToClose', () => liveLeave());
+  }catch(e){ LIVE.err = lT('تعذّر تحميل الغرفة داخل الموقع. استخدم «فتح في نافذة جديدة».', 'Impossible de charger la salle ici. Utilise « Ouvrir dans un nouvel onglet ».', 'Could not load the room here. Use “Open in a new tab”.'); box.innerHTML = `<div class="errbox">${esc(LIVE.err)}</div>`; }
+  LIVE.loading = false;
+}
+function liveLeave(){ try{ if(state.teacher) liveTrack(false); if(LIVE.api) LIVE.api.dispose(); }catch(e){} LIVE.api = null; LIVE.started = false; if(state.tab === 'live') render(); }
+function renderLive(v){
+  v.dir = ''; const teacher = !!state.teacher, rooms = teacher ? [[liveGeneral(), lT('غرفة عامة (كل الطلاب)', 'Salle générale (tous les élèves)', 'General room (all students)')]].concat((typeof classes !== 'undefined' ? classes : []).map(c => [c.id, c.name])) : [];
+  if(!LIVE.sel || (teacher && !rooms.some(r => r[0] === LIVE.sel))) LIVE.sel = teacher ? rooms[0][0] : liveMyKey();
+  if(!teacher) liveWatch(LIVE.sel); else if(!LIVE.ch || LIVE.key !== LIVE.sel) liveWatch(LIVE.sel);
+  const url = liveUrl(LIVE.sel);
+  v.innerHTML = `<h2 class="st"><span>${I('video')} ${lT('الحصة المباشرة', 'Cours en direct', 'Live class')}</span></h2>
+   <div class="card" style="padding:14px">
+    ${teacher ? `<label class="f">${lT('اختر الغرفة', 'Choisis la salle', 'Choose the room')}</label><select class="in" data-a="liveSel">${rooms.map(r => `<option value="${esc(r[0])}" ${LIVE.sel === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('')}</select>` : ''}
+    <div id="livestat" style="margin:8px 0"></div>
+    <div class="actions">${LIVE.started ? `<button class="btn del" data-a="liveLeave">${lT('خروج', 'Quitter', 'Leave')}</button>` : `<button class="btn lg" data-a="liveJoin">${teacher ? '🔴 ' + lT('ابدأ الحصة المباشرة', 'Démarrer le cours en direct', 'Start live class') : '🎥 ' + lT('ادخل الحصة', 'Entrer dans le cours', 'Join the class')}</button>`}
+      <a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${lT('فتح في نافذة جديدة / تطبيق Jitsi', 'Ouvrir dans un nouvel onglet / l’app Jitsi', 'Open in new tab / Jitsi app')}</a>
+      <button class="btn sec" data-a="liveCopy">${lT('نسخ الرابط', 'Copier le lien', 'Copy link')}</button></div>
+   </div>
+   <div id="livebox" class="card" style="padding:0;margin-top:12px;overflow:hidden;min-height:${LIVE.started ? 460 : 0}px"></div>
+   <details class="card" style="padding:14px;margin-top:12px" ${teacher ? 'open' : ''}><summary><b>${lT('تعليمات وحدود', 'Consignes et limites', 'Tips and limits')}</b></summary>
+    <ul class="cap" style="line-height:1.9;padding-inline-start:18px">
+     ${teacher ? `<li>${lT('اضغط «ابدأ الحصة المباشرة». سيطلب منك Jitsi تسجيل الدخول بحساب (Google مثلاً) مرة واحدة لتكون المدير. بعدها يدخل الطلاب وينتظرون حتى تبدأ.', 'Appuie sur « Démarrer ». Jitsi te demandera de te connecter (Google par exemple) pour être modérateur. Les élèves entrent ensuite.', 'Press “Start”. Jitsi will ask you to sign in (e.g. Google) once to be the moderator. Students then join.')}</li>
+     <li>${lT('عرض الشاشة والدردشة ورفع اليد وحجب الصوت كلها داخل شريط أدوات Jitsi.', 'Partage d’écran, chat, main levée et coupure du micro sont dans la barre d’outils de Jitsi.', 'Screen sharing, chat, raise hand and mute are all in the Jitsi toolbar.')}</li>
+     <li>${lT('عرض الشاشة لا يعمل من متصفح الأندرويد. إن أردت عرض شاشتك من الجهاز اللوحي فثبّت تطبيق Jitsi Meet وادخل الغرفة بالرابط المنسوخ.', 'Le partage d’écran ne marche pas dans le navigateur Android. Installe l’app Jitsi Meet et entre dans la salle avec le lien copié.', 'Screen sharing does not work in an Android browser. Install the Jitsi Meet app and join the room with the copied link.')}</li>
+     <li>${lT('التسجيل: غير مضمون في الخدمة المجانية. الأضمن أن تستعمل تسجيل الشاشة في جهازك أثناء الحصة.', 'Enregistrement : non garanti avec le service gratuit. Le plus sûr est d’utiliser l’enregistreur d’écran de ton appareil.', 'Recording: not guaranteed on the free service. The safest option is your device’s screen recorder.')}</li>
+     <li>${lT('الخدمة المجانية تنهي الحصة بعد نحو 95 دقيقة؛ أعد فتحها بعدها.', 'Le service gratuit termine la séance après environ 95 minutes ; rouvre-la ensuite.', 'The free service ends a session after about 95 minutes; just reopen it.')}</li>` : `<li>${lT('اسمح للمتصفح باستعمال الكاميرا والميكروفون عند طلبه.', 'Autorise le navigateur à utiliser la caméra et le micro quand il le demande.', 'Allow the browser to use the camera and microphone when asked.')}</li>
+     <li>${lT('ابدأ بالميكروفون مكتوماً، وارفع يدك قبل الكلام.', 'Entre avec le micro coupé et lève la main avant de parler.', 'Join with your mic muted and raise your hand before speaking.')}</li>
+     <li>${lT('إن لم يعمل الفيديو داخل الصفحة فاستعمل زر «فتح في نافذة جديدة».', 'Si la vidéo ne marche pas ici, utilise « Ouvrir dans un nouvel onglet ».', 'If the video does not work here, use “Open in new tab”.')}</li>`}
+    </ul></details>`;
+  renderLiveStatus();
+  if(LIVE.started && LIVE.api){ /* الإطار حيّ، أعد إلحاقه */ try{ const f = LIVE.api.getIFrame && LIVE.api.getIFrame(); const b = document.getElementById('livebox'); if(f && b) b.appendChild(f); }catch(e){} }
+}
 const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
-function renderShell(){ renderShell0(); uiShell(); }
+function renderShell(){ renderShell0(); uiShell(); liveDot(); }
 function renderShell0(){
   const tabs = TABS.slice();
   if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); }
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
+  if(state.teacher || (state.me && state.me.student)) tabs.push(['live','video','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
-  const _ord = ['home','files','videos','vocab','grammar','links','contact','games','quizzes','assignments','mine','results','track','people']; const _grp = { files:'التعلّم', games:'التدريب', mine:'متابعتي', results:'الإدارة' };
+  const _ord = ['home','files','videos','vocab','grammar','links','contact','games','quizzes','assignments','live','mine','results','track','people']; const _grp = { files:'التعلّم', games:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
   $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}</button>`).join('');
   fitNav();
@@ -1417,6 +1486,7 @@ function render0(){
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>i.kind==='video');
   if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
+  if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
   if(state.tab==='games') return renderGames(v);
   if(state.tab==='vocab') return renderVocab(v);
@@ -3298,7 +3368,7 @@ function trkOpen(id){
     <div class="actions"><button class="btn lg" data-a="close">إغلاق</button></div>`, true);
   if(!x.s.orphan) trkProgress(id);
 }
-document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
+document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'liveSel'){ if(LIVE.started) liveLeave(); LIVE.sel = el.value; liveWatch(LIVE.sel); if(state.tab === 'live') render(); return; } if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
 
 /* ---- صفحة نتائجي (للطالب) ---- */
 async function renderMine(v, err){
@@ -7963,6 +8033,9 @@ const RESH = {
   backupAll:() => backupAll(),
   gamCert:id => gamCert(id),
   trkWeak:() => trkWeakLoad(),
+  liveJoin:() => liveJoin(),
+  liveLeave:() => liveLeave(),
+  liveCopy:() => { const u = liveUrl(LIVE.sel || liveMyKey()); try{ navigator.clipboard.writeText(u).then(() => toast(lT('تم نسخ الرابط', 'Lien copié', 'Link copied'), 'ok')); }catch(e){ toast(u); } },
   resPrint:() => { const old = RES.limit; RES.limit = 1e9; resUpdate(); document.body.classList.add('resprint'); setTimeout(() => { try{ window.print(); }finally{ document.body.classList.remove('resprint'); RES.limit = old; resUpdate(); } }, 200); },
   resPer:id => { RES.per = id; RES.limit = 30; resUpdate(); },
   resBand:id => { RES.band = id; RES.limit = 30; resUpdate(); },
@@ -11132,6 +11205,8 @@ Object.assign(UI_D.en, {'أظهر المعنى':'Show meaning','أعيدها':'A
 UI_R.fr.push([/^(Beginner|Elementary|Intermediate) · .+$/,(m,a)=>({Beginner:'Débutant',Elementary:'Élémentaire',Intermediate:'Intermédiaire'})[a]]);
 UI_R.en.push([/^(Beginner|Elementary|Intermediate) · .+$/,'$1']);
 Object.assign(UI_D.fr, {'القواعد · Grammar':'Grammaire','← القواعد · Grammar':'← Grammaire'});
+Object.assign(UI_D.en, {'الحصة المباشرة':'Live class'});
+Object.assign(UI_D.fr, {'الحصة المباشرة':'Cours en direct'});
 Object.assign(UI_D.en, {'القواعد · Grammar':'Grammar','← القواعد · Grammar':'← Grammar'});
 Object.assign(UI_D.en, {"ابدأ برفع أول ملف شرح أو فيديو.": "Start by uploading your first lesson file or video.", "0 نتيجة": "0 results", "بدون صف / غير مسجّل": "No class / not registered", "كل الاختبارات": "All quizzes", "الأحدث": "Newest", "الأقدم": "Oldest", "الأعلى درجة": "Highest score", "الأقل درجة": "Lowest score", "الفترة": "Period", "اليوم": "Today", "7 أيام": "7 days", "30 يوماً": "30 days", "التقدير": "Grade", "ممتاز": "Excellent", "جيد": "Good", "يحتاج دعم": "Needs support", "العرض": "View", "بطاقات": "Cards", "جدول": "Table", "محاولة": "Attempt", "نسبة النجاح (50%+)": "Pass rate (50%+)", "أعلى نتيجة": "Top score", "لا توجد نتائج بعد": "No results yet", "ستظهر هنا نتائج الطلاب عند حلّهم الاختبارات.": "Students’ results will appear here when they take quizzes.", "الترتيب": "Sort order"});
 Object.assign(UI_D.fr, {"ابدأ برفع أول ملف شرح أو فيديو.": "Commence par ajouter ton premier fichier ou ta première vidéo.", "0 نتيجة": "0 résultat", "بدون صف / غير مسجّل": "Sans classe / non inscrit", "كل الاختبارات": "Tous les quiz", "الأحدث": "Plus récents", "الأقدم": "Plus anciens", "الأعلى درجة": "Note la plus haute", "الأقل درجة": "Note la plus basse", "الفترة": "Période", "اليوم": "Aujourd’hui", "7 أيام": "7 jours", "30 يوماً": "30 jours", "التقدير": "Appréciation", "ممتاز": "Excellent", "جيد": "Bien", "يحتاج دعم": "Besoin de soutien", "العرض": "Affichage", "بطاقات": "Cartes", "جدول": "Tableau", "محاولة": "Tentative", "نسبة النجاح (50%+)": "Taux de réussite (50 %+)", "أعلى نتيجة": "Meilleur résultat", "لا توجد نتائج بعد": "Aucun résultat pour le moment", "ستظهر هنا نتائج الطلاب عند حلّهم الاختبارات.": "Les résultats des élèves apparaîtront ici après les quiz.", "الترتيب": "Tri"});
