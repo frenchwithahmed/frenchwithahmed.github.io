@@ -3688,15 +3688,16 @@ function giValidate(game, d){
     default: throw new Error('نوع لعبة غير معروف');
   }
   if(game!=='listen'){ const e = giStr(d.e,300,'الشرح'); if(e) o.e = e; }
-  if(d.en && typeof d.en==='object'){
-    const en = {};
+  ['en','fr'].forEach(L => {
+    if(!d[L] || typeof d[L]!=='object') return;
+    const tr = {};
     GI_EN_KEYS[game].forEach(k => {
-      const x = d.en[k]; if(x==null || x==='' || (Array.isArray(x) && !x.length)) return;
-      if(k==='o'){ if(!Array.isArray(x) || x.length!==4) throw new Error('الترجمة الإنجليزية للخيارات يجب أن تكون أربعة أسطر'); en.o = x.map(y=>giStr(y,120,'English option',true)); }
-      else en[k] = giStr(x,300,'English text');
+      const x = d[L][k]; if(x==null || x==='' || (Array.isArray(x) && !x.length)) return;
+      if(k==='o'){ if(!Array.isArray(x) || x.length!==4) throw new Error('ترجمة الخيارات ('+L+') يجب أن تكون أربعة'); tr.o = x.map(y=>giStr(y,120,L+' option',true)); }
+      else tr[k] = giStr(x,300,L+' text');
     });
-    if(Object.keys(en).length) o.en = en;
-  }
+    if(Object.keys(tr).length) o[L] = tr;
+  });
   return o;
 }
 function giToEngine(it){
@@ -3713,13 +3714,16 @@ function giToEngine(it){
   return null;
 }
 function giReg(){
-  const reg = (ar, en) => { if(ar && en) GAME_EN[ar] = en; };
+  const reg = (M, ar, t) => { if(ar && t) M[ar] = t; };
   gameItems.forEach(it => {
-    const d = it.data || {}, en = d.en; if(!en) return;
-    if(it.game==='mcq' || it.game==='odd'){ reg(d.q, en.q); (d.o||[]).forEach((x,i)=>reg(x, en.o && en.o[i])); reg(d.e, en.e); }
-    else if(it.game==='tf' || it.game==='fill'){ reg(d.q, en.q); reg(d.e, en.e); }
-    else if(it.game==='scramble' || it.game==='order') reg(d.h, en.h);
-    else if(it.game==='match') reg(d.m, en.m);
+    const d = it.data || {};
+    [['en',GAME_EN],['fr',GAME_FR]].forEach(([L,M]) => {
+      const t = d[L]; if(!t) return;
+      if(it.game==='mcq' || it.game==='odd'){ reg(M, d.q, t.q); (d.o||[]).forEach((x,i)=>reg(M, x, t.o && t.o[i])); reg(M, d.e, t.e); }
+      else if(it.game==='tf' || it.game==='fill'){ reg(M, d.q, t.q); reg(M, d.e, t.e); }
+      else if(it.game==='scramble' || it.game==='order') reg(M, d.h, t.h);
+      else if(it.game==='match') reg(M, d.m, t.m);
+    });
   });
 }
 /* ---- تنظيف الأسئلة: حذف الناقص والمكرر ---- */
@@ -3775,6 +3779,7 @@ const giTa = (id, label, rows, ltr, ph) => `<label class="f" for="${id}">${label
 const giIn = (id, label, ltr, ph) => `<label class="f" for="${id}">${label}</label><input class="in" id="${id}" ${ltr?'dir="ltr"':''} placeholder="${esc(ph||'')}" autocomplete="off">`;
 const giSel = (id, label, opts) => `<label class="f" for="${id}">${label}</label><select class="in" id="${id}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
 const giEn = inner => `<details class="gien"><summary>الترجمة الإنجليزية (اختياري)</summary>${inner}</details>`;
+const giFr = inner => `<details class="gien"><summary>Traduction française (اختياري)</summary>${inner}</details>`;
 const giNum = [['1','الأول'],['2','الثاني'],['3','الثالث'],['4','الرابع']];
 function giFields(game){
   switch(game){
@@ -3793,6 +3798,16 @@ function giFields(game){
   }
   return '';
 }
+function giFrFields(game){
+  switch(game){
+    case 'mcq': return giFr(giTa('gf_q','Question',2,true) + giTa('gf_o','Options (une par ligne, même ordre)',4,true) + giTa('gf_e','Explication',2,true));
+    case 'odd': case 'fill': return giFr(giTa('gf_e','Explication',2,true));
+    case 'tf': return giFr(giTa('gf_q','Énoncé',2,true) + giTa('gf_e','Explication',2,true));
+    case 'scramble': case 'order': return giFr(giIn('gf_h','Indice / traduction en français',true));
+    case 'match': return giFr(giIn('gf_m','Sens en français',true));
+  }
+  return '';
+}
 function giRead(game){
   const v = id => (document.getElementById(id)||{}).value || '';
   const en = {}; const put = (k,x) => { if(String(x).trim()) en[k] = x; };
@@ -3807,7 +3822,16 @@ function giRead(game){
     case 'match': d = { f:v('gi_f'), m:v('gi_m') }; put('m',v('gi_em')); break;
     case 'fill': d = { q:v('gi_q'), a:giLines(v('gi_a')), e:v('gi_e') }; put('e',v('gi_ee')); break;
   }
-  d.en = en; return d;
+  d.en = en;
+  const fr = {}; const pf = (k,x) => { if(String(x).trim()) fr[k] = x; };
+  switch(game){
+    case 'mcq': pf('q',v('gf_q')); if(giLines(v('gf_o')).length) fr.o = giLines(v('gf_o')); pf('e',v('gf_e')); break;
+    case 'odd': case 'fill': pf('e',v('gf_e')); break;
+    case 'tf': pf('q',v('gf_q')); pf('e',v('gf_e')); break;
+    case 'scramble': case 'order': pf('h',v('gf_h')); break;
+    case 'match': pf('m',v('gf_m')); break;
+  }
+  d.fr = fr; return d;
 }
 function giForm(fresh){
   openModal(`<h3>${GI_ITEM ? 'إضافة سؤال لعبة للدرس' : 'إضافة سؤال للألعاب'}</h3>${giItemNote()}
@@ -3815,11 +3839,11 @@ function giForm(fresh){
     <label class="f" for="gi_game">نوع اللعبة</label><select class="in" id="gi_game">${GI_TYPES.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
     <div class="gi2"><div><label class="f" for="gi_level">المستوى</label><select class="in" id="gi_level">${GAME_LEVELS.map(([c,n])=>`<option value="${c}">${c} — ${n}</option>`).join('')}</select></div>
     <div><label class="f" for="gi_cls">يظهر لـ</label><select class="in" id="gi_cls"><option value="">كل الطلاب</option>${giClsOpts()}</select></div></div>
-    <div id="gi_fields">${giFields('mcq')}</div>
+    <div id="gi_fields">${giFields('mcq')}${giFrFields('mcq')}</div>
     <div class="actions"><button class="btn" data-a="giSave">${I('check','s')} حفظ السؤال</button><button class="btn sec" data-a="close">إلغاء</button></div>`, true, true);
   drStart('gi', giForm, fresh);
 }
-document.addEventListener('change', e => { if(e.target && e.target.id==='gi_game'){ const f = document.getElementById('gi_fields'); if(f) f.innerHTML = giFields(e.target.value); } });
+document.addEventListener('change', e => { if(e.target && e.target.id==='gi_game'){ const f = document.getElementById('gi_fields'); if(f) f.innerHTML = giFields(e.target.value) + giFrFields(e.target.value); } });
 async function giInsert(rows){
   const r = await sb.from('game_items').insert(rows);
   if(r.error){ const m = errMsg(r.error); toast('تعذر الحفظ: ' + m + (/relation|does not exist|schema cache/i.test(m) ? ' — شغّل سكربت v6a في Supabase' : ''), 'err'); return false; }
@@ -3833,13 +3857,13 @@ async function giSave(){
 }
 /* ---- استيراد JSON ---- */
 const GI_SAMPLE = { items:[
-  { game:'mcq', level:'A1', data:{ q:'ما معنى «Bonne nuit»؟', o:['تصبح على خير','صباح الخير','مع السلامة','شكراً'], a:0, e:'Bonne nuit تُقال قبل النوم.', en:{ q:'What does "Bonne nuit" mean?', o:['Good night','Good morning','Goodbye','Thank you'], e:'Bonne nuit is said before sleeping.' } } },
-  { game:'tf', level:'A1', data:{ q:'« Lundi » est un mois.', a:false, e:'lundi يوم وليس شهراً.', en:{ q:'« Lundi » is a month.', e:'lundi is a day, not a month.' } } },
-  { game:'scramble', level:'A2', data:{ w:'pharmacie', h:'صيدلية', en:{ h:'Pharmacy' } } },
-  { game:'match', level:'A1', data:{ f:'fenêtre', m:'نافذة', en:{ m:'Window' } } },
-  { game:'fill', level:'A1', data:{ q:'Elle ___ une fille.', a:['est'], e:'être مع elle: est.', en:{ e:'être with elle: est.' } } },
-  { game:'odd', level:'A1', data:{ o:['rouge','bleu','vert','table'], a:3, e:'table طاولة والبقية ألوان.', en:{ e:'table is a table; the others are colors.' } } },
-  { game:'order', level:'A1', data:{ w:'Il aime le chocolat', h:'هو يحب الشوكولاتة', en:{ h:'He loves chocolate' } } },
+  { game:'mcq', level:'A1', data:{ q:'ما معنى «Bonne nuit»؟', o:['تصبح على خير','صباح الخير','مع السلامة','شكراً'], a:0, e:'Bonne nuit تُقال قبل النوم.', fr:{ q:'Que signifie « Bonne nuit » ?', o:['Bonne nuit (avant de dormir)','Bonjour','Au revoir','Merci'], e:'Bonne nuit se dit avant de dormir.' }, en:{ q:'What does "Bonne nuit" mean?', o:['Good night','Good morning','Goodbye','Thank you'], e:'Bonne nuit is said before sleeping.' } } },
+  { game:'tf', level:'A1', data:{ q:'« Lundi » est un mois.', a:false, e:'lundi يوم وليس شهراً.', fr:{ q:'« Lundi » est un mois.', e:'lundi est un jour, pas un mois.' }, en:{ q:'« Lundi » is a month.', e:'lundi is a day, not a month.' } } },
+  { game:'scramble', level:'A2', data:{ w:'pharmacie', h:'صيدلية', fr:{ h:'Pharmacie' }, en:{ h:'Pharmacy' } } },
+  { game:'match', level:'A1', data:{ f:'fenêtre', m:'نافذة', fr:{ m:'Une fenêtre (ouverture d’un mur)' }, en:{ m:'Window' } } },
+  { game:'fill', level:'A1', data:{ q:'Elle ___ une fille.', a:['est'], e:'être مع elle: est.', fr:{ e:'être avec elle : est.' }, en:{ e:'être with elle: est.' } } },
+  { game:'odd', level:'A1', data:{ o:['rouge','bleu','vert','table'], a:3, e:'table طاولة والبقية ألوان.', fr:{ e:'table est un meuble ; les autres sont des couleurs.' }, en:{ e:'table is a table; the others are colors.' } } },
+  { game:'order', level:'A1', data:{ w:'Il aime le chocolat', h:'هو يحب الشوكولاتة', fr:{ h:'Il adore le chocolat' }, en:{ h:'He loves chocolate' } } },
   { game:'listen', level:'A1', data:{ w:'merci', o:['merci','mercredi','marché','mercure'] } }
 ] };
 function giImportForm(){
