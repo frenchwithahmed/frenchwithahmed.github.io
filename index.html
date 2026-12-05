@@ -3926,8 +3926,9 @@ function lgPlay(id){
   list.forEach(x => { if(base.includes(x.game)) (by[x.game] = by[x.game] || []).push(x); });
   const ks = Object.keys(by); if(!ks.length) return;
   if(ks.length === 1) return lgStart(id + '|' + ks[0]);
-  openModal(`<h3>العب: <span dir="auto">${esc(it.title)}</span></h3><p class="cap">اختر نوع اللعبة</p>
-    <div class="gacts" style="display:grid;gap:10px;margin-top:10px">${ks.map(k => `<button class="btn" data-a="lgStart" data-id="${id}|${k}">${esc(((GAME_DATA[k] || {}).title) || k)} · ${by[k].length}</button>`).join('')}</div>`);
+  const gt = k => { const t = ((GAME_DATA[k] || {}).title) || k; return UL === 'fr' ? (GAME_FR[t] || GAME_EN[t] || t) : UL === 'en' ? (GAME_EN[t] || t) : t; };
+  openModal(`<h3>${lT('العب','Jouer','Play')} : <span dir="auto">${esc(it.title)}</span></h3><p class="cap">${lT('اختر نوع اللعبة','Choisis le type de jeu','Choose the game type')}</p>
+    <div class="gacts" style="display:grid;gap:10px;margin-top:10px">${ks.map(k => `<button class="btn" data-a="lgStart" data-id="${id}|${k}">${esc(gt(k))} · ${by[k].length}</button>`).join('')}</div>`);
 }
 function lgStart(arg){
   const [id, game] = String(arg).split('|'), it = items.find(x => x.id === id); if(!it || !GAME_DATA[game]) return;
