@@ -1820,7 +1820,7 @@ function quizForm(fresh, E){
     </div>
     <div class="infobox">
       <b>استيراد الأسئلة من ملف JSON</b>
-      <div class="jsonbox"><input type="file" id="z_json" accept=".json,application/json"><button type="button" class="btn sec" data-a="jsonSample">${I('download','s')} تحميل نموذج JSON</button></div>
+      <div class="jsonbox"><input type="file" id="z_json" accept=".json,application/json,text/json,text/plain"><button type="button" class="btn sec" data-a="jsonSample">${I('download','s')} تحميل نموذج JSON</button></div>
       <p class="note">اختر ملف JSON فتُملأ الأسئلة تلقائياً لتراجعها وتعدّلها قبل الحفظ. يقبل الاستيراد صيغاً متعددة (question / q، options / choices، answer / correct بالرقم أو الحرف أو نص الإجابة). يمكنك أيضاً إرسال ملف PDF للأسئلة إلى Claude في المحادثة ليحوّله لك إلى JSON.</p>
       <div id="z_jsonmsg" class="jsonmsg" role="status" aria-live="polite"></div>
     </div>
@@ -1896,7 +1896,7 @@ async function saveQuiz(editId){
     const correctRaw = radios.findIndex(r=>r.checked);
     const isEs = b.querySelector('.qtype').value === 'essay';
     const pk = pkOf.get(b) || 0;
-    const imgFile = b.querySelector('.qimg').files[0] || null;
+    const imgFile = isJsonFile(b.querySelector('.qimg').files[0]) ? null : (b.querySelector('.qimg').files[0] || null);
     const imgRaw = b.querySelector('.qimgurl').value.trim();
     const keepImg = b.dataset.keepimg || '';
     const explain = b.querySelector('.qexp').value.trim();
@@ -1920,7 +1920,7 @@ async function saveQuiz(editId){
     qsx.forEach(x => { if(!x.pk){ ordered.push(x); return; } if(emitted.has(x.pk)) return; emitted.add(x.pk); qsx.filter(y => y.pk === x.pk).forEach(y => ordered.push(y)); });
     qsx.length = 0; ordered.forEach(x => qsx.push(x)); }
   const pidMap = {}, pdone = {}; { let n = 0; qsx.forEach(x => { if(x.pk && !pidMap[x.pk]) pidMap[x.pk] = 'p' + (++n); }); }
-  const attFile = $('#z_att').files[0] || null;
+  const attFile = isJsonFile($('#z_att').files[0]) ? null : ($('#z_att').files[0] || null);   /* ملف JSON ليس مرفقاً أبداً */
   const extRaw = $('#z_ext').value.trim(); const ext = extRaw ? normUrl(extRaw) : null;
   if(extRaw && !ext){ toast('رابط المرفق غير صحيح','err'); return; }
   const t = parseInt($('#z_time').value,10), cl = $('#z_close').value;
@@ -2876,7 +2876,16 @@ function downloadSample(){
   a.download = 'quiz-sample.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-document.addEventListener('change', e => { if(e.target && e.target.id === 'z_json') importQuizJson(e.target); });
+/* ملف JSON مخصّص لاستيراد الأسئلة فقط، ولا يُعامل مرفقاً للاختبار مهما اختاره المدرس */
+const isJsonFile = f => !!f && (/\.json$/i.test(f.name || '') || /json/i.test(f.type || ''));
+document.addEventListener('change', e => {
+  const t = e.target; if(!t || t.type !== 'file') return;
+  if(t.id === 'z_json'){ importQuizJson(t); return; }
+  const f = t.files && t.files[0];
+  if(!isJsonFile(f)) return;
+  if(t.id === 'z_att'){ toast('هذا ملف JSON: سيُستورد كأسئلة ولن يُرفع كمرفق', ''); importQuizJson(t); }
+  else if(t.classList && t.classList.contains('qimg')){ t.value = ''; toast('ملف JSON لا يصلح صورة. استعمل زر «استيراد الأسئلة من ملف JSON».', 'err'); }
+});
 function setRv(wrongOnly){
   const rv = $('#rv'); if(!rv) return;
   rv.classList.toggle('only-wrong', wrongOnly);
