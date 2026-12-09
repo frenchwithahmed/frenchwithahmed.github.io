@@ -942,6 +942,23 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .gambd{display:flex;flex-wrap:wrap;gap:8px;margin:6px 2px}.gambd .gb{display:flex;flex-direction:column;align-items:center;width:76px;padding:8px 4px;border-radius:14px;background:#f1f1ee;opacity:.42;filter:grayscale(1);text-align:center}.gambd .gb.on{background:#FFF6DC;opacity:1;filter:none;border:1.5px solid #F0D98A}.gambd .gb i{font-style:normal;font-size:26px}.gambd .gb small{font-size:11px;line-height:1.3;margin-top:3px;font-weight:700}
 .livedot{position:relative}.livedot::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:9px;height:9px;border-radius:50%;background:#EF4135;box-shadow:0 0 0 2px #fff;animation:gpop 1.2s ease infinite alternate}
 .fz{display:inline-flex;gap:4px}.fz button{border:1px solid #c9cfda;background:#fff;border-radius:8px;padding:2px 8px;font-weight:700;color:#0B1F3A;cursor:pointer}
+
+.card.vcard.podc{padding:0;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;margin-bottom:0;overflow:hidden}
+.card.vcard.podc .vwrap{width:100%}
+.podc .acts,.podhome .acts{display:flex;gap:8px;flex-wrap:wrap}
+.podhome{display:grid;grid-template-columns:minmax(0,1fr);padding:0;overflow:hidden;margin-bottom:16px}
+.podhome .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px}
+@media(min-width:720px){.podhome{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.pthumb,.pshort{position:relative;border:0;padding:0;cursor:pointer;background:#0B1F3A;overflow:hidden;font:inherit}
+.pthumb{aspect-ratio:16/9;width:100%}
+.pthumb img,.pshort img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.pplay{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.pplay svg{width:46px;height:46px;background:rgba(11,31,58,.7);border-radius:50%;padding:11px}
+.podsh{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.pshort{flex:0 0 150px;aspect-ratio:9/16;border-radius:16px;scroll-snap-align:start}
+.pshort b{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:12px;line-height:1.35;text-align:center}
+.vshort{aspect-ratio:9/16;max-height:78vh;margin:0 auto;background:#000;border-radius:14px;overflow:hidden}
+.vshort iframe{width:100%;height:100%;border:0;display:block}
 </style>
 </head>
 <body>
@@ -1307,7 +1324,7 @@ function renderLive(v){
   renderLiveStatus();
   if(LIVE.started && LIVE.api){ /* الإطار حيّ، أعد إلحاقه */ try{ const f = LIVE.api.getIFrame && LIVE.api.getIFrame(); const b = document.getElementById('livebox'); if(f && b) b.appendChild(f); }catch(e){} }
 }
-const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
+const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','play','البودكاست'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 function renderShell(){ renderShell0(); uiShell(); liveDot(); }
@@ -1317,7 +1334,7 @@ function renderShell0(){
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
   if(state.teacher || (state.me && state.me.student)) tabs.push(['live','video','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
-  const _ord = ['home','files','videos','vocab','grammar','links','contact','games','quizzes','assignments','live','mine','results','track','people']; const _grp = { files:'التعلّم', games:'التدريب', mine:'متابعتي', results:'الإدارة' };
+  const _ord = ['home','files','videos','podcast','vocab','grammar','links','contact','games','quizzes','assignments','live','mine','results','track','people']; const _grp = { files:'التعلّم', games:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
   $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}</button>`).join('');
   fitNav();
@@ -1493,7 +1510,7 @@ function render0(){
   const v = $('#view');
   if(state.loading){ v.innerHTML = skel(); return; }
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
-  const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>i.kind==='video');
+  const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>i.kind==='video' && i.cat!=='بودكاست');
   if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
   if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
@@ -1537,6 +1554,7 @@ function render0(){
     ${up.length ? `<div class="up">${up.map(u=>`<div class="upi"><div class="ib ${u.t==='quiz'?'c-green':'c-orange'}">${I(u.t==='quiz'?'quiz':'assign')}</div><div class="t"><b dir="auto">${esc(u.title)}</b><small>${u.t==='quiz'?'يغلق الاختبار':'آخر موعد للتسليم'}: ${fmtDT(u.at)}</small></div><div class="left">${timeLeft(u.at)}</div></div>`).join('')}</div>`
       : `<div class="upi"><div class="ib c-blue">${I('check')}</div><div class="t"><b>لا توجد مواعيد قريبة</b><small>ستظهر هنا مواعيد تسليم الواجبات وإغلاق الاختبارات.</small></div></div>`}
 
+    ${podHome()}
     <h2 class="st"><span>${I('sparkle')} أحدث الدروس والفيديوهات</span><button class="more" data-a="tab" data-id="files">عرض الكل</button></h2>
     ${latest.length ? `<div class="grid">${latest.map(i=>i.kind==='video'?videoCard(i):fileCard(i)).join('')}</div>`
       : emptyBox('book','c-blue','لا توجد دروس بعد', state.teacher?'ابدأ برفع أول ملف شرح أو فيديو.':'سيضيف المدرس الدروس قريباً.', addHint('رفع ملف','addFile'))}
@@ -1560,6 +1578,7 @@ function render0(){
       ${filterBar(`<button class="add" data-a="addVideo">${I('plus','s')} إضافة فيديو</button>`)}
       ${list.length?`<div class="grid">${list.map(videoCard).join('')}</div>`:emptyBox('video','c-purple','لا توجد فيديوهات مطابقة','', addHint('إضافة فيديو','addVideo'))}`;
   }
+  if(state.tab==='podcast'){ v.innerHTML = err + podPage(); return; }
   if(state.tab==='quizzes'){
     const list = quizzes.filter(match);
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} الاختبارات</span><small>${list.length} اختبار</small></h2>
@@ -1654,10 +1673,10 @@ function requestClose(){
 const lvOptions = (all) => (all?`<option value="all">كل المستويات</option>`:'') + LEVELS.map(l=>`<option>${l}</option>`).join('');
 
 /* ---------- رفع ملف / فيديو ---------- */
-function uploadForm(kind){
+function uploadForm(kind, pod){
   const isV = kind==='video';
   openModal(`
-    <h3>${isV?'إضافة فيديو':'رفع ملف جديد'}</h3>
+    <h3>${pod?'إضافة حلقة بودكاست':isV?'إضافة فيديو':'رفع ملف جديد'}</h3>
     <form id="upf">
       <label class="f">العنوان *</label>
       <input class="in" id="f_title" required dir="auto" placeholder="${isV?'مثال: Les verbes du premier groupe':'مثال: درس الأزمنة - Le présent'}">
@@ -1682,6 +1701,7 @@ function uploadForm(kind){
     const file = $('#f_file').files[0];
     const rawUrl = $('#f_url').value.trim(); const url = rawUrl ? normUrl(rawUrl) : '';
     if(rawUrl && !url){ toast('الرابط غير صحيح','err'); return; }
+    if(pod && !url){ toast('ضع رابط يوتيوب للحلقة','err'); return; }
     if(!file && !url){ toast(isV?'اختر ملف فيديو أو ضع رابطاً':'اختر ملفاً أو ضع رابطاً','err'); return; }
     const btn = $('#upbtn'); btn.disabled = true;
     $('#prog').style.display = 'block'; $('#upnote').textContent = 'جارٍ الرفع... لا تُغلق الصفحة.';
@@ -1691,7 +1711,7 @@ function uploadForm(kind){
         path = await upMedia(file, kind, $('#f_cls').value || null);
       }
       const row = { kind, title:$('#f_title').value.trim(), level:$('#f_level').value,
-        cat: isV ? null : $('#f_cat').value, description:$('#f_desc').value.trim() || null,
+        cat: pod ? 'بودكاست' : isV ? null : $('#f_cat').value, description:$('#f_desc').value.trim() || null,
         file_path: path, file_name: file ? file.name : null, size: file ? file.size : null, url: url || null, class_id: $('#f_cls').value || null };
       const ins = await sb.from('items').insert(row).select().single();
       if(ins.error){ if(path) await rmMedia([path]); throw ins.error; }
@@ -5016,7 +5036,7 @@ function recBtns(w, id, i){
 /* ---------- المفردات ---------- */
 const V = { view:'menu', level:'A1', cat:null, mean:'ar', q:'', deck:[], i:0, flip:false, total:0, again:0, known:new Set() };
 (function(){
-  try{ const p = JSON.parse(localStorage.getItem('fo_voc_pref')||'{}'); if(['A1','A2','B1','B2'].includes(p.level)) V.level = p.level; if(['ar','en','fr','both'].includes(p.mean)) V.mean = p.mean; }catch(e){}
+  try{ const p = JSON.parse(localStorage.getItem('fo_voc_pref')||'{}'); if(['A1','A2','B1','B2','C1'].includes(p.level)) V.level = p.level; if(['ar','en','fr','both'].includes(p.mean)) V.mean = p.mean; }catch(e){}
   try{ V.known = new Set(JSON.parse(localStorage.getItem('fo_voc_known')||'[]')); }catch(e){}
 })();
 function vSave(){ try{ gamDay(); }catch(e){}
@@ -5089,7 +5109,7 @@ function renderVocab(v){
   if(V.view === 'cards') return renderVCards(v);
   if(V.view === 'srs') return renderVSrs(v);
   if(V.view === 'cat') return renderVCat(v);
-  const pills = ['A1','A2','B1','B2'].map(l => `<button class="vpill ${V.level === l ? 'on' : ''}" data-a="vLevel" data-id="${l}">${l}</button>`).join('');
+  const pills = ['A1','A2','B1','B2','C1'].map(l => `<button class="vpill ${V.level === l ? 'on' : ''}" data-a="vLevel" data-id="${l}">${l}</button>`).join('');
   const means = [['ar','عربي'],['en','English'],['fr','Français'],['both','الاثنان']].map(([k, l]) => `<button class="vpill sm ${V.mean === k ? 'on' : ''}" data-a="vMean" data-id="${k}">${l}</button>`).join('');
   const all = vCats().reduce((n, c) => n + c.w.length, 0), kn = vCats().reduce((n, c) => n + vProg(c).k, 0);
   v.innerHTML = `<h2 class="st"><span>${I('vocab')} المفردات <small>Vocabulaire</small></span></h2>
@@ -7621,7 +7641,7 @@ B1:[
 
 const GRS = { view:'menu', level:'A1', lang:'both', id:null, ans:[], ord:[], done:{} };
 (function(){
-  try{ const p = JSON.parse(localStorage.getItem('fo_gr_pref')||'{}'); if(['A1','A2','B1','B2'].includes(p.level)) GRS.level = p.level; if(['ar','en','both'].includes(p.lang)) GRS.lang = p.lang; }catch(e){}
+  try{ const p = JSON.parse(localStorage.getItem('fo_gr_pref')||'{}'); if(['A1','A2','B1','B2','C1'].includes(p.level)) GRS.level = p.level; if(['ar','en','both'].includes(p.lang)) GRS.lang = p.lang; }catch(e){}
   try{ GRS.done = JSON.parse(localStorage.getItem('fo_gr_done')||'{}') || {}; }catch(e){}
 })();
 function grSave(){ try{ gamDay(); }catch(e){} try{ localStorage.setItem('fo_gr_pref', JSON.stringify({ level:GRS.level, lang:GRS.lang })); localStorage.setItem('fo_gr_done', JSON.stringify(GRS.done)); }catch(e){} }
@@ -7669,7 +7689,7 @@ function grQuizHtml(l){
 function renderGrammar(v){
   v.dir = '';
   if(GRS.view === 'lesson') return renderGrLesson(v);
-  const pills = ['A1','A2','B1','B2'].map(l => `<button class="vpill ${GRS.level === l ? 'on' : ''}" data-a="grLevel" data-id="${l}">${l}</button>`).join('');
+  const pills = ['A1','A2','B1','B2','C1'].map(l => `<button class="vpill ${GRS.level === l ? 'on' : ''}" data-a="grLevel" data-id="${l}">${l}</button>`).join('');
   const ls = grLessons(), dn = ls.filter(l => grDone(l.id) !== undefined).length;
   v.innerHTML = `<h2 class="st"><span>${I('gram')} القواعد <small>Grammaire</small></span></h2>
     ${jHero(GRS.level)}
@@ -8617,7 +8637,7 @@ B1:[
  {t:'Société et projets',n:'المجتمع والمشاريع|Society and projects',ls:[['Les achats en ligne','التسوق عبر الإنترنت|Shopping online',['b1-online'],'b1-dem'],['Le débat et les arguments','النقاش والحجج|Debate and arguments',['b1-debat'],'b1-opp'],['Projets et objectifs','المشاريع والأهداف|Projects and goals',['b1-projet'],'b1-but'],['Quantités et généralités','الكميات والتعميم|Quantities and generalities',['b1-quant'],'b1-indef']]},
  {t:'Culture, histoire et sciences',n:'الثقافة والتاريخ والعلوم|Culture, history and science',ls:[['Littérature et BD','الأدب والقصص المصورة|Literature and comics',['b1-lit'],null],['Histoire et institutions','التاريخ والمؤسسات|History and institutions',['b1-hist'],null],['Mode et art de vivre','الموضة وفن العيش|Fashion and lifestyle',['b1-mode'],null],['Sciences et innovations','العلوم والاختراعات|Science and innovation',['b1-sci'],null]]}],
 B2:[{t:'Société et modes de vie',n:'المجتمع وأنماط الحياة|Society and lifestyles',ls:[['L\'évolution de la société','تحولات المجتمع|The evolution of society',['b2-societe'],'b2-subj'],['Relations et générations','العلاقات والأجيال|Relationships and generations',['b2-relations'],'b2-relc'],['Les habitudes de vie','عادات الحياة|Daily habits',['b2-habitudes'],'b2-ind'],['Vie moderne : pour et contre','الحياة الحديثة: مزايا وعيوب|Modern life: pros and cons',['b2-modern'],'b2-opp']]},{t:'Médias et technologie',n:'الإعلام والتقنية|Media and technology',ls:[['Les réseaux sociaux','الشبكات الاجتماعية|Social networks',['b2-reseaux'],'b2-pass'],['L\'intelligence artificielle','الذكاء الاصطناعي|Artificial intelligence',['b2-ia'],'b2-hyp'],['Les médias et l\'information','وسائل الإعلام والمعلومة|Media and information',['b2-medias'],'b2-part'],['La désinformation','التضليل الإعلامي|Disinformation',['b2-desinfo'],'b2-cause']]},{t:'Environnement et avenir',n:'البيئة والمستقبل|Environment and future',ls:[['Le changement climatique','تغيّر المناخ|Climate change',['b2-climat'],'b2-emph'],['Protéger l\'environnement','حماية البيئة والحلول|Protecting the environment',['b2-protection'],'b2-cond'],['Les énergies renouvelables','الطاقات المتجددة|Renewable energy',['b2-energies'],'b2-prog'],['Consommer de façon responsable','الاستهلاك المسؤول|Responsible consumption',['b2-conso'],'b2-restr']]},{t:'Études et carrière',n:'الدراسة والمسار المهني|Studies and career',ls:[['Orientation et études','التوجيه والدراسة|Guidance and studies',['b2-orient'],'b2-but'],['Le monde du travail','عالم العمل|The world of work',['b2-travail'],'b2-fut'],['Le CV et l\'entretien','السيرة الذاتية والمقابلة|CV and interview',['b2-cv'],'b2-pron'],['Télétravail et métiers d\'avenir','العمل عن بُعد ومهن المستقبل|Remote work and future jobs',['b2-teletravail'],'b2-nom']]},{t:'Culture et art',n:'الثقافة والفن|Culture and art',ls:[['Le cinéma et les séries','السينما والمسلسلات|Cinema and series',['b2-cinema'],'b2-ps'],['La littérature et la lecture','الأدب والقراءة|Literature and reading',['b2-litt'],'b2-conc'],['Musique et arts','الموسيقى والفنون|Music and arts',['b2-arts'],'b2-acc'],['Patrimoine et traditions','التراث والتقاليد|Heritage and traditions',['b2-patrimoine'],'b2-neg']]},{t:'Voyages et mondialisation',n:'السفر والعولمة|Travel and globalisation',ls:[['Voyager et tourisme','السفر والسياحة|Travel and tourism',['b2-tourisme'],'b2-dem'],['La mondialisation','العولمة|Globalisation',['b2-mondial'],'b2-conn'],['Migration et interculturel','الهجرة والتبادل بين الثقافات|Migration and intercultural',['b2-migration'],'b2-cdt'],['Le tourisme durable','السياحة المستدامة|Sustainable tourism',['b2-durable'],'b2-inf']]},{t:'Santé et bien-être',n:'الصحة والعافية|Health and well-being',ls:[['Alimentation et sport','التغذية والرياضة|Food and sport',['b2-alim'],'b2-quant'],['Santé mentale et stress','الصحة النفسية والتوتر|Mental health and stress',['b2-mental'],'b2-comp'],['Le système de santé','النظام الصحي|The health system',['b2-systeme'],'b2-abs'],['Sommeil et mode de vie moderne','النوم ونمط الحياة|Sleep and modern lifestyle',['b2-sommeil'],'b2-obl']]},{t:'Opinions et débats',n:'الآراء والمناظرات|Opinions and debates',ls:[['Argumenter et nuancer','الحجاج والتنسيب|Arguing and nuancing',['b2-debat'],'b2-nuance'],['Débat de société','نقاش قضية مجتمعية|A social debate',['b2-polemique'],'b2-reform'],['L\'essai argumentatif','المقال الحجاجي|The argumentative essay',['b2-essai'],'b2-org'],['Bilan B2','حصيلة المستوى B2|B2 review',['b2-bilan'],'b2-rev']]}],
-C1:[{t:'Style et registres',n:'الأسلوب والمستويات اللغوية|Style and registers',ls:[]},{t:'Littérature et culture',n:'الأدب والثقافة|Literature and culture',ls:[]},{t:'Communication académique',n:'التواصل الأكاديمي|Academic communication',ls:[]},{t:'Communication professionnelle',n:'التواصل المهني|Professional communication',ls:[]}],
+C1:[{t:'Style et registres',n:'الأسلوب والمستويات اللغوية|Style and registers',ls:[['Les registres de langue','المستويات اللغوية|Language registers',['c1-registres'],'c1-reg'],['Précision et style soutenu','الدقة والأسلوب الراقي|Precision and formal style',['c1-soutenu'],'c1-nom'],['Les figures de style','الصور البيانية|Figures of speech',['c1-figures'],'c1-mise'],['Le récit littéraire','السرد الأدبي|Literary narrative',['c1-recit'],'c1-ps']]},{t:'Littérature et culture',n:'الأدب والثقافة|Literature and culture',ls:[]},{t:'Communication académique',n:'التواصل الأكاديمي|Academic communication',ls:[]},{t:'Communication professionnelle',n:'التواصل المهني|Professional communication',ls:[]}],
 C2:[{t:'Précision et nuances',n:'الدقة والفروق|Precision and nuance',ls:[]},{t:'Rhétorique et persuasion',n:'البلاغة والإقناع|Rhetoric and persuasion',ls:[]},{t:'Langue littéraire et spécialisée',n:'اللغة الأدبية والمتخصصة|Literary and specialised language',ls:[]},{t:'Maîtrise de l\'oral',n:'إتقان المحادثة|Mastery of speaking',ls:[]}]};
 const LVI = {
 A1:{i:'مستوى المبتدئ: تتعلم أولى الكلمات والجمل لتتعارف وتتكلم عن عائلتك وبيتك وحياتك اليومية.|Niveau débutant : tu apprends les premiers mots et phrases pour te présenter et parler de ta famille, de ta maison et de ton quotidien.|Beginner level: you learn your first words and sentences to introduce yourself and talk about your family, home and daily life.',
@@ -8631,7 +8651,7 @@ B1:{i:'مستوى متوسط: تعبّر باستقلالية عن خبراتك 
  s:['الأزمنة المركّبة|Temps composés|Compound tenses','أدوات الربط|Connecteurs|Connectors','التعبير عن الرأي|Exprimer son opinion|Expressing opinions','الضمائر المعقدة|Pronoms complexes|Complex pronouns']},
 B2:{i:'مستوى فوق المتوسط: تتواصل بطلاقة وتناقش وتفهم نصوصاً معقدة. المحتوى يُضاف على مراحل: الوحدات 1 إلى 8 متاحة الآن.|Niveau intermédiaire supérieur : communication fluide, débat et textes complexes. Les 8 modules sont disponibles.|Upper-intermediate: fluent communication, debate and complex texts. All 8 modules are available.',
  o:['أن تدافع عن رأي بحجج منظمة|Défendre un point de vue avec des arguments|Defend a view with structured arguments','أن تفهم مقالات ونقاشات حول مواضيع عامة|Comprendre articles et débats|Understand articles and debates'],s:['الحجاج|Argumentation|Argumentation','الفروق الدقيقة|Nuances|Nuances']},
-C1:{i:'مستوى متقدم: أسلوب راقٍ وتواصل أكاديمي ومهني وفهم النصوص الأدبية. المحتوى قيد التطوير.|Niveau avancé : style soutenu, communication académique et professionnelle, textes littéraires. Contenu en cours de développement.|Advanced level: refined style, academic and professional communication, literary texts. Content is under development.',
+C1:{i:'مستوى متقدم: أسلوب راقٍ وتواصل أكاديمي ومهني وفهم النصوص الأدبية. الوحدة 1 متاحة الآن.|Niveau avancé : style soutenu, communication académique et professionnelle, textes littéraires. Le module 1 est disponible.|Advanced level: refined style, academic and professional communication, literary texts. Module 1 is available.',
  o:['أن تتكلم وتكتب بمرونة لأغراض أكاديمية ومهنية|S\'exprimer avec souplesse à des fins académiques et professionnelles|Express yourself flexibly for academic and professional purposes'],s:['الأسلوب|Style|Style','الأدب|Littérature|Literature']},
 C2:{i:'مستوى الإتقان: تعبير دقيق وطبيعي في كل موضوع. المحتوى قيد التطوير.|Niveau maîtrise : expression précise et naturelle sur tous les sujets. Contenu en cours de développement.|Mastery level: precise, natural expression on any subject. Content is under development.',
  o:['أن تعبّر بدقة في المواقف المعقدة|T\'exprimer avec précision dans des situations complexes|Express yourself precisely in complex situations'],s:['البلاغة|Rhétorique|Rhetoric','الدقة|Précision|Precision']}};
@@ -10544,7 +10564,313 @@ Object.assign(LVMT, {
   Object.keys(LVB2).forEach(k => { const x = LVB2[k]; (x.dq || []).forEach(mix); (x.r && x.r.q || []).forEach(mix); });
 })();
 
-const LVX = { A1:LVA1, A2:LVA2, B1:LVB1, B2:LVB2 };
+/* قواعد ومفردات C1 — الوحدة 1 */
+(function(){
+ const N = { C1: [
+ {id:"c1-reg",ar:"المستويات اللغوية",en:"Language registers",fr:"Les registres de langue",
+  intro:"لكل موقف مستوى: عامي (familier)، عادي (courant)، راقٍ (soutenu). يظهر الفرق في المفردات والتركيب والنفي والسؤال. مثال: Tu viens ? (عادي) / Viens-tu ? (راقٍ)، Chais pas (عامي) / Je ne sais pas (عادي) / J'ignore (راقٍ).|À chaque situation son registre : familier, courant, soutenu. La différence touche le lexique, la syntaxe, la négation et l'interrogation. Exemple : Tu viens ? (courant) / Viens-tu ? (soutenu), Chais pas (familier) / Je ne sais pas (courant) / J'ignore (soutenu).|Each situation has its register: familiar, standard, formal. The difference shows in vocabulary, syntax, negation and questions. Example: Tu viens ? / Viens-tu ?, Chais pas / Je ne sais pas / J'ignore.",
+  table:{h:["عامي|Familier","عادي|Courant","راقٍ|Soutenu"],r:[["un boulot","un travail","un emploi"],["une bagnole","une voiture","un véhicule"],["bouffer","manger","se restaurer"],["gamin","enfant","bambin / enfant"],["Tu fais quoi ?","Qu'est-ce que tu fais ?","Que faites-vous ?"],["J'ai pas compris.","Je n'ai pas compris.","Je n'ai point compris."]]},
+  rules:["في الكتابة الرسمية استعمل النفي الكامل ne… pas ولا تحذف ne.|À l'écrit formel, garde la négation complète ne… pas.",
+   "السؤال الراقي بقلب الفاعل: Pouvez-vous… ? Souhaitez-vous… ? (مع t- بين حرفي علة: Parle-t-il ?).|Question soutenue par inversion : Pouvez-vous… ? Parle-t-il ?",
+   "الشرط المهذب: Pourriez-vous… ؟ Auriez-vous l'obligeance de… ؟ بدل Tu peux… ؟|Politesse : Pourriez-vous… ? plutôt que Tu peux… ?",
+   "في الرسائل الرسمية: Je me permets de… / Veuillez agréer… / Dans l'attente de votre réponse…|Lettres formelles : Je me permets de… / Veuillez agréer…",
+   "⚠ لا تخلط المستويات في الجملة الواحدة: لا نقول «Auriez-vous un truc ?».|⚠ Ne mélange pas les registres dans une même phrase."],
+  ex:[["Pourriez-vous m'indiquer la marche à suivre ?","هل لكم أن تدلّوني على الإجراء؟|Could you tell me the procedure?"],["Je ne comprends pas cette consigne.","لا أفهم هذا التوجيه.|I don't understand this instruction."],["Viens-tu demain ?","هل تأتي غداً؟|Are you coming tomorrow?"],["Il occupe un emploi stable.","يشغل وظيفة مستقرة.|He holds a stable job."],["Veuillez agréer mes salutations distinguées.","تفضلوا بقبول فائق الاحترام.|Yours faithfully."]],
+  quiz:[["Version soutenue de « un boulot » :",["un emploi","un taf","un job"],0,"emploi.|emploi."],
+   ["Version soutenue de « Tu fais quoi ? » :",["Que faites-vous ?","Tu fais koi ?","Fais quoi ?"],0,"inversion.|inversion."],
+   ["« J'ai pas compris » en registre courant :",["Je n'ai pas compris.","J'ai compris pas.","Pas compris moi."],0,"ne… pas.|ne… pas."],
+   ["Dans une lettre au directeur, on écrit :",["Auriez-vous l'obligeance de…","Tu peux me…","File-moi…"],0,"راقٍ.|formal."],
+   ["« Bagnole » est :",["familier","soutenu","administratif"],0,"عامي.|familiar."],
+   ["Formule de clôture formelle :",["Veuillez agréer mes salutations distinguées.","À plus !","Bisous."],0,"ختام.|closing."],
+   ["Quelle phrase mélange mal les registres ?",["Auriez-vous un truc à m'offrir ?","Auriez-vous l'obligeance de m'aider ?","Pourriez-vous m'aider ?"],0,"خلط.|mixing."],
+   ["Question soutenue :",["Parle-t-il français ?","Il parle français quoi ?","Il parle t-il ?"],0,"t euphonique.|-t-."],
+   ["« Se restaurer » est :",["soutenu","familier","argotique"],0,"راقٍ.|formal."],
+   ["Le registre courant sert :",["dans la plupart des échanges","seulement aux discours","uniquement aux amis proches"],0,"أغلب المحادثات.|most exchanges."]]},
+
+ {id:"c1-nom",ar:"النَّسْمَنة والأسلوب الاسمي",en:"Nominalisation",fr:"La nominalisation et le style nominal",
+  intro:"النسمنة: تحويل فعل أو صفة إلى اسم لجعل الجملة أكثر كثافة وحياداً. مثال: Les prix ont augmenté → La hausse des prix. نستعملها في التقارير والمقالات الرسمية.|La nominalisation consiste à transformer un verbe ou un adjectif en nom pour rendre la phrase plus dense et impersonnelle. Exemple : Les prix ont augmenté → La hausse des prix. Usage : rapports, articles de fond.|Nominalisation turns a verb or adjective into a noun to make a sentence denser and more impersonal. Example: Les prix ont augmenté → La hausse des prix.",
+  table:{h:["فعل|Verbe","اسم|Nom","مثال|Exemple"],r:[["augmenter","l'augmentation / la hausse","la hausse des prix"],["décider","la décision","la décision du conseil"],["refuser","le refus","son refus de répondre"],["arriver","l'arrivée","dès son arrivée"],["réduire","la réduction","une réduction des coûts"],["échouer","l'échec","l'échec du projet"]]},
+  rules:["الجملة الاسمية أقصر وأقل شخصية، وتناسب الكتابة الرسمية.|La phrase nominale est plus courte et plus impersonnelle.",
+   "يصبح الفاعل مضافاً إليه بـ de أو بصفة ملكية: Il a refusé → son refus / le refus du ministre.|Le sujet devient complément avec « de » ou un possessif.",
+   "فعل جديد يربط بين الاسمين: entraîner، provoquer، susciter، résulter de.|Un verbe neuf relie les deux noms : entraîner, provoquer, susciter, résulter de.",
+   "تحاشَ تراكم الأسماء المجردة: ثلاثة أسماء متتالية كثيرة.|Évite l'accumulation de noms abstraits.",
+   "⚠ لا تجعل كل الجمل اسمية: بدّل مع الجمل الفعلية للإيقاع.|⚠ Alterne avec des phrases verbales."],
+  ex:[["Les prix ont augmenté. → La hausse des prix inquiète.","ارتفعت الأسعار ← ارتفاع الأسعار يقلق.|Prices rose → The rise in prices worries people."],["Il a refusé de répondre. → Son refus de répondre a surpris.","رفض الإجابة ← رفضه الإجابة فاجأ.|He refused → His refusal surprised."],["Quand il est arrivé, → Dès son arrivée,","عندما وصل ← بمجرد وصوله.|When he arrived → On his arrival,"],["Parce que le projet a échoué → En raison de l'échec du projet","لأن المشروع فشل ← بسبب فشل المشروع.|Because the project failed → Owing to its failure"],["Le gouvernement a décidé d'agir. → La décision du gouvernement d'agir…","قرر أن يتحرك ← قرار الحكومة بالتحرك.|The government decided → The decision to act…"]],
+  quiz:[["« Décider » → nom :",["la décision","le décidé","décidant"],0,"اسم.|noun."],
+   ["« Les prix ont monté » nominal :",["La hausse des prix","Monter les prix","Les prix montés"],0,"نسمنة.|nominal."],
+   ["« Quand il est arrivé » →",["Dès son arrivée","Dès il arrive","Arrivée son"],0,"dès son arrivée.|on arrival."],
+   ["« Il a refusé » →",["son refus","il refus","le refusé"],0,"son refus.|his refusal."],
+   ["Verbe qui relie deux noms :",["entraîner","manger","dormir"],0,"فعل رابط.|linking verb."],
+   ["« Parce que le plan a échoué » →",["En raison de l'échec du plan","Parce l'échec","Plan échec"],0,"سبب.|cause."],
+   ["Le style nominal est :",["plus impersonnel","plus familier","plus bruyant"],0,"حيادي.|impersonal."],
+   ["« Réduire » → nom :",["la réduction","le réduit","réduisant"],0,"اسم.|noun."],
+   ["Faut-il écrire que des phrases nominales ?",["Non, il faut alterner","Oui toujours","Jamais"],0,"تناوب.|alternate."],
+   ["« Échouer » → nom :",["l'échec","l'échoué","échouement"],0,"اسم.|noun."]]},
+
+ {id:"c1-mise",ar:"إبراز المعنى وقلب الفاعل",en:"Emphasis and inversion",fr:"La mise en relief et l'inversion",
+  intro:"لإبراز جزء من الجملة نستعمل c'est… qui / que، وce qui… c'est، والإزاحة (Lui, il…). وفي الأسلوب الراقي نقلب الفاعل بعد بعض الظروف: Peut-être viendra-t-il. Aussi faut-il… À peine était-il arrivé que…|Pour mettre en relief : c'est… qui / que, ce qui… c'est, dislocation (Lui, il…). En style soutenu, inversion du sujet après certains adverbes : Peut-être viendra-t-il. Aussi faut-il… À peine était-il arrivé que…|To stress part of a sentence: c'est… qui / que, ce qui… c'est, dislocation. In formal style the subject is inverted after some adverbs: Peut-être viendra-t-il. À peine était-il arrivé que…",
+  table:{h:["التركيب|Structure","مثال|Exemple","الأثر|Effet"],r:[["c'est… qui","C'est Marie qui a gagné.","subject stressed"],["c'est… que","C'est demain que je pars.","object or time stressed"],["ce qui… c'est","Ce qui compte, c'est la qualité.","idea stressed"],["peut-être / sans doute + inversion","Sans doute viendra-t-il.","formal"],["à peine… que","À peine était-il arrivé qu'il partit.","immediacy"],["aussi / ainsi + inversion","Aussi faut-il agir vite.","consequence"]]},
+  rules:["c'est… qui يتبع الفاعل: C'est lui qui a parlé (الفعل يتفق مع lui).|c'est… qui remplace le sujet.",
+   "c'est… que يبرز الباقي: C'est à Paris que j'habite.|c'est… que met en relief le reste.",
+   "بعد peut-être وsans doute وà peine وaussi (بمعنى donc) نقلب الفاعل والفعل.|Après peut-être, sans doute, à peine, aussi (= donc) : inversion.",
+   "إذا كان الفاعل اسماً نضيف ضميراً: Peut-être Marie viendra-t-elle.|Si le sujet est un nom, on ajoute un pronom : Marie viendra-t-elle.",
+   "⚠ إن نقصت الدقة: بعد peut-être يجوز بدون قلب: Peut-être qu'il viendra (عادي).|⚠ Version courante : Peut-être qu'il viendra."],
+  ex:[["C'est lui qui a proposé cette idée.","هو من اقترح هذه الفكرة.|It is he who proposed this idea."],["C'est en 1789 que la Révolution a commencé.","في 1789 بدأت الثورة.|It was in 1789 that…"],["Ce qui m'intéresse, c'est la nuance.","ما يهمني هو الفرق الدقيق.|What interests me is nuance."],["Peut-être viendra-t-elle demain.","ربما تأتي غداً.|Perhaps she will come."],["À peine avait-il parlé que tous se turent.","ما إن تكلم حتى سكت الجميع.|No sooner had he spoken than all fell silent."]],
+  quiz:[["C'est lui ___ a gagné.",["qui","que","dont"],0,"qui.|qui."],
+   ["C'est demain ___ je pars.",["que","qui","où"],0,"que.|que."],
+   ["Ce qui compte, ___ la qualité.",["c'est","ce","il est"],0,"c'est.|c'est."],
+   ["Peut-être ___-il demain.",["viendra","vienne","venait"],0,"inversion.|inversion."],
+   ["À peine ___-il arrivé qu'il partit.",["était","est","sera"],0,"à peine.|à peine."],
+   ["Quelle phrase est soutenue ?",["Sans doute a-t-il raison.","Sans doute il a raison, quoi.","Sans doute a il raison."],0,"inversion.|inversion."],
+   ["Aussi faut-il agir, signifie :",["donc il faut agir","aussi grand","également petit"],0,"donc.|therefore."],
+   ["Si le sujet est un nom : Marie ___",["viendra-t-elle ?","viendra-t-il ?","viendra Marie ?"],0,"pronom.|pronoun."],
+   ["« C'est à Paris que… » met en relief :",["le lieu","le sujet","le verbe"],0,"المكان.|place."],
+   ["Version courante de « Peut-être viendra-t-il » :",["Peut-être qu'il viendra.","Viendra peut-être il.","Il peut-être viendra."],0,"عادي.|standard."]]},
+
+ {id:"c1-ps",ar:"الـpassé simple والـsubjonctif imparfait",en:"Passé simple and imperfect subjunctive",fr:"Le passé simple et le subjonctif imparfait",
+  intro:"الـpassé simple زمن الحكاية الأدبية للأحداث المنتهية والمتتابعة. للتعرف عليه: -a / -it / -ut / -èrent للغائب. نتعرف عليه لنقرأ الروايات ولا نستعمله شفهياً. والـsubjonctif imparfait نادر: qu'il fût، qu'elle eût.|Le passé simple est le temps du récit littéraire pour des actions finies et enchaînées. Reconnaissance : -a / -it / -ut / -èrent à la 3e personne. On le lit sans l'employer à l'oral. Le subjonctif imparfait est rare : qu'il fût, qu'elle eût.|The passé simple is the literary narrative tense for completed, sequenced actions. Recognise -a / -it / -ut / -èrent in the third person. You read it, you don't speak it. The imperfect subjunctive is rare: qu'il fût, qu'elle eût.",
+  table:{h:["فعل|Verbe","il / elle","ils / elles"],r:[["parler","parla","parlèrent"],["finir","finit","finirent"],["avoir","eut","eurent"],["être","fut","furent"],["voir","vit","virent"],["venir","vint","vinrent"]]},
+  rules:["أفعال -er: -a (parla) وجمع -èrent (parlèrent).|Verbes en -er : parla, parlèrent.",
+   "أفعال -ir وكثير من غيرها: -it وجمع -irent: finit، finirent.|Verbes en -ir : finit, finirent.",
+   "كثير من الأفعال الشاذة: -ut (voulut، sut): il voulut، ils voulurent.|Beaucoup de verbes irréguliers : -ut.",
+   "نستعمله مع imparfait: الـimparfait للوصف والـpassé simple للأحداث.|Imparfait = décor ; passé simple = actions.",
+   "⚠ شفهياً نعوّضه بـpassé composé: il ouvrit → il a ouvert.|⚠ À l'oral, on dit le passé composé."],
+  ex:[["Il ouvrit la porte et sortit.","فتح الباب وخرج.|He opened the door and went out."],["Elle comprit que tout était perdu.","فهمت أن كل شيء ضاع.|She understood all was lost."],["Les soldats arrivèrent à l'aube.","وصل الجنود فجراً.|The soldiers arrived at dawn."],["Il eut peur, mais il avança.","خاف لكنه تقدم.|He was afraid but advanced."],["Il fallait qu'elle partît.","كان لا بد أن ترحل.|She had to leave."]],
+  quiz:[["Passé simple de « parler » (il) :",["parla","parle","parlait"],0,"parla.|parla."],
+   ["Passé simple de « finir » (ils) :",["finirent","finissent","finissaient"],0,"finirent.|finirent."],
+   ["Passé simple de « avoir » (il) :",["eut","a","avait"],0,"eut.|eut."],
+   ["Passé simple de « être » (elle) :",["fut","était","sera"],0,"fut.|fut."],
+   ["« Il vint » vient de :",["venir","voir","vouloir"],0,"venir.|venir."],
+   ["À l'oral, « il ouvrit » devient :",["il a ouvert","il ouvrira","il ouvrait"],0,"composé.|composé."],
+   ["L'imparfait sert à :",["décrire le décor","faire avancer l'action","poser une question"],0,"وصف.|setting."],
+   ["Il fallait qu'elle ___ . (subj. imparfait)",["partît","parte","partira"],0,"partît.|partît."],
+   ["« Ils virent » vient de :",["voir","venir","vivre"],0,"voir.|voir."],
+   ["Le passé simple est surtout :",["littéraire","oral","familier"],0,"أدبي.|literary."]]}
+ ]};
+ Object.keys(N).forEach(L => { (GR[L] = GR[L] || []).push(...N[L]); });
+})();
+
+(function(){
+ const N = { C1: [
+ { id:"c1-registres", ar:"المستويات اللغوية", fr:"Les registres de langue", w:[
+  ["le registre","المستوى اللغوي","register","Il change de registre selon la situation."],
+  ["familier","عامي","familiar","Ce mot est familier."],
+  ["soutenu","راقٍ","formal","Le style soutenu convient aux lettres officielles."],
+  ["courant","عادي/شائع","standard","Le registre courant est neutre."],
+  ["l'argot","لغة شوارع","slang","L'argot change rapidement."],
+  ["désinvolte","متساهل","casual","Un ton désinvolte déplaît parfois."],
+  ["guindé","متكلف","stiff","Son style est guindé."],
+  ["se permettre de","يسمح لنفسه بـ","to take the liberty of","Je me permets de vous écrire."],
+  ["avoir l'obligeance de","يتفضل بـ","to be so kind as to","Auriez-vous l'obligeance de répondre ?"],
+  ["solliciter","يلتمس","to request","Je sollicite un rendez-vous."],
+  ["l'interlocuteur","المحاور","the other speaker","Adaptez-vous à votre interlocuteur."],
+  ["convenir","يناسب","to suit","Ce ton ne convient pas."],
+  ["la politesse","اللباقة","politeness","La politesse ouvre des portes."],
+  ["la formule de politesse","عبارة اللباقة","closing formula","Terminez par une formule de politesse."]]},
+ { id:"c1-soutenu", ar:"الدقة والأسلوب الراقي", fr:"Précision et style soutenu", w:[
+  ["la justesse","الدقة","accuracy","La justesse du mot compte."],
+  ["affirmer","يؤكد","to assert","Il affirme avoir raison."],
+  ["prétendre","يزعم","to claim","Elle prétend tout savoir."],
+  ["objecter","يعترض","to object","Il objecta que c'était trop cher."],
+  ["mener","يجري/يقود","to conduct","Nous menons une enquête."],
+  ["engager","يباشر","to launch","L'État engage une réforme."],
+  ["entraîner","يؤدي إلى","to lead to","La crise entraîne des licenciements."],
+  ["susciter","يثير","to arouse","Cette idée suscite le débat."],
+  ["la hausse","ارتفاع","rise","La hausse des prix inquiète."],
+  ["la baisse","انخفاض","drop","Une baisse de la consommation."],
+  ["passe-partout","فضفاض","all-purpose","Évitez les mots passe-partout."],
+  ["opaque","غامض","opaque","Un texte opaque fatigue."],
+  ["approfondi","معمّق","in-depth","Une analyse approfondie."],
+  ["rédiger","يحرّر","to draft","Il rédige un rapport."]]},
+ { id:"c1-figures", ar:"الصور البيانية", fr:"Les figures de style", w:[
+  ["la métaphore","استعارة","metaphor","Une métaphore frappante."],
+  ["la comparaison","تشبيه","simile","La comparaison utilise « comme »."],
+  ["l'hyperbole","مبالغة","hyperbole","« Un monde fou » est une hyperbole."],
+  ["la litote","تلطيف","understatement","« Pas mal » est une litote."],
+  ["l'ironie","سخرية","irony","Il parle avec ironie."],
+  ["l'oxymore","مفارقة لفظية","oxymoron","« Un silence assourdissant » est un oxymore."],
+  ["la métonymie","مجاز مرسل","metonymy","Boire un verre : métonymie."],
+  ["la personnification","تجسيد","personification","La ville dort : personnification."],
+  ["une image","صورة","an image","Cette image est forte."],
+  ["l'effet","الأثر","effect","L'effet est puissant."],
+  ["repérer","يكتشف","to spot","Repérez les figures."],
+  ["le recul","تبصّر/مسافة","perspective","Lire avec du recul."],
+  ["sensible","محسوس","vivid","Un style sensible."],
+  ["l'intention","القصد","intention","Quelle est l'intention de l'auteur ?"]]},
+ { id:"c1-recit", ar:"السرد والأدب", fr:"Le récit et la littérature", w:[
+  ["un récit","حكاية","a narrative","Un récit captivant."],
+  ["l'intrigue","الحبكة","plot","L'intrigue se complique."],
+  ["le dénouement","الحل/النهاية","outcome","Le dénouement surprend."],
+  ["le narrateur","الراوي","narrator","Le narrateur est un enfant."],
+  ["le personnage","الشخصية","character","Un personnage complexe."],
+  ["le décor","المشهد/الإطار","setting","Le décor est une ville côtière."],
+  ["enchaîner","يتابع/يربط","to link","Il enchaîne les actions."],
+  ["solennel","جليل","solemn","Un ton solennel."],
+  ["inhabituel","غير مألوف","unusual","Une forme inhabituelle."],
+  ["l'allure","الإيقاع/المظهر","pace, look","Le récit prend une allure rapide."],
+  ["la chute","الخاتمة المفاجئة","the twist","La chute de la nouvelle."],
+  ["évoquer","يستحضر","to evoke","Le poème évoque l'enfance."],
+  ["le registre littéraire","الأسلوب الأدبي","literary style","Un registre littéraire élevé."],
+  ["la nouvelle","القصة القصيرة","short story","Une nouvelle de Maupassant."]]}
+ ]};
+ VOC.C1 = VOC.C1 || [];
+ const seen = new Set(); Object.keys(VOC).forEach(L => VOC[L].forEach(c => c.w.forEach(w => seen.add(w[0].toLowerCase()))));
+ Object.keys(N).forEach(L => N[L].forEach(c => { c.w = c.w.filter(w => { const k = w[0].toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }); VOC[L].push(c); }));
+})();
+
+/* محتوى دروس C1 — الوحدة 1: Style et registres (الدروس 1–4) */
+const LVC1 = {};
+Object.assign(LVC1, {
+L1:{o:["أن تميّز بين المستوى العامي والعادي والراقي في الفرنسية|Distinguer les registres familier, courant et soutenu|Tell familiar, standard and formal registers apart","أن تحوّل جملة عامية إلى جملة راقية دون تغيير المعنى|Transformer une phrase familière en phrase soutenue|Turn a familiar sentence into a formal one without changing its meaning","أن تختار المستوى المناسب للمخاطَب والموقف|Choisir le registre adapté à l'interlocuteur et à la situation|Choose the register that fits the listener and the situation"],
+ i:"لا تُقال الفرنسية بطريقة واحدة. نقول «Tu viens ?» لصديق، و«Venez-vous ?» أو «Seriez-vous disponible ?» لمدير. من يتقن المستويات الثلاثة يتصرف بثقة في أي موقف. سؤال للتفكير: هل تكتب إلى أستاذك كما تكتب إلى صديقك؟|Le français ne se parle pas d'une seule façon. On dit « Tu viens ? » à un ami, et « Seriez-vous disponible ? » à un directeur. Maîtriser les trois registres, c'est être à l'aise partout. Question : écris-tu à ton professeur comme à un ami ?|French is not spoken in one single way. You say « Tu viens ? » to a friend and « Seriez-vous disponible ? » to a director. Mastering three registers makes you comfortable everywhere. Question: do you write to your teacher like to a friend?",
+ min:60,
+ x:[["Il a un boulot super bien payé.","عامي: لديه وظيفة مدفوعة جيداً جداً.|Familiar: he has a really well-paid job."],["Il occupe un emploi très bien rémunéré.","راقٍ: يشغل وظيفة جيدة الأجر.|Formal: he holds a very well-paid position."],["Tu fais quoi ?","عامي: ماذا تفعل؟|Familiar: what are you doing?"],["Que faites-vous ?","راقٍ: ماذا تفعلون؟|Formal: what are you doing?"],["Je n'en peux plus de ce bruit.","عادي: لم أعد أحتمل هذا الضجيج.|Standard: I can't stand this noise any more."],["Ce vacarme m'est devenu insupportable.","راقٍ: صار هذا الصخب لا يُطاق عندي.|Formal: this din has become unbearable to me."],["Pourriez-vous m'indiquer la marche à suivre ?","راقٍ: هل لكم أن تدلّوني على الإجراء؟|Formal: could you tell me what to do?"],["Je me permets de vous contacter au sujet de…","رسمي: أسمح لنفسي بالاتصال بكم بخصوص…|Formal: I am writing to you about…"],["Veuillez agréer, Madame, mes salutations distinguées.","خاتمة رسمية: تفضلوا بقبول فائق الاحترام.|Formal closing: yours faithfully."],["Bref, on s'est bien marrés.","عامي: باختصار استمتعنا كثيراً.|Familiar: in short, we had a laugh."]],
+ d:[["Camille","Salut Léo, t'as vu le mail du prof ? Il veut qu'on rende le truc lundi.","مرحباً ليو، هل رأيت رسالة الأستاذ؟ يريد تسليم الشيء يوم الاثنين.|Hi Léo, did you see the teacher's mail? He wants it Monday."],["Léo","Ouais, mais je suis à la bourre. Je vais lui écrire pour avoir un délai.","نعم لكنني متأخر. سأكتب له لأطلب مهلة.|Yes, but I'm late. I'll write for an extension."],["Camille","Fais gaffe : tu ne peux pas lui écrire comme ça. Il faut un ton plus poli.","انتبه: لا يمكنك الكتابة له هكذا. يلزم أسلوب أكثر تهذيباً.|Careful: you can't write like that. You need a politer tone."],["Léo","Tu as raison. Je commence : « Monsieur, je me permets de vous solliciter… »","معك حق. أبدأ: «سيدي، أسمح لنفسي بأن ألتمس منكم…»|You're right. I start: 'Sir, may I ask you…'"],["Camille","Parfait. Ajoute : « Auriez-vous l'obligeance de m'accorder un délai supplémentaire ? »","ممتاز. أضف: «هل تتفضلون بمنحي مهلة إضافية؟»|Perfect. Add: 'Would you be so kind as to grant me an extension?'"],["Léo","Et pour finir : « Je vous prie d'agréer mes salutations respectueuses. »","وللختام: «تفضلوا بقبول احترامي».|And to end: 'Respectfully yours.'"],["Camille","Voilà, c'est irréprochable. Et entre nous, on garde le langage détendu !","هكذا، لا غبار عليه. وبيننا نحافظ على الأسلوب المرح!|There, flawless. And between us, we keep it relaxed!"],["Léo","Évidemment ! Merci, tu me sauves la mise.","بالطبع! شكراً، أنقذتني.|Of course! Thanks, you saved me."]],
+ dq:[["لماذا لا يكتب ليو للأستاذ بأسلوب عامي؟|Pourquoi Léo ne peut-il pas écrire comme à un ami ?|Why can't Léo write like to a friend?",["il faut un ton plus poli","le prof est son ami","le mail est secret"],0,"il faut un ton plus poli"],["ماذا يطلب ليو من الأستاذ؟|Que demande Léo au professeur ?|What does Léo ask the teacher?",["un délai supplémentaire","une meilleure note","un cours en ligne"],0,"un délai supplémentaire"],["كيف يتحدث الصديقان فيما بينهما؟|Comment parlent-ils entre eux ?|How do they talk to each other?",["de façon détendue","de façon très soutenue","en silence"],0,"on garde le langage détendu"]],
+ r:{t:"Parler à chacun comme il convient\n\nOn croit souvent que le « bon français » est unique. En réalité, un locuteur compétent passe sans cesse d'un registre à l'autre. Le registre familier, riche en abréviations et en mots d'argot, convient aux amis et à la famille. Le registre courant, neutre, sert dans la plupart des échanges. Le registre soutenu, plus travaillé, est de mise à l'écrit officiel, dans une lettre de candidature ou un discours.\n\nChoisir son registre, c'est montrer qu'on comprend la situation. Un étudiant qui écrit « salut, je peux avoir un délai ? » à un directeur risque de paraître désinvolte, alors que le même étudiant, dans un message à un camarade, paraîtrait guindé s'il employait un style trop recherché. Autrement dit, aucun registre n'est supérieur : chacun est adapté ou inadapté selon le contexte.\n\nEnfin, le registre soutenu ne se limite pas au vocabulaire. Il touche aussi la syntaxe : on préfère l'inversion (« Souhaitez-vous… ? »), la négation complète (« Je ne sais pas ») et les temps littéraires. Tout l'enjeu consiste à rester naturel tout en étant précis.",
+  tr:"مخاطبة كل شخص بما يناسبه\n\nيعتقد كثيرون أن «الفرنسية الجيدة» واحدة. والحقيقة أن المتحدث الكفء ينتقل باستمرار بين مستوى وآخر. فالمستوى العامي الغني بالاختصارات والمفردات الشعبية يناسب الأصدقاء والأسرة، والمستوى العادي المحايد يصلح لمعظم الحوارات، أما المستوى الراقي الأكثر عناية فهو المناسب للكتابة الرسمية ورسالة التقدم للوظيفة والخطاب.\n\nواختيار المستوى دليل على فهم الموقف. فالطالب الذي يكتب لمدير «سلام، ممكن مهلة؟» قد يبدو متساهلاً، بينما قد يبدو متكلفاً إذا استعمل أسلوباً مبالغاً فيه مع زميل. أي أنه لا يوجد مستوى أفضل من غيره، بل مناسب أو غير مناسب بحسب السياق.\n\nوأخيراً لا يقتصر المستوى الراقي على المفردات، بل يمس التركيب أيضاً: نفضّل قلب الفاعل والنفي الكامل والأزمنة الأدبية. والتحدي كله أن تبقى طبيعياً وأنت دقيق.",
+  v:[["désinvolte","متساهل/قليل الاحترام|casual, offhand"],["guindé","متكلف|stiff, formal"],["de mise","مناسب/مقبول|appropriate"],["un locuteur","متحدث|a speaker"],["l'enjeu","الرهان/الأهمية|the stake"]],
+  q:[["لمن يناسب المستوى العامي؟|À qui convient le registre familier ?|Who suits the familiar register?",["aux amis et à la famille","aux directeurs","aux juges"],0,"convient aux amis et à la famille"],["متى يكون المستوى الراقي مناسباً؟|Quand le registre soutenu est-il de mise ?|When is formal register apt?",["à l'écrit officiel","au café","dans un SMS d'ami"],0,"à l'écrit officiel"],["لماذا قد يبدو الطالب متكلفاً؟|Pourquoi paraîtrait-il guindé ?|Why stiff?",["il emploie un style trop recherché avec un camarade","il se tait","il parle vite"],0,"style trop recherché"],["ماذا يعني النص بأن لا مستوى أفضل؟|Que dit le texte des registres ?|What does the text say?",["chacun est adapté ou non selon le contexte","le soutenu est toujours meilleur","le familier est interdit"],0,"selon le contexte"],["ما الذي يمسه المستوى الراقي غير المفردات؟|Qu'est-ce qui change aussi ?|What else changes?",["la syntaxe","la couleur","le prix"],0,"Il touche aussi la syntaxe"]]},
+ tk:{p:"اكتب رسالة رسمية من 110–130 كلمة إلى مدير معهد تطلب فيها تغيير موعد امتحان. استعمل صيغة افتتاح وختام راقيتين، وجملاً بقلب الفاعل (Pourriez-vous…؟)، وتعبيرين من: je me permets de، auriez-vous l'obligeance de، je vous prie d'agréer.|Rédige une lettre formelle de 110–130 mots au directeur d'un institut pour demander le changement de la date d'un examen. Utilise une formule d'ouverture et de clôture soutenues, des interrogations avec inversion (Pourriez-vous… ?) et deux expressions parmi : je me permets de, auriez-vous l'obligeance de, je vous prie d'agréer.|Write a 110–130 word formal letter to an institute director asking to change an exam date. Use formal opening and closing, inverted questions (Pourriez-vous… ?) and two of: je me permets de, auriez-vous l'obligeance de, je vous prie d'agréer.",n:110,c:["افتتاح وختام راقيان|Ouverture et clôture soutenues|Formal opening and closing","سؤال بقلب الفاعل|Interrogation avec inversion|Inverted question","je me permets de / auriez-vous l'obligeance de|je me permets de / auriez-vous l'obligeance de|je me permets de / auriez-vous l'obligeance de","سبب واضح ومهذب|Motif clair et poli|Clear polite reason","لا كلمات عامية|Aucun mot familier|No slang"],
+  m:"Madame la Directrice,\n\nJe me permets de vous écrire au sujet de l'examen de français prévu le 12 décembre. En raison d'un rendez-vous médical que je ne peux pas reporter, il me sera impossible de m'y présenter. Auriez-vous l'obligeance de m'indiquer s'il serait envisageable de passer l'épreuve à une autre date ? Je vous joins un justificatif et reste à votre disposition pour toute précision. Pourriez-vous également me préciser la marche à suivre ? Je vous remercie par avance de l'attention que vous porterez à ma demande.\n\nVeuillez agréer, Madame la Directrice, l'expression de mes salutations distinguées."},
+ sp:{p:"تحدّث دقيقتين: اشرح لزميل لماذا لا نكتب إلى مدير كما نكتب إلى صديق، وأعط ثلاثة أمثلة تحوّل فيها جملة عامية إلى راقية.|Parle deux minutes : explique à un camarade pourquoi on n'écrit pas à un directeur comme à un ami, et donne trois exemples de transformation d'une phrase familière en phrase soutenue.|Speak for two minutes: explain why we don't write to a director like to a friend, and give three examples turning a familiar sentence into a formal one.",u:["Il convient de…","Autrement dit…","Par exemple, au lieu de… on dira…","Cela dépend du contexte.","En somme,…"],c:["تكلمت دقيقتين|Deux minutes|Two minutes","أعطيت ثلاثة أمثلة|Trois exemples|Three examples","ميّزت بين مستويين|Deux registres distingués|Two registers distinguished","ختمت بخلاصة|Conclusion|Conclusion"],
+  m:"Il convient d'adapter son registre à son interlocuteur. Par exemple, au lieu de dire « tu fais quoi ? », on dira « que faites-vous ? ». De même, « j'ai besoin d'un délai » devient « auriez-vous l'obligeance de m'accorder un délai ? ». Enfin, « salut » se transforme en « Madame, Monsieur ». Cela dépend du contexte : aucun registre n'est supérieur. En somme, bien parler, c'est parler à propos."},
+ lt:[["mc","voc","« Guindé » qualifie une personne :",["trop formelle et raide","très drôle","très rapide"],0,"متكلف.|stiff."],
+  ["mc","voc","Un « locuteur » est :",["une personne qui parle","un livre","un lieu"],0,"متحدث.|speaker."],
+  ["fill","voc","Ce style est ___ dans un discours officiel. (approprié)",["de mise"],"مناسب.|appropriate."],
+  ["mc","gram","Version soutenue de « Tu viens ? » :",["Viens-tu ?","T'as venu ?","Tu viens quoi ?"],0,"قلب الفاعل.|inversion."],
+  ["mc","gram","Version soutenue de « J'sais pas » :",["Je ne sais pas.","Chais pas.","Sais pas."],0,"نفي كامل.|full negation."],
+  ["mc","gram","« Un boulot » est :",["familier","soutenu","juridique"],0,"عامي.|familiar."],
+  ["mc","gram","Pour écrire au directeur, on préfère :",["Auriez-vous l'obligeance de…","Tu peux me…","File-moi…"],0,"راقٍ.|formal."],
+  ["ord","gram","Remettez dans l'ordre :",["Je","me","permets","de","vous","écrire."],"Je me permets de vous écrire.|Je me permets de vous écrire."],
+  ["tf","read","Le texte dit qu'un seul registre est correct.",false,"لا.|No."],
+  ["mc","read","Le registre soutenu touche aussi :",["la syntaxe","la météo","la musique"],0,"التركيب.|syntax."],
+  ["mc","comm","Pour clore une lettre formelle :",["Veuillez agréer mes salutations distinguées.","Bisous !","À plus."],0,"ختام رسمي.|formal closing."],
+  ["mc","comm","Pour solliciter poliment :",["Auriez-vous l'obligeance de m'aider ?","Aide-moi.","Vite !"],0,"طلب مهذب.|polite request."],
+  ["mc","arg","« Autrement dit » sert à :",["reformuler","insulter","partir"],0,"إعادة صياغة.|rephrase."],
+  ["mc","arg","« Cela dépend du contexte » exprime :",["une nuance","une certitude absolue","un ordre"],0,"تنسيب.|nuance."]]},
+
+L2:{o:["أن تستبدل الأفعال الشائعة بأفعال أدق (dire → affirmer، soutenir، prétendre)|Remplacer les verbes courants par des verbes plus précis|Replace common verbs with more precise ones","أن تستعمل الأسلوب الاسمي (nominalisation) في الكتابة الراقية|Employer le style nominal dans un écrit soutenu|Use the nominal style in formal writing","أن تتجنب التكرار والكلمات الفضفاضة (chose، faire، avoir)|Éviter les répétitions et les mots passe-partout|Avoid repetition and vague words"],
+ i:"الأسلوب الراقي دقيق: بدل «faire une étude» نقول «mener une étude»، وبدل «Il a décidé de partir» يمكن أن نقول «Sa décision de partir…». في هذا الدرس تبدّل الأفعال الشائعة بأفعال أدق وتحوّل الجمل الفعلية إلى جمل اسمية. سؤال: ما الفرق بين «dire» و«affirmer» و«prétendre»؟|Le style soutenu est précis : au lieu de « faire une étude », on dit « mener une étude » ; au lieu de « Il a décidé de partir », on peut écrire « Sa décision de partir… ». Tu remplaces les verbes banals par des verbes précis et tu transformes des phrases verbales en phrases nominales. Question : quelle différence entre « dire », « affirmer » et « prétendre » ?|Formal style is precise: instead of « faire une étude » you say « mener une étude »; instead of « Il a décidé de partir » you can write « Sa décision de partir… ». You swap everyday verbs for precise ones and turn verb sentences into noun phrases.",
+ min:60,
+ x:[["Le ministre a affirmé que la réforme était nécessaire.","قال الوزير بثقة إن الإصلاح ضروري.|The minister asserted the reform was necessary."],["Elle prétend avoir tout vérifié.","تزعم أنها تحققت من كل شيء.|She claims to have checked everything."],["L'équipe a mené une enquête approfondie.","أجرى الفريق تحقيقاً معمقاً.|The team conducted a thorough survey."],["Le gouvernement a engagé une réforme.","باشرت الحكومة إصلاحاً.|The government launched a reform."],["On observe une hausse du chômage.","يُلاحَظ ارتفاع في البطالة.|Unemployment is rising."],["La hausse des prix a provoqué un mécontentement.","أدى ارتفاع الأسعار إلى استياء.|The price rise caused discontent."],["Dès son arrivée, le débat s'est apaisé.","بمجرد وصوله هدأ النقاش.|As soon as he arrived, the debate calmed."],["À la suite de cette décision, plusieurs élèves ont protesté.","إثر هذا القرار احتج عدة تلاميذ.|Following this decision, several pupils protested."],["Son refus de répondre a surpris.","فاجأ رفضُه الإجابة الحاضرين.|His refusal to answer was surprising."],["Il convient de rappeler que…","ينبغي التذكير بأن…|It should be recalled that…"]],
+ d:[["Professeure","Votre résumé est clair, mais il manque de précision : vous répétez « faire » et « dire ».","ملخصك واضح لكنه يفتقر إلى الدقة: تكرر «faire» و«dire».|Your summary is clear but imprecise: you repeat 'faire' and 'dire'."],["Samir","Par exemple, j'ai écrit « le maire a dit qu'il fera des travaux ».","مثلاً كتبت «قال العمدة إنه سيقوم بأشغال».|For example I wrote 'the mayor said he would do works'."],["Professeure","Écrivez plutôt « le maire a annoncé le lancement de travaux ».","اكتب بالأحرى «أعلن العمدة إطلاق أشغال».|Write instead 'the mayor announced the launch of works'."],["Samir","Là, j'ai transformé le verbe en nom : « lancer » devient « le lancement ».","هنا حوّلت الفعل إلى اسم: «lancer» صار «le lancement».|There I turned the verb into a noun."],["Professeure","Exactement. C'est la nominalisation, très appréciée dans les textes administratifs.","بالضبط. هذه النَّسْمَنة (تحويل الفعل إلى اسم)، محبّذة في النصوص الإدارية.|Exactly: nominalisation, valued in administrative texts."],["Samir","Et « faire une enquête » ?","وماذا عن «faire une enquête»؟|And 'faire une enquête'?"],["Professeure","Préférez « mener une enquête » : le verbe est plus exact.","فضّل «mener une enquête»: الفعل أدق.|Prefer 'mener une enquête': more exact."],["Samir","Merci, je vais réécrire mon résumé avec des verbes plus précis.","شكراً، سأعيد كتابة ملخصي بأفعال أدق.|Thanks, I'll rewrite with more precise verbs."]],
+ dq:[["ما مشكلة ملخص سمير؟|Quel défaut a le résumé de Samir ?|What is wrong with Samir's summary?",["il répète des verbes banals","il est trop long","il est en anglais"],0,"vous répétez « faire » et « dire »"],["كيف تُصاغ «annoncer le lancement»؟|Que devient « lancer » dans la phrase corrigée ?|What does 'lancer' become?",["le lancement","lancé","lançant"],0,"« lancer » devient « le lancement »"],["ما الأفضل من «faire une enquête»؟|Que préférer à « faire une enquête » ?|Prefer instead of 'faire une enquête'?",["mener une enquête","jeter une enquête","donner une enquête"],0,"mener une enquête"]],
+ r:{t:"La précision, signe d'un bon style\n\nUn texte soutenu se reconnaît d'abord à la justesse de ses mots. Au lieu de multiplier les verbes passe-partout — faire, dire, avoir, mettre —, l'auteur cherche le terme exact. Il ne « fait » pas une étude : il la mène. Il ne « dit » pas seulement : il affirme, objecte, rappelle ou prétend, selon l'intention.\n\nLe style nominal renforce cette densité. Plutôt que d'écrire « Comme les prix ont augmenté, les ménages ont réduit leurs dépenses », on écrira : « La hausse des prix a entraîné une réduction des dépenses des ménages. » La phrase est plus courte et plus impersonnelle. Elle convient aux rapports et aux articles de fond.\n\nToutefois, l'excès a un coût. Une succession de noms abstraits alourdit le texte et finit par le rendre opaque. Le bon rédacteur alterne donc phrases nominales et phrases verbales, afin de garder rythme et clarté.",
+  tr:"الدقة علامة الأسلوب الجيد\n\nيُعرف النص الراقي أولاً بدقة مفرداته. فبدل تكرار الأفعال الفضفاضة — faire وdire وavoir وmettre — يبحث الكاتب عن اللفظ المضبوط. فهو لا «يقوم» بدراسة بل «يُجريها»، ولا «يقول» فحسب بل يؤكد أو يعترض أو يذكّر أو يزعم بحسب القصد.\n\nويقوّي الأسلوب الاسمي هذه الكثافة. فبدل أن نكتب «لأن الأسعار ارتفعت قلّصت الأسر نفقاتها» نكتب: «أدى ارتفاع الأسعار إلى تقليص نفقات الأسر». والجملة أقصر وأكثر حياداً، وتناسب التقارير والمقالات المعمّقة.\n\nغير أن الإفراط له ثمن. فتوالي الأسماء المجرّدة يثقل النص ويجعله غامضاً. لذا يتناوب الكاتب الجيد بين الجمل الاسمية والفعلية ليحافظ على الإيقاع والوضوح.",
+  v:[["passe-partout","فضفاض/عام|all-purpose"],["la justesse","الدقة|accuracy"],["objecter","يعترض|to object"],["entraîner","يؤدي إلى|to lead to"],["opaque","غامض|opaque"]],
+  q:[["بماذا يُعرف النص الراقي أولاً؟|À quoi reconnaît-on d'abord un texte soutenu ?|First sign of a formal text?",["à la justesse de ses mots","à sa longueur","à ses images"],0,"justesse de ses mots"],["كيف نقول «faire une étude» بدقة؟|Comment dire « faire une étude » avec précision ?|How to say it precisely?",["la mener","la poser","la mettre"],0,"il la mène"],["ما ميزة الأسلوب الاسمي؟|Avantage du style nominal ?|Advantage of nominal style?",["phrase plus courte et plus impersonnelle","phrase plus familière","phrase plus bruyante"],0,"plus courte et plus impersonnelle"],["ما خطر الإفراط في الأسماء المجردة؟|Risque d'un excès de noms abstraits ?|Risk of too many abstract nouns?",["le texte devient opaque","le texte est trop gai","le texte est trop court"],0,"finit par le rendre opaque"],["ماذا يفعل الكاتب الجيد؟|Que fait le bon rédacteur ?|What does a good writer do?",["il alterne phrases nominales et verbales","il évite les verbes","il n'écrit que des noms"],0,"alterne"]]},
+ tk:{p:"اكتب فقرة من 110–130 كلمة عن «تأثير ارتفاع الأسعار على الأسر». حوّل ثلاث جمل فعلية إلى جمل اسمية، واستعمل أربعة أفعال دقيقة (mener، entraîner، affirmer، engager…) وتجنب faire/dire.|Rédige un paragraphe de 110–130 mots sur « l'effet de la hausse des prix sur les ménages ». Transforme trois phrases verbales en phrases nominales, emploie quatre verbes précis (mener, entraîner, affirmer, engager…) et évite faire/dire.|Write 110–130 words on 'the effect of rising prices on households'. Turn three verb sentences into noun phrases, use four precise verbs (mener, entraîner, affirmer, engager…) and avoid faire/dire.",n:110,c:["ثلاث جمل اسمية|Trois phrases nominales|Three nominal sentences","أربعة أفعال دقيقة|Quatre verbes précis|Four precise verbs","لا faire ولا dire|Ni faire ni dire|No faire or dire","بنية واضحة|Structure claire|Clear structure","خلاصة|Conclusion|Conclusion"],
+  m:"La hausse des prix pèse lourdement sur les ménages. Une récente enquête, menée auprès de mille familles, révèle une réduction des dépenses de loisirs et une baisse de la consommation de viande. Les économistes affirment que cette évolution entraînera un ralentissement de la croissance. Le gouvernement a engagé un plan de soutien, dont l'adoption a suscité un vif débat. Toutefois, la modération des loyers reste le levier le plus efficace. En somme, la maîtrise de l'inflation conditionne le bien-être des familles."},
+ sp:{p:"تحدّث دقيقتين: شرح لزميل كيف نجعل ملخصاً أدق باستبدال أفعال شائعة وبالنَّسْمَنة. أعط مثالين.|Parle deux minutes : explique à un camarade comment rendre un résumé plus précis en remplaçant des verbes banals et en nominalisant. Donne deux exemples.|Speak two minutes: explain how to make a summary more precise by replacing common verbs and nominalising. Give two examples.",u:["Au lieu de…, on peut écrire…","Cela permet de…","Toutefois,…","Par exemple,…","En définitive,…"],c:["تكلمت دقيقتين|Deux minutes|Two minutes","مثالان|Deux exemples|Two examples","فعل دقيق|Un verbe précis|A precise verb","نَسْمَنة|Une nominalisation|A nominalisation"],
+  m:"Au lieu de « faire une étude », on peut écrire « mener une étude ». Cela permet d'être plus précis. Par exemple, au lieu de « comme les prix augmentent, les gens achètent moins », on écrira « la hausse des prix entraîne une baisse de la consommation ». Toutefois, il faut éviter l'excès de noms abstraits. En définitive, la précision rend le texte plus convaincant."},
+ lt:[["mc","voc","« Passe-partout » désigne un mot :",["trop général","très rare","très long"],0,"فضفاض.|vague."],
+  ["mc","voc","« Entraîner » signifie ici :",["avoir pour conséquence","faire du sport","retarder"],0,"يؤدي إلى.|to lead to."],
+  ["fill","voc","Le journaliste va ___ une enquête approfondie. (conduire)",["mener"],"يجري.|to conduct."],
+  ["mc","gram","« Comme les prix ont monté… » devient nominal :",["La hausse des prix…","Les prix montant…","Monter les prix…"],0,"نَسْمَنة.|nominalisation."],
+  ["mc","gram","« Décider » → nom :",["la décision","le décidé","décidement"],0,"اسم الفعل.|noun."],
+  ["mc","gram","« Refuser de répondre » → nom :",["le refus de répondre","la refusée","refusant"],0,"النسمنة.|nominal."],
+  ["mc","gram","« Dire que… » (plus fort) :",["affirmer que…","parler que…","faire que…"],0,"فعل أدق.|precise verb."],
+  ["ord","gram","Remettez dans l'ordre :",["La","hausse","des","prix","entraîne","une","baisse."],"La hausse des prix entraîne une baisse.|La hausse des prix entraîne une baisse."],
+  ["tf","read","Selon le texte, il faut toujours écrire avec des noms abstraits.",false,"لا.|No."],
+  ["mc","read","Le style nominal convient surtout :",["aux rapports et articles de fond","aux SMS","aux chansons"],0,"التقارير.|reports."],
+  ["mc","comm","Pour rappeler un fait :",["Il convient de rappeler que…","Tu sais quoi ?","Bref."],0,"تذكير.|recall."],
+  ["mc","comm","Pour annoncer un lancement :",["Le gouvernement a engagé une réforme.","Le gouvernement a fait un truc.","Ça a démarré."],0,"دقيق.|precise."],
+  ["mc","arg","« Toutefois » marque :",["une restriction","une cause","un but"],0,"تقييد.|restriction."],
+  ["mc","arg","« En définitive » introduit :",["une conclusion","un exemple","une question"],0,"خلاصة.|conclusion."]]},
+
+L3:{o:["أن تتعرف على الصور البيانية (métaphore، comparaison، métonymie، hyperbole، litote، ironie)|Reconnaître les figures de style (métaphore, comparaison, métonymie, hyperbole, litote, ironie)|Recognise figures of speech","أن تفهم أثر الصورة في النص|Comprendre l'effet d'une figure dans un texte|Understand the effect of a figure in a text","أن تستعمل صورة أو اثنتين بإتقان في كتابتك|Utiliser une ou deux figures avec justesse dans ton écrit|Use one or two figures skilfully in your own writing"],
+ i:"الصور البيانية تعطي النص روحاً: «Il pleut des cordes» مجاز، و«Ce n'est pas mauvais» تلطيف للمدح (litote). في هذا الدرس تتعلم أن تتعرف عليها وتفهم لماذا يختارها الكاتب. سؤال: لماذا نقول «Je meurs de faim» ولا نقول «J'ai très faim»؟|Les figures de style donnent une âme au texte : « Il pleut des cordes » est une image, « Ce n'est pas mauvais » est une litote. Tu apprends à les reconnaître et à comprendre pourquoi l'auteur les choisit. Question : pourquoi dit-on « Je meurs de faim » plutôt que « J'ai très faim » ?|Figures of speech give a text life: « Il pleut des cordes » is an image, « Ce n'est pas mauvais » is a litotes. You learn to spot them and see why the author chooses them.",
+ min:60,
+ x:[["Cet homme est un lion.","استعارة: هذا الرجل أسد.|Metaphor: this man is a lion."],["Il est fort comme un lion.","تشبيه: قوي كالأسد.|Simile: strong as a lion."],["Je n'en peux plus, je meurs de faim !","مبالغة: أكاد أموت جوعاً!|Hyperbole: I'm dying of hunger!"],["Ce n'est pas mauvais du tout.","تلطيف (litote): ليس سيئاً أبداً (أي جيد جداً).|Litotes: not bad at all (= very good)."],["Quel beau temps ! (sous la pluie)","سخرية: يا له من طقس جميل! (تحت المطر)|Irony: what lovely weather! (in the rain)"],["Boire un verre.","كناية مرسلة: شرب كأساً (أي مشروباً).|Metonymy: drink a glass (= a drink)."],["Les voiles ont quitté le port.","مجاز مرسل: غادرت الأشرعة الميناء (السفن).|Synecdoche: sails left (= ships)."],["Le silence criait.","تجسيد/تضاد: الصمت يصرخ.|Personification/oxymoron: the silence was screaming."],["Un silence assourdissant.","مفارقة لفظية: صمت يصمّ الآذان.|Oxymoron: deafening silence."],["Cette idée n'est pas dénuée d'intérêt.","تلطيف: هذه الفكرة ليست خالية من الأهمية.|Litotes: not devoid of interest."]],
+ d:[["Professeur","Dans ce poème, « le soir est un vieillard fatigué ». Quelle figure reconnaissez-vous ?","في القصيدة «المساء شيخ متعب». ما الصورة؟|In this poem 'the evening is a tired old man'. Which figure?"],["Nora","Une métaphore, car il n'y a pas de « comme ».","استعارة لأنه لا توجد «كأن/مثل».|A metaphor, because there is no 'like'."],["Professeur","Très bien. Et si le poète écrivait « le soir est comme un vieillard fatigué » ?","جيد. وماذا لو كتب «المساء مثل شيخ متعب»؟|Good. And if he wrote 'like a tired old man'?"],["Nora","Ce serait une comparaison, avec l'outil « comme ».","تشبيه، بأداة «comme».|A simile, with the word 'comme'."],["Professeur","Quel effet produit cette image ?","ما أثر الصورة؟|What effect?"],["Nora","Elle donne une impression de lenteur et de mélancolie.","تعطي إحساساً بالبطء والحزن.|It gives slowness and melancholy."],["Professeur","Exactement. Une figure n'est jamais un ornement : elle sert une intention.","بالضبط. الصورة ليست زينة بل تخدم قصداً.|Exactly. A figure is never decoration."],["Nora","Je vais chercher l'intention de chaque image dans mon commentaire.","سأبحث عن قصد كل صورة في تعليقي.|I'll look for the intention of each image."]],
+ dq:[["ما الصورة في «le soir est un vieillard»؟|Quelle figure dans « le soir est un vieillard » ?|Which figure?",["une métaphore","une comparaison","une litote"],0,"Une métaphore"],["ما الفرق بين الاستعارة والتشبيه؟|Différence avec la comparaison ?|Difference with a simile?",["la comparaison a l'outil « comme »","aucune","la métaphore est plus longue"],0,"l'outil « comme »"],["ما أثر الصورة هنا؟|Effet de l'image ?|Effect?",["lenteur et mélancolie","joie bruyante","colère"],0,"lenteur et de mélancolie"]],
+ r:{t:"Pourquoi les écrivains aiment les images\n\nDire que « la ville dort » plutôt que « il n'y a personne dans les rues » ne change pas l'information, mais change l'effet. Les figures de style transforment la langue ordinaire en langue sensible. Elles aident le lecteur à voir, à sentir et à comprendre autrement.\n\nLa métaphore identifie deux réalités sans outil de comparaison : « la vie est un voyage ». La comparaison les rapproche avec « comme » ou « tel ». L'hyperbole exagère pour frapper : « un monde fou ». À l'inverse, la litote dit moins pour faire entendre plus : « Ce n'est pas mal » signifie souvent « c'est très bien ». Quant à l'ironie, elle exprime le contraire de ce que l'on pense, pour critiquer.\n\nLes figures ne sont pourtant pas réservées à la poésie. La publicité, la presse et les discours politiques en font un usage constant. Savoir les repérer permet de lire avec plus de recul et d'écrire avec plus de force. Le point essentiel est de toujours demander : quelle intention sert cette image ?",
+  tr:"لماذا يحب الكتّاب الصور\n\nقولنا «المدينة نائمة» بدل «لا أحد في الشوارع» لا يغيّر المعلومة لكنه يغيّر الأثر. فالصور البيانية تحوّل اللغة العادية إلى لغة محسوسة، وتساعد القارئ على أن يرى ويشعر ويفهم بطريقة أخرى.\n\nتطابق الاستعارة بين حقيقتين دون أداة تشبيه: «الحياة رحلة». ويقرّب التشبيه بينهما بـ«comme» أو «tel». وتبالغ المبالغة لتصدم: «un monde fou». وعلى العكس تقول التلطيف (litote) أقل لتُفهم أكثر: «ليس سيئاً» تعني غالباً «ممتاز». أما السخرية فتعبّر عن عكس ما نفكر فيه لتنتقد.\n\nومع ذلك فالصور ليست حكراً على الشعر. فالإعلان والصحافة والخطب السياسية تستعملها باستمرار. ومعرفة اكتشافها تتيح قراءة أكثر تبصراً وكتابة أقوى. والأساس أن نسأل دائماً: أي قصد تخدمه هذه الصورة؟",
+  v:[["une litote","تلطيف (قول الأقل لإفهام الأكثر)|an understatement"],["l'hyperbole","مبالغة|hyperbole"],["le recul","مسافة/تبصّر|perspective"],["repérer","يكتشف/يحدد|to spot"],["sensible","محسوس/مؤثر|vivid"]],
+  q:[["ما وظيفة الصور البيانية؟|Que font les figures de style ?|Role of figures?",["elles rendent la langue plus sensible","elles suppriment le sens","elles raccourcissent tout"],0,"langue sensible"],["ما الاستعارة؟|Qu'est-ce que la métaphore ?|What is a metaphor?",["une identification sans outil de comparaison","un synonyme","une question"],0,"sans outil de comparaison"],["ماذا تفعل الـlitote؟|Que fait la litote ?|What does litotes do?",["elle dit moins pour faire entendre plus","elle exagère","elle ment"],0,"dit moins pour faire entendre plus"],["أين تُستعمل الصور أيضاً؟|Où trouve-t-on aussi des figures ?|Where else?",["dans la publicité et la presse","nulle part","seulement en poésie"],0,"publicité, presse"],["ما السؤال الأساسي؟|Quelle question poser toujours ?|Which question to ask?",["quelle intention sert cette image","combien de mots","quelle couleur"],0,"quelle intention"]]},
+ tk:{p:"اكتب فقرة من 110–130 كلمة تصف فيها مدينتك عند الغروب. استعمل استعارة وتشبيهاً ومبالغة وتلطيفاً (litote)، ثم اشرح في جملة أثر إحدى الصور.|Rédige un paragraphe de 110–130 mots décrivant ta ville au coucher du soleil. Emploie une métaphore, une comparaison, une hyperbole et une litote, puis explique en une phrase l'effet de l'une d'elles.|Write 110–130 words describing your city at sunset. Use a metaphor, a simile, a hyperbole and a litotes, then explain the effect of one of them in one sentence.",n:110,c:["استعارة|Métaphore|Metaphor","تشبيه بـ comme|Comparaison avec « comme »|Simile with comme","مبالغة|Hyperbole|Hyperbole","litote|Litote|Litotes","شرح الأثر|Effet expliqué|Effect explained"],
+  m:"Au coucher du soleil, ma ville est une braise qui refuse de s'éteindre. Les toits brillent comme des pièces d'or. Il y a un monde fou sur la corniche, tout le monde veut voir ce spectacle. Ce n'est pas mal pour une ville que l'on dit ordinaire ! La métaphore de la braise donne une impression de chaleur et de lenteur : elle montre que le jour ne veut pas finir. Puis la nuit tombe doucement, et la ville respire."},
+ sp:{p:"تحدّث دقيقتين: اشرح لزميل ثلاث صور بيانية بمثال لكل واحدة، ثم قل لماذا يستعملها الكتّاب.|Parle deux minutes : explique trois figures de style avec un exemple chacune, puis dis pourquoi les écrivains les utilisent.|Speak two minutes: explain three figures with one example each, then say why writers use them.",u:["Une métaphore, c'est…","Par exemple,…","À l'inverse,…","Cela permet de…","Pour résumer,…"],c:["تكلمت دقيقتين|Deux minutes|Two minutes","ثلاث صور|Trois figures|Three figures","مثال لكل صورة|Un exemple chacune|One example each","لماذا يستعملها الكتّاب|Pourquoi les auteurs les emploient|Why authors use them"],
+  m:"Une métaphore, c'est une image sans « comme » : « cet homme est un lion ». Une comparaison utilise « comme » : « fort comme un lion ». À l'inverse, la litote dit moins pour faire entendre plus : « ce n'est pas mal ». Cela permet de faire voir et sentir. Pour résumer, une figure sert toujours une intention."},
+ lt:[["mc","voc","Une « litote » consiste à :",["dire moins pour faire entendre plus","exagérer","répéter"],0,"تلطيف.|understatement."],
+  ["mc","voc","« Repérer » signifie :",["trouver, identifier","oublier","casser"],0,"يكتشف.|to spot."],
+  ["fill","voc","Cette ___ exagère pour frapper le lecteur. (figure d'exagération)",["hyperbole"],"مبالغة.|hyperbole."],
+  ["mc","gram","« La vie est un voyage » est :",["une métaphore","une comparaison","une question"],0,"استعارة.|metaphor."],
+  ["mc","gram","« Rapide comme l'éclair » est :",["une comparaison","une litote","une ironie"],0,"تشبيه.|simile."],
+  ["mc","gram","« Ce n'est pas mal » signifie souvent :",["c'est bien","c'est très mauvais","c'est vide"],0,"litote.|litotes."],
+  ["mc","gram","« Un silence assourdissant » est :",["un oxymore","une comparaison","un proverbe"],0,"مفارقة لفظية.|oxymoron."],
+  ["ord","gram","Remettez dans l'ordre :",["La","ville","est","une","braise."],"La ville est une braise.|La ville est une braise."],
+  ["tf","read","Selon le texte, les figures sont réservées à la poésie.",false,"لا.|No."],
+  ["mc","read","Le texte conseille de toujours chercher :",["l'intention d'une image","le nombre de lignes","le nom de l'imprimeur"],0,"القصد.|intention."],
+  ["mc","comm","Pour analyser une image :",["Cette image produit un effet de lenteur.","C'est joli.","Je ne sais pas."],0,"تحليل.|analysis."],
+  ["mc","comm","Pour exprimer une ironie à l'écrit :",["Quelle brillante idée !… (sens contraire)","Au revoir.","S'il vous plaît."],0,"سخرية.|irony."],
+  ["mc","arg","« À l'inverse » sert à :",["opposer","expliquer la cause","saluer"],0,"تعارض.|contrast."],
+  ["mc","arg","« Pour résumer » introduit :",["une synthèse","une objection","un exemple"],0,"خلاصة.|summary."]]},
+
+L4:{o:["أن تقرأ وتفهم نصاً سردياً بالـpassé simple|Lire et comprendre un récit au passé simple|Read and understand a narrative in the passé simple","أن تتعرف على الـsubjonctif imparfait في الأدب|Reconnaître le subjonctif imparfait dans la littérature|Recognise the imperfect subjunctive in literature","أن تكتب مقطعاً سردياً راقياً من الشخص الثالث|Écrire un court récit soutenu à la 3e personne|Write a short formal narrative in the third person"],
+ i:"في الروايات لا نقرأ «il est entré» بل «il entra». هذا هو الـpassé simple، زمن الحكاية الأدبي. لن تحتاجه في الحديث، لكنك تحتاجه لتقرأ الروايات والتاريخ. سؤال: لماذا يفضّل الكتّاب «il ouvrit la porte» على «il a ouvert la porte»؟|Dans les romans, on lit rarement « il est entré » : on lit « il entra ». C'est le passé simple, temps du récit littéraire. Tu ne l'emploies pas à l'oral, mais tu en as besoin pour lire romans et histoire. Question : pourquoi préfère-t-on « il ouvrit la porte » à « il a ouvert la porte » ?|In novels you read « il entra » rather than « il est entré ». This is the passé simple, the literary narrative tense. You don't speak it, but you need it to read novels and history.",
+ min:60,
+ x:[["Il ouvrit la porte et entra.","فتح الباب ودخل.|He opened the door and entered."],["Elle regarda longuement l'horizon.","نظرت طويلاً إلى الأفق.|She gazed long at the horizon."],["Ils partirent à l'aube.","غادروا عند الفجر.|They left at dawn."],["Nous fûmes surpris par la tempête.","فاجأتنا العاصفة.|We were surprised by the storm."],["Il eut peur, puis il comprit.","خاف ثم فهم.|He was afraid, then understood."],["Le roi mourut en 1715.","مات الملك سنة 1715.|The king died in 1715."],["Elle vint, vit et vainquit.","جاءت ورأت وانتصرت.|She came, saw and conquered."],["Il fallait qu'il parlât.","كان عليه أن يتكلم (subj. imparfait).|He had to speak."],["Quoiqu'il fût fatigué, il continua.","رغم أنه كان متعباً واصل (subj. imparfait).|Although tired, he went on."],["Il se tut, puis sortit sans un mot.","سكت ثم خرج دون كلمة.|He fell silent, then left."]],
+ d:[["Nora","J'ai lu une phrase bizarre : « Il se leva, prit son manteau et sortit. »","قرأت جملة غريبة: «نهض وأخذ معطفه وخرج».|I read a strange sentence."],["Hugo","Ce n'est pas bizarre : c'est du passé simple, un temps de la littérature.","ليست غريبة: إنها passé simple زمن الأدب.|It's passé simple, a literary tense."],["Nora","Donc je ne l'utilise jamais à l'oral ?","إذاً لا أستعمله أبداً شفهياً؟|So I never use it orally?"],["Hugo","Non, à l'oral on dit « il s'est levé, il a pris son manteau… ».","لا، شفهياً نقول «il s'est levé…» بالمركب.|No, orally you use the passé composé."],["Nora","Et à l'écrit ? Comment le reconnaître ?","وكتابةً؟ كيف أتعرف عليه؟|And in writing? How to recognise it?"],["Hugo","Les terminaisons : -a, -it, -ut, -èrent. Il parla, il finit, il voulut, ils parlèrent.","النهايات: -a وit- وut- وèrent-.|Endings: -a, -it, -ut, -èrent."],["Nora","Je vois. Lire des romans m'aidera à les repérer.","فهمت. قراءة الروايات ستساعدني.|I see. Reading novels will help."],["Hugo","Exactement. À ton niveau, il faut le comprendre, pas forcément le produire.","بالضبط. في مستواك يجب فهمه لا بالضرورة إنتاجه.|Exactly: understand it, not necessarily produce it."]],
+ dq:[["ما الـpassé simple؟|Qu'est-ce que le passé simple ?|What is the passé simple?",["un temps littéraire","un temps oral courant","un nom"],0,"un temps de la littérature"],["ما الزمن المستعمل شفهياً بدلاً منه؟|Quel temps remplace-t-il à l'oral ?|Oral replacement?",["le passé composé","le futur","l'impératif"],0,"le passé composé"],["بماذا نتعرف عليه؟|Comment le reconnaît-on ?|How recognise?",["par ses terminaisons","par ses accents","par sa longueur"],0,"Les terminaisons"]],
+ r:{t:"Le passé simple, mémoire du récit\n\nQuand on ouvre un roman français, on rencontre vite des formes inhabituelles : « il fit », « elle sut », « ils comprirent ». Ce sont des verbes au passé simple, temps du récit écrit. Il exprime des actions terminées, enchaînées dans un passé lointain ou fictif, et donne au texte une allure ferme et rapide.\n\nÀ l'oral, le passé simple a disparu : on emploie le passé composé. Mais il reste vivant dans la littérature, l'histoire et la presse de qualité. Il se combine avec l'imparfait, qui décrit le décor : « Il pleuvait quand elle sortit. » L'imparfait installe la scène, le passé simple fait avancer l'intrigue.\n\nLe subjonctif imparfait a un destin proche. Dans « Il fallait qu'elle partît », il survit dans la langue littéraire, mais il est devenu très rare. Pour un lecteur de niveau avancé, l'essentiel est de reconnaître ces formes sans se laisser arrêter. On les comprend ainsi comme on comprend un vieil habit : élégant, un peu solennel, mais plein de sens.",
+  tr:"الـpassé simple ذاكرة الحكاية\n\nعندما نفتح رواية فرنسية نصادف سريعاً صيغاً غير مألوفة: «il fit» و«elle sut» و«ils comprirent». هذه أفعال بالـpassé simple، زمن الحكاية المكتوبة. يعبّر عن أفعال منتهية متتابعة في ماضٍ بعيد أو خيالي، ويعطي النص إيقاعاً حازماً وسريعاً.\n\nوشفهياً اختفى هذا الزمن ونستعمل passé composé. لكنه حيّ في الأدب والتاريخ والصحافة الرصينة. ويُركَّب مع imparfait الذي يصف المشهد: «Il pleuvait quand elle sortit». فالـimparfait يهيئ المشهد والـpassé simple يدفع الحبكة.\n\nوللـsubjonctif imparfait مصير قريب. ففي «Il fallait qu'elle partît» ما زال في اللغة الأدبية لكنه صار نادراً جداً. وأهم ما للقارئ المتقدم أن يتعرف على هذه الصيغ دون أن تعيقه، فنفهمها كما نفهم ثوباً قديماً: أنيقاً وجليلاً ومليئاً بالمعنى.",
+  v:[["un récit","حكاية/سرد|a narrative"],["enchaîner","يربط بالتتابع|to link"],["l'intrigue","الحبكة|the plot"],["solennel","جليل/رسمي|solemn"],["inhabituel","غير مألوف|unusual"]],
+  q:[["ما وظيفة الـpassé simple؟|Que fait le passé simple ?|Function?",["exprimer des actions terminées dans un récit","décrire le futur","poser des questions"],0,"actions terminées"],["ماذا نستعمل شفهياً؟|Que dit-on à l'oral ?|Oral?",["le passé composé","le passé simple","le futur"],0,"passé composé"],["ماذا يفعل الـimparfait في الحكاية؟|Rôle de l'imparfait ?|Role?",["il décrit le décor","il fait avancer l'intrigue","il pose une question"],0,"décrit le décor"],["أين يبقى الـpassé simple حياً؟|Où reste-t-il vivant ?|Where alive?",["dans la littérature et l'histoire","au marché","dans les SMS"],0,"littérature, histoire"],["ماذا يُنتظر من القارئ المتقدم؟|Qu'attend-on d'un lecteur avancé ?|Expectation?",["reconnaître ces formes","les utiliser toujours","les éviter"],0,"reconnaître"]]},
+ tk:{p:"اكتب مقطعاً سردياً من 110–130 كلمة بضمير الغائب عن رجل يصل إلى قرية عند الغروب. استعمل الـpassé simple لأفعال التتابع (arriva، ouvrit، vit…) والـimparfait للوصف (il faisait nuit…)، وفعلاً واحداً بالـsubjonctif imparfait إن استطعت.|Rédige un récit de 110–130 mots à la 3e personne : un homme arrive dans un village au crépuscule. Emploie le passé simple pour les actions enchaînées (arriva, ouvrit, vit…) et l'imparfait pour le décor (il faisait nuit…), et si possible un subjonctif imparfait.|Write a 110–130 word narrative in the third person: a man arrives in a village at dusk. Use passé simple for the sequence of actions and imparfait for the setting, and if possible one imperfect subjunctive.",n:110,c:["passé simple للأحداث|Passé simple pour les actions|Passé simple for actions","imparfait للوصف|Imparfait pour le décor|Imparfait for setting","ضمير الغائب|3e personne|Third person","تتابع واضح|Enchaînement clair|Clear sequence","خاتمة|Chute ou conclusion|Ending"],
+  m:"Il faisait presque nuit quand Karim arriva au village. Les maisons dormaient, et une odeur de pain chaud flottait dans la ruelle. Il s'arrêta devant une vieille porte, frappa trois fois, puis attendit. Une femme ouvrit, le regarda longuement et sourit. Elle voulait qu'il entrât, bien qu'il fût un inconnu. Il hésita, puis franchit le seuil. La porte se referma derrière lui, et le village retrouva son silence."},
+ sp:{p:"تحدّث دقيقتين: اشرح لماذا لا نستعمل الـpassé simple شفهياً وكيف نتعرف عليه في نص، بمثال.|Parle deux minutes : explique pourquoi on n'emploie pas le passé simple à l'oral et comment le reconnaître dans un texte, avec un exemple.|Speak two minutes: explain why we don't use the passé simple orally and how to recognise it in a text, with an example.",u:["Le passé simple est…","À l'oral, on utilise…","On le reconnaît à…","Par exemple,…","En résumé,…"],c:["تكلمت دقيقتين|Deux minutes|Two minutes","ذكرت passé composé|Passé composé cité|Passé composé mentioned","ذكرت النهايات|Terminaisons citées|Endings mentioned","مثال|Un exemple|An example"],
+  m:"Le passé simple est un temps littéraire. À l'oral, on utilise le passé composé. On le reconnaît à ses terminaisons : -a, -it, -ut, -èrent. Par exemple, « il ouvrit la porte » correspond à « il a ouvert la porte ». En résumé, il faut le comprendre sans forcément l'employer."},
+ lt:[["mc","voc","« L'intrigue » d'un roman est :",["l'enchaînement des événements","la couverture","le prix"],0,"الحبكة.|plot."],
+  ["mc","voc","« Solennel » signifie :",["grave et officiel","drôle","rapide"],0,"جليل.|solemn."],
+  ["fill","voc","Ce roman raconte un ___ passionnant. (histoire racontée)",["récit"],"حكاية.|narrative."],
+  ["mc","gram","« Il parla » est au :",["passé simple","futur simple","présent"],0,"passé simple.|passé simple."],
+  ["mc","gram","« Ils comprirent » correspond à :",["ils ont compris","ils comprennent","ils comprendront"],0,"المركب.|passé composé."],
+  ["mc","gram","Passé simple de « avoir » (il) :",["il eut","il a","il avait"],0,"il eut.|il eut."],
+  ["mc","gram","Passé simple de « être » (nous) :",["nous fûmes","nous étions","nous serons"],0,"nous fûmes.|nous fûmes."],
+  ["ord","gram","Remettez dans l'ordre :",["Il","ouvrit","la","porte","et","entra."],"Il ouvrit la porte et entra.|Il ouvrit la porte et entra."],
+  ["tf","read","À l'oral courant, on emploie souvent le passé simple.",false,"لا.|No."],
+  ["mc","read","L'imparfait sert, dans un récit, à :",["décrire le décor","faire avancer l'action","poser une question"],0,"الوصف.|setting."],
+  ["mc","comm","Pour raconter à l'oral :",["Il est entré et il a regardé.","Il entra et regarda.","Il entrera."],0,"شفهي.|oral."],
+  ["mc","comm","Pour commenter un récit :",["Ce temps donne un rythme rapide au récit.","C'est long.","Je pars."],0,"تعليق.|comment."],
+  ["mc","arg","« Ainsi » sert à :",["conclure ou illustrer","saluer","poser une question"],0,"نتيجة.|thus."],
+  ["mc","arg","« En revanche » exprime :",["une opposition","une cause","un but"],0,"مقابلة.|contrast."]]}
+});
+/* خلط ثابت لخيارات أسئلة الحوار والقراءة */
+(function(){
+  const seed = s => { let h = 7; for(const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const mix = q => { let h = seed(q[0]); const n = q[1].length, idx = q[1].map((_, i) => i);
+    for(let i = n - 1; i > 0; i--){ h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const o = idx.map(i => q[1][i]); q[2] = idx.indexOf(q[2]); q[1] = o; };
+  Object.keys(LVC1).forEach(k => { const x = LVC1[k]; (x.dq || []).forEach(mix); (x.r && x.r.q || []).forEach(mix); });
+})();
+
+/* اختبار الوحدة 1 — C1 (دروس 1–4) */
+Object.assign(LVMT, {
+'C1-1':{ q:[
+ [["mc","voc","« Désinvolte » décrit un ton :",["trop décontracté","très solennel","très long"],0,"متساهل.|casual."],1],
+ [["mc","voc","« Solliciter » signifie :",["demander poliment","refuser","cacher"],0,"يلتمس.|to request."],1],
+ [["mc","voc","« Entraîner » (conséquence) signifie :",["avoir pour effet","courir","oublier"],0,"يؤدي إلى.|to lead to."],2],
+ [["mc","voc","Une « litote » :",["dit moins pour faire entendre plus","exagère","répète"],0,"تلطيف.|understatement."],3],
+ [["mc","voc","« L'intrigue » est :",["l'enchaînement des événements","le titre","la couverture"],0,"الحبكة.|plot."],4],
+ [["mc","gram","Version soutenue de « Tu viens ? » :",["Viens-tu ?","T'as venu ?","Tu viens quoi ?"],0,"قلب الفاعل.|inversion."],1],
+ [["mc","gram","« Un boulot » en style soutenu :",["un emploi","un taf","un job"],0,"emploi.|emploi."],1],
+ [["mc","gram","« Comme les prix ont monté » nominal :",["La hausse des prix","Monter les prix","Les prix montés"],0,"نسمنة.|nominal."],2],
+ [["mc","gram","C'est demain ___ je pars.",["que","qui","dont"],0,"que.|que."],3],
+ [["mc","gram","Peut-être ___-il demain.",["viendra","vienne","venait"],0,"inversion.|inversion."],3],
+ [["mc","gram","Passé simple de « parler » (il) :",["parla","parle","parlait"],0,"parla.|parla."],4],
+ [["mc","gram","« Ils comprirent » correspond à :",["ils ont compris","ils comprennent","ils comprendront"],0,"مركب.|passé composé."],4],
+ [["mc","read","Le texte de la leçon 2 affirme que le style nominal :",["alourdit s'il est excessif","est interdit","est familier"],0,"الإفراط يثقل.|excess weighs down."],2],
+ [["mc","comm","Pour clore une lettre formelle :",["Veuillez agréer mes salutations distinguées.","Bisous !","À plus."],0,"ختام.|closing."],1],
+ [["mc","arg","« Toutefois » introduit :",["une restriction","une cause","un exemple"],0,"تقييد.|restriction."],2],
+ [["mc","arg","« En définitive » introduit :",["une conclusion","une question","un exemple"],0,"خلاصة.|conclusion."],4]
+ ],
+ wr:{p:"اكتب نصاً من 140 كلمة بعنوان «Écrire comme il convient» تشرح فيه لماذا نغيّر مستوى لغتنا بحسب المخاطَب. أعط مثالاً عاميّاً وآخر راقياً، واستعمل جملة اسمية (نَسْمَنة)، وصورة بيانية واحدة، وتعبيراً من c'est… que، وخاتمة.|Rédige un texte de 140 mots intitulé « Écrire comme il convient » : explique pourquoi on change de registre selon l'interlocuteur. Donne un exemple familier et un exemple soutenu, emploie une phrase nominale, une figure de style, une mise en relief (c'est… que) et une conclusion.|Write 140 words titled « Écrire comme il convient »: explain why we change register depending on the listener. Give a familiar and a formal example; use a nominal sentence, a figure of speech, a c'est… que structure and a conclusion.",
+  c:["مثال عامي وآخر راقٍ|Un exemple familier et un soutenu|One familiar and one formal example","جملة اسمية|Une phrase nominale|A nominal sentence","صورة بيانية|Une figure de style|A figure of speech","c'est… que|c'est… que|c'est… que","خاتمة واضحة|Conclusion claire|Clear conclusion"]}}
+});
+
+const LVX = { A1:LVA1, A2:LVA2, B1:LVB1, B2:LVB2, C1:LVC1 };
 const lvX = les => (LVX[les.L] && LVX[les.L]['L' + les.no]) || null;
 /* ---- حفظ الأنشطة على الجهاز ---- */
 const ljKey = () => 'fo_lj_' + (state.uid || 'x');
@@ -11286,8 +11612,67 @@ Object.assign(UI_D.fr, {". الاختبار يُحل مرة واحدة فقط.":
 UI_R.en.unshift([/^أسئلة اللعبة \((\d+)\)$/,'Game questions ($1)'],[/^(\d+)\/(\d+) محاولة$/,'$1/$2 attempt(s)'],[/^(\d+) درس$/,'$1 lesson(s)'],[/^(\d+) كلمة معروفة$/,'$1 known word(s)'],[/^(.+): (\d+) اختبار، (\d+) لعبة$/,'$1: $2 quiz(zes), $3 game(s)'],[/^(.+) سلّم واجباً: (.+)$/,'$1 submitted homework: $2'],[/^(.+) أنهى اختباراً: (.+)$/,'$1 finished a quiz: $2'],[/^عند ضغط "ابدأ" يبدأ العدّ التنازلي \((\d+) دقيقة\)، ويُسلَّم الاختبار$/,'When you press “Start”, the countdown begins ($1 min) and the quiz is submitted']);
 UI_R.fr.unshift([/^أسئلة اللعبة \((\d+)\)$/,'Questions du jeu ($1)'],[/^(\d+)\/(\d+) محاولة$/,'$1/$2 tentative(s)'],[/^(\d+) درس$/,'$1 leçon(s)'],[/^(\d+) كلمة معروفة$/,'$1 mot(s) connu(s)'],[/^(.+): (\d+) اختبار، (\d+) لعبة$/,'$1 : $2 quiz, $3 jeu(x)'],[/^(.+) سلّم واجباً: (.+)$/,'$1 a rendu un devoir : $2'],[/^(.+) أنهى اختباراً: (.+)$/,'$1 a terminé un quiz : $2'],[/^عند ضغط "ابدأ" يبدأ العدّ التنازلي \((\d+) دقيقة\)، ويُسلَّم الاختبار$/,'Quand tu appuies sur « Commencer », le compte à rebours démarre ($1 min) et le quiz est rendu']);
 (function(){ let tb; new MutationObserver(() => { if(UL === 'ar') return; clearTimeout(tb); tb = setTimeout(() => { try{ uiTr(document.body); }catch(e){} }, 60); }).observe(document.body, { childList:true, subtree:true }); })();
+
+/* ===== البودكاست (v25) ===== */
+const POD_CH = 'https://youtube.com/@frenchonline6445';
+const POD_DEF = [
+ { n:1, fr:'Bonjour !', ar:'قدّم نفسك بالفرنسية', id:'_ZlbcVH8l2U', desc:'الحلقة 1: كيف تقدّم نفسك بالفرنسية', dur:'~10' },
+ { n:2, fr:'Bonjour, Bonsoir, Bonne nuit !', ar:'تحيات اليوم كله', id:'tqraNYUY1SE', desc:'الحلقة 2: تحيات اليوم كله بالفرنسية', dur:'~10' },
+ { n:3, fr:"Tu viens d'où ?", ar:'العمر والجنسية', id:'oP4kOU2sr_0', desc:'الحلقة 3: منين انت؟ العمر والجنسية', dur:'~10' },
+ { n:4, fr:'Voici ma famille !', ar:'عيلتي', id:'sEjv_Pimgac', desc:'الحلقة 4: عيلتي — أفراد العائلة', dur:'10:37' }
+];
+const POD_SH = [
+ { id:'UypmkWQxWlQ', t:'قدّم نفسك بالفرنساوي في 3 جمل' },
+ { id:'6GoKGqH8jZ8', t:'تسلّم بالفرنساوي طول اليوم؟' },
+ { id:'3Sm8gHwpDKo', t:'تعرف تقول عمرك وجنسيتك بالفرنساوي؟' },
+ { id:'3DADfjtQpFw', t:'قدّم عيلتك بالفرنساوي! Voici ma famille' }
+];
+const podYid = u => { const i = embedInfo(u); return i && i.type === 'youtube' ? i.embed.split('/').pop() : null; };
+function podEps(){
+  const eps = POD_DEF.map(e => Object.assign({ lv:'A1', db:null, url:'https://youtu.be/' + e.id }, e));
+  const have = new Set(eps.map(e => e.id));
+  items.filter(i => i.kind === 'video' && i.cat === 'بودكاست' && i.url).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).forEach(i => {
+    const id = podYid(i.url); if(!id || have.has(id)) return; have.add(id);
+    eps.push({ n:eps.length + 1, fr:i.title, ar:'', id, desc:i.description || '', dur:'', lv:i.level || 'A1', db:i, url:i.url });
+  });
+  return eps.sort((a, b) => a.n - b.n);
+}
+const podTitle = e => `<span dir="ltr" lang="fr">${esc(e.fr)}</span>${e.ar ? ` — <span>${esc(e.ar)}</span>` : ''}`;
+function podCard(e){
+  return `<div class="card vcard podc">
+    <div class="vwrap"><iframe src="https://www.youtube.com/embed/${e.id}" title="${esc(e.fr)}" allowfullscreen loading="lazy" allow="autoplay; fullscreen"></iframe></div>
+    <div class="body">
+      <div class="top"><h3>${lT('الحلقة','Épisode','Episode')} ${e.n} · ${podTitle(e)}</h3><span class="lv">${esc(e.lv)}</span></div>
+      <p style="font-size:13.5px;color:var(--muted)">${esc(e.desc)}</p>
+      <div class="tags">${e.dur ? `<span class="tag">${I('clock','s')} ${esc(e.dur)}${/^[~\d]+$/.test(e.dur) ? ' ' + lT('دقائق','min','min') : ''}</span>` : ''}<span class="tag">${esc(e.lv)}</span></div>
+      <div class="acts"><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('الحلقة على يوتيوب','Épisode sur YouTube','Episode on YouTube')}</a>${state.teacher && e.db ? `<button class="btn del" data-a="delItem" data-id="${e.db.id}">${I('trash','s')} ${lT('حذف','Supprimer','Delete')}</button>` : ''}</div>
+    </div></div>`;
+}
+const podThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+function podPage(){
+  const eps = podEps();
+  return `<h2 class="st"><span>${I('play')} ${lT('البودكاست','Podcast','Podcast')}</span><small>${eps.length} ${lT('حلقة','épisodes','episodes')}</small></h2>
+   <div class="fbar" style="margin:0 0 14px">${state.teacher ? `<button class="add" data-a="addPod">${I('plus','s')} ${lT('إضافة حلقة','Ajouter un épisode','Add an episode')}</button>` : ''}<a class="btn sec" href="${POD_CH}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('القناة على يوتيوب','Chaîne YouTube','YouTube channel')}</a></div>
+   <div class="grid">${eps.map(podCard).join('')}</div>
+   <h2 class="st"><span>${I('sparkle')} ${lT('شورتس سريعة','Shorts rapides','Quick shorts')}</span></h2>
+   <div class="podsh">${POD_SH.map(x => `<button class="pshort" data-a="podShort" data-id="${x.id}" aria-label="${esc(x.t)}"><img src="${podThumb(x.id)}" alt="" loading="lazy"><span class="pplay">${I('play')}</span><b dir="auto">${esc(x.t)}</b></button>`).join('')}</div>`;
+}
+function podHome(){
+  const eps = podEps(); if(!eps.length) return '';
+  const e = eps[eps.length - 1];
+  return `<h2 class="st"><span>${I('play')} ${lT('أحدث حلقة بودكاست','Dernier épisode du podcast','Latest podcast episode')}</span><button class="more" data-a="tab" data-id="podcast">${lT('عرض الكل','Tout voir','View all')}</button></h2>
+   <div class="card podhome"><button class="pthumb" data-a="podPlay" data-id="${e.id}" aria-label="${lT('تشغيل','Lire','Play')}"><img src="${podThumb(e.id)}" alt="" loading="lazy"><span class="pplay">${I('play')}</span></button>
+    <div class="body"><h3>${lT('الحلقة','Épisode','Episode')} ${e.n} · ${podTitle(e)}</h3><p style="font-size:13.5px;color:var(--muted)">${esc(e.desc)}</p>
+    <div class="acts"><button class="btn" data-a="podPlay" data-id="${e.id}">${I('play','s')} ${lT('تشغيل','Lire','Play')}</button><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} YouTube</a></div></div></div>`;
+}
+const PODH = {
+  podPlay:id => openModal(`<div class="vwrap" style="border-radius:14px;overflow:hidden"><iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1" allowfullscreen allow="autoplay; fullscreen"></iframe></div>`, true),
+  podShort:id => openModal(`<div class="vshort"><iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1" allowfullscreen allow="autoplay; fullscreen"></iframe></div>`)
+};
+Object.assign(UI_D.en, {'البودكاست':'Podcast'}); Object.assign(UI_D.fr, {'البودكاست':'Podcast'});
+
 const H = {
-  ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI,
+  ...PODH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); }
@@ -11300,7 +11685,7 @@ const H = {
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
   login, doLogin, signup, doSignup, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); }, retryLoad: () => { state.err=''; return loadAll(); },
-  addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'),
+  addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'), addPod:()=>uploadForm('video', true),
   bellOpen, bellRead, bellDis, bellDel, trkOpen, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), addp:()=>addPBlock(), rmp:(id,el)=>rmPBlock(el), rmq:(id,el)=>{ el.closest('.qb').remove(); relayout(); }, saveQuiz,
   addAssign:assignForm, addLink:linkForm,
   delItem, delQuiz, delAssign, delLink, delSub,
