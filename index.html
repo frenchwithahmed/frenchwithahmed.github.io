@@ -8,7 +8,7 @@
 <meta name="keywords" content="تعلم الفرنسية, دروس فرنساوي, امتحانات فرنساوي ثالثة ثانوي, لغة فرنسية, French Online, مسيو أحمد, بودكاست فرنساوي, قواعد الفرنسية">
 <link rel="canonical" href="https://frenchwithahmed.github.io/">
 <meta name="robots" content="index, follow">
-<!-- GOOGLE_SITE_VERIFICATION: الصق هنا وسم التحقق من Search Console -->
+<meta name="google-site-verification" content="8rWpO2x5v-8Cz_E3EUkZuEK1sKI77z1UgHwOXqXqlcE" />
 <meta name="theme-color" content="#0B1F3A">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -997,6 +997,31 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .bookp .card{padding:16px 18px;display:grid;gap:6px}
 .bookp .price{font-size:26px;font-weight:800;color:#0B1F3A}
 .bookp .price small{font-size:13px;color:var(--muted);font-weight:600}
+.islot,.cvr{position:relative;overflow:hidden;background:linear-gradient(135deg,#0B1F3A 0%,#1c3d6e 62%,#c9a24a 130%)}
+.islot img,.cvr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cvr{height:132px;border-radius:var(--r);margin:0 0 14px;box-shadow:var(--shadow)}
+.cvr::after,.islot.ov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,.05),rgba(11,31,58,.55));pointer-events:none}
+.landw{border-radius:28px;min-height:300px;display:flex;align-items:flex-end;margin:0 0 16px;color:#fff;box-shadow:var(--shadow)}
+.landw .in2{position:relative;z-index:2;padding:26px 26px 28px;max-width:640px}
+.landw h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:4px 0 6px;color:#fff}.landw h1 em{color:#e6c36a;font-style:normal}
+.landw p{margin:0 0 14px;color:#e8eefa}
+.landw .cta{display:flex;gap:10px;flex-wrap:wrap}
+.landw::after{background:linear-gradient(0deg,rgba(11,31,58,.82),rgba(11,31,58,.1))!important}
+.featg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 18px}
+.featc{border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--shadow);display:grid}
+.featc .islot{aspect-ratio:16/9}.featc .bd{padding:12px 14px 14px;display:grid;gap:4px}.featc b{font-size:15px}.featc span.d{font-size:13px;color:var(--muted)}
+.lockg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 18px}
+.lockc{position:relative;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);padding:14px 16px;display:grid;gap:6px;overflow:hidden;min-height:104px}
+.lockc .t{filter:blur(.4px);display:grid;gap:4px}.lockc .t b{font-size:15px}.lockc .t small{color:var(--muted)}
+.lockc .lk{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;background:rgba(243,245,251,.74);backdrop-filter:blur(2px);text-align:center;padding:10px}
+.lockc .lk svg{width:26px;height:26px;color:#0B1F3A}.lockc .lk button{font-size:13px;padding:7px 14px;border-radius:999px;background:#0B1F3A;color:#fff;border:0;font-weight:700}
+.bandc{display:grid;grid-template-columns:minmax(0,1fr);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--shadow);margin:0 0 16px}
+.bandc .islot{min-height:150px}.bandc .bd{padding:16px 18px;display:grid;gap:8px;align-content:center}
+@media(min-width:720px){.bandc{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.startbox{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.startbox .islot{min-height:110px;border-radius:14px}
+.jimg .jphoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.jimg .jlv,.jimg .jbadge,.jimg .jlock{z-index:2}
+.herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;z-index:0;pointer-events:none}.hero{position:relative;overflow:hidden}.hero>*:not(.herobg){position:relative;z-index:1}
+.ctav{position:relative;overflow:hidden}.ctav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -1290,7 +1315,7 @@ function renderContact(){
   (c.phones || []).forEach(p => rows.push(`<a class="ctb ph" href="tel:${esc(String(p.n).replace(/[^\d+]/g, ''))}">${I('send', 's')}<span><b>${esc(p.l || lT('اتصال', 'Téléphone', 'Phone'))}</b><small dir="ltr">${esc(p.n)}</small></span></a>`));
   const pl = (c.platforms || []).map(p => `<a class="ctb pf" href="${esc(safeUrl(p.u))}" target="_blank" rel="noopener">${I('link', 's')}<span><b>${esc(p.n)}</b><small dir="ltr">${esc(String(p.u).replace(/^https?:\/\//i, '').slice(0, 40))}</small></span></a>`);
   return `<h2 class="st"><span>${I('send')} ${esc(lT('تواصل معي', 'Contact', 'Contact me'))}</span></h2>
-   <section class="card ctcard"><div class="cthead"><span class="ctav">A</span><div><h3>${esc(c.name)}</h3><p>${esc(lT('مدرّس اللغة الفرنسية — يسعدني التواصل معك لأي سؤال أو استفسار.', 'Professeur de français — je suis à ta disposition pour toute question.', 'French teacher — happy to hear from you with any question.'))}</p></div></div>
+   <section class="card ctcard"><div class="cthead"><span class="ctav">A<img src="teacher.jpg" alt="" loading="lazy" onerror="this.remove()"></span><div><h3>${esc(c.name)}</h3><p>${esc(lT('مدرّس اللغة الفرنسية — يسعدني التواصل معك لأي سؤال أو استفسار.', 'Professeur de français — je suis à ta disposition pour toute question.', 'French teacher — happy to hear from you with any question.'))}</p></div></div>
     ${rows.length ? `<h4 class="lsh4">${esc(lT('تواصل مباشر', 'Contact direct', 'Direct contact'))}</h4><div class="ctgrid">${rows.join('')}</div>` : ''}
     ${pl.length ? `<h4 class="lsh4">${esc(lT('منصات التعلّم الخاصة بي', 'Mes plateformes d\'apprentissage', 'My learning platforms'))}</h4><div class="ctgrid">${pl.join('')}</div>` : ''}
     ${contactAny() ? '' : `<p class="note">${esc(lT('ستُضاف بيانات التواصل قريباً.', 'Les coordonnées seront ajoutées bientôt.', 'Contact details will be added soon.'))}</p>`}</section>${pwaCard()}`;
@@ -1544,7 +1569,7 @@ function renderSetup(){
   $('#nav').innerHTML = ''; $('#auth').innerHTML = ''; $('#tbar').innerHTML = '';
   $('#view').innerHTML = `<div class="setup"><h2>المنصة تحتاج إلى ربط قاعدة البيانات</h2><p style="color:var(--muted);margin-top:8px">ضع قيم <code>SUPABASE_URL</code> و <code>SUPABASE_KEY</code> في أعلى قسم السكربت.</p></div>`;
 }
-function render(){ const _v = document.getElementById('view'); if(_v) _v.dir = ''; const _r = render0(); uiPost(); return _r; }
+function render(){ const _v = document.getElementById('view'); if(_v) _v.dir = ''; const _r = render0(); try{ coverHook(); }catch(e){} uiPost(); return _r; }
 function uiPost(){ const v = document.getElementById('view'); if(!v) return; if(UL !== 'ar' && state.tab === 'grammar' && GRS.view === 'lesson' && GRS.lang !== 'en') v.dir = 'rtl'; else if(UL !== 'ar' && state.tab !== 'games') v.dir = 'ltr'; uiTr(v); const _tb = document.getElementById('tbar'); if(_tb) uiTr(_tb); }
 function render0(){
   if(!configured || !sb) return renderSetup();
@@ -1565,6 +1590,7 @@ function render0(){
   if(state.tab==='people') return renderPeople(v, err);
   if(state.tab==='mine') return renderMine(v, err);
 
+  if(state.tab==='home' && isVisitor()){ v.innerHTML = err + landingHtml(); return; }
   if(state.tab==='home'){
     const up = upcoming();
     const tiles = [
@@ -1581,7 +1607,7 @@ function render0(){
       ? `<button class="cbtn" data-a="tab" data-id="${nxt?nxt.tab:'files'}">${I('play','s')} تابع التعلم</button><button class="cbtn ghost" data-a="tab" data-id="games">${I('sparkle','s')} العب وتدرّب</button>`
       : `<button class="cbtn" data-a="signup">${I('userplus','s')} أنشئ حسابك وابدأ التعلم</button><button class="cbtn ghost" data-a="tab" data-id="files">${I('book','s')} تصفّح الدروس</button>`;
     v.innerHTML = err + `
-    <section class="hero">
+    <section class="hero"><img class="herobg" src="images/hero.webp" alt="" loading="lazy" onerror="this.remove()">
       <div>
         <span class="eyebrow">${heroEy}</span>
         ${heroH1}
@@ -8315,7 +8341,7 @@ function jCard(i){
   const act = locked ? `<button class="jsoon" data-a="lvOpen" data-id="${lv.L}">${I('clock', 's')} ${jT3('قريباً · عرض الخطة', 'Bientôt · voir le plan', 'Coming soon · view plan')}</button>`
     : `<button class="jgo" data-a="dashLevel" data-id="${lv.L}">${st === 'done' ? jT3('راجع المستوى', 'Réviser', 'Review') : s.started ? jT3('تابع التعلّم', 'Continuer', 'Continue') : jT3('ابدأ التعلّم', 'Commencer', 'Start learning')}</button>`;
   return `<article class="jcard jl-${lv.L} ${st}" style="--ja:${lv.a};--jb:${lv.b};--jbg:${lv.bg};--jink:${lv.ink}">
-    <div class="jimg">${jArt(lv.L, st === 'done')}<span class="jlv" dir="ltr">${lv.L}</span>${st === 'done' ? `<span class="jbadge">${I('check', 's')} ${jT3('مكتمل', 'Terminé', 'Completed')}</span>` : ''}${locked ? `<span class="jlock">${I('lock', 's')}</span>` : ''}</div>
+    <div class="jimg">${jArt(lv.L, st === 'done')}<img class="jphoto" src="images/level-${lv.L.toLowerCase()}.webp" alt="${esc(jT3('صورة مستوى ' + lv.L, 'Image du niveau ' + lv.L, 'Level ' + lv.L + ' image'))}" loading="lazy" onerror="this.remove()"><span class="jlv" dir="ltr">${lv.L}</span>${st === 'done' ? `<span class="jbadge">${I('check', 's')} ${jT3('مكتمل', 'Terminé', 'Completed')}</span>` : ''}${locked ? `<span class="jlock">${I('lock', 's')}</span>` : ''}</div>
     <div class="jbody"><h3 lang="fr">${esc(lv.t)}</h3><p>${jT3.apply(null, lv.d)}</p>
       ${locked ? `<div class="jmeta"><span class="jchip">${jT3('المحتوى قيد الإعداد', 'Contenu en préparation', 'Content in preparation')}</span></div>`
       : `<div class="jmeta">${jChip(s.mods, jT3('وحدة مفردات','modules de vocabulaire','vocabulary modules'))}${jChip(s.lessons, jT3('درس قواعد','leçons de grammaire','grammar lessons'))}</div>
@@ -11676,7 +11702,7 @@ function qodHtml(){
 }
 function startHtml(){
   if(state.me || state.teacher) return '';
-  return `<div class="startbox"><h2>${I('sparkle')} ${lT('ابدأ من هنا','Commence ici','Start here')}</h2><div class="steps3">
+  return `<div class="startbox">${imgSlot('start', lT('طريق صاعد نحو برج إيفل','Un chemin qui monte vers la tour Eiffel','A path rising toward the Eiffel Tower'))}<h2>${I('sparkle')} ${lT('ابدأ من هنا','Commence ici','Start here')}</h2><div class="steps3">
    <div class="stp"><span class="n">1</span><b>${lT('حدّد مستواك','Trouve ton niveau','Find your level')}</b><span style="font-size:13.5px;color:var(--muted)">${lT('ابدأ من A1 إن كنت مبتدئاً، أو اختر مستوى أعلى.','Commence par A1 si tu débutes, sinon choisis un niveau plus élevé.','Start at A1 if you are a beginner, or pick a higher level.')}</span><button class="btn sec" data-a="tab" data-id="files">${lT('تصفّح الدروس','Voir les cours','Browse lessons')}</button></div>
    <div class="stp"><span class="n">2</span><b>${lT('ابدأ أول درس أو حلقة','Lance un premier cours','Start a first lesson')}</b><span style="font-size:13.5px;color:var(--muted)">${lT('استمع إلى حلقة بودكاست قصيرة وتعلّم أول جملك.','Écoute un court épisode du podcast et apprends tes premières phrases.','Listen to a short podcast episode and learn your first sentences.')}</span><button class="btn sec" data-a="tab" data-id="podcast">${lT('البودكاست','Podcast','Podcast')}</button></div>
    <div class="stp"><span class="n">3</span><b>${lT('اختبر نفسك','Teste-toi','Test yourself')}</b><span style="font-size:13.5px;color:var(--muted)">${lT('العب وتدرّب، ثم حلّ اختباراً لتعرف تقدّمك.','Joue pour t\'entraîner, puis passe un quiz pour voir tes progrès.','Play to practise, then take a quiz to see your progress.')}</span><button class="btn sec" data-a="signup">${lT('أنشئ حسابك','Crée ton compte','Create your account')}</button></div>
@@ -11694,6 +11720,57 @@ function bookingPage(){
 }
 Object.assign(UI_D.en, {'احجز درساً':'Book a lesson','تعلّم الفرنسية مع مسيو أحمد':'Learn French with Monsieur Ahmed','منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.':'French Online helps you learn French step by step: lessons from A1 to C2, Grade 12 exams with instant marking, a podcast, videos, games, vocabulary and grammar explained in Arabic.'});
 Object.assign(UI_D.fr, {'احجز درساً':'Réserver un cours','تعلّم الفرنسية مع مسيو أحمد':'Apprendre le français avec Monsieur Ahmed','منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.':'French Online t\'aide à apprendre le français pas à pas : cours de A1 à C2, examens de terminale corrigés instantanément, podcast, vidéos, jeux, vocabulaire et grammaire expliqués en arabe.'});
+
+
+/* ===== صور الأقسام وواجهة الزائر (v28) ===== */
+const imgT = (name, alt) => `<img src="images/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.remove()">`;
+const imgSlot = (name, alt, cls) => `<span class="islot ${cls || ''}">${imgT(name, alt)}</span>`;
+const COVERS = {
+  files:['lessons', () => lT('الدروس','Cours','Lessons')],
+  quizzes:['exams', () => lT('الاختبارات والامتحانات','Quiz et examens','Quizzes and exams')],
+  games:['games', () => lT('الألعاب','Jeux','Games')],
+  vocab:['vocab', () => lT('المفردات','Vocabulaire','Vocabulary')],
+  grammar:['grammar', () => lT('القواعد','Grammaire','Grammar')],
+  podcast:['podcast', () => lT('البودكاست','Podcast','Podcast')],
+  booking:['booking', () => lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')]
+};
+function coverHook(){
+  const v = document.getElementById('view'); if(!v || v.querySelector('.cvr') || state.loading) return;
+  const c = COVERS[state.tab]; if(!c) return;
+  v.insertAdjacentHTML('afterbegin', `<div class="cvr">${imgT(c[0], c[1]())}</div>`);
+}
+const isVisitor = () => !state.me && !state.teacher;
+function lockCard(inner){
+  return `<div class="lockc"><div class="t">${inner}</div><div class="lk">${I('lock')}<button type="button" data-a="login">${lT('سجّل الدخول للفتح','Connecte-toi pour ouvrir','Log in to unlock')}</button></div></div>`;
+}
+function landingHtml(){
+  const les = items.filter(i => i.kind === 'file').slice(0, 3), eps = podEps().slice(-2).reverse(), qz = quizzes.slice(0, 4);
+  const feat = [
+    ['lessons', lT('دروس من A1 إلى C2','Cours de A1 à C2','Lessons from A1 to C2'), lT('رحلة تعلّم مرتبة بالمستويات','Un parcours organisé par niveaux','A learning path organised by level')],
+    ['podcast', lT('بودكاست فرنساوي','Podcast de français','French podcast'), lT('حلقات قصيرة وشورتس','Épisodes courts et shorts','Short episodes and shorts')],
+    ['exams', lT('اختبارات وامتحانات','Quiz et examens','Quizzes and exams'), lT('امتحانات ثالثة ثانوي بتصحيح فوري','Examens de terminale corrigés instantanément','Grade 12 exams with instant marking')],
+    ['games', lT('ألعاب لغوية','Jeux de langue','Language games'), lT('تعلّم وأنت تلعب','Apprends en jouant','Learn while you play')],
+    ['vocab', lT('مفردات','Vocabulaire','Vocabulary'), lT('بطاقات ومراجعة يومية','Cartes et révision quotidienne','Cards and daily review')],
+    ['grammar', lT('قواعد بالعربي','Grammaire expliquée','Grammar explained'), lT('شرح مبسّط بأمثلة','Explications simples avec exemples','Simple explanations with examples')]
+  ];
+  const gms = [lT('اختر الإجابة الصحيحة','Choisis la bonne réponse','Choose the right answer'), lT('صح أم خطأ','Vrai ou faux','True or false'), lT('رتّب الحروف','Remets les lettres','Unscramble the letters'), lT('طابق الكلمات','Associe les mots','Match the words')];
+  return `<section class="landw islot ov">${imgT('landing-welcome', lT('طالب يتعلم الفرنسية في مقهى باريسي','Un étudiant apprend le français dans un café parisien','A student learning French in a Parisian café'))}
+    <div class="in2"><span class="eyebrow" style="color:#e6c36a">${greet()}</span><h1>${lT('تعلّم الفرنسية','Apprends le français','Learn French')} <em>${lT('خطوة بخطوة','pas à pas','step by step')}</em></h1><p>${lT('دروس وبودكاست وألعاب وامتحانات ثالثة ثانوي، كل ما تحتاجه في مكان واحد.','Cours, podcast, jeux et examens, tout au même endroit.','Lessons, podcast, games and exams, all in one place.')}</p>
+    <div class="cta"><button class="cbtn" data-a="signup">${I('userplus','s')} ${lT('أنشئ حسابك','Crée ton compte','Create your account')}</button><button class="cbtn ghost" data-a="tab" data-id="files">${I('book','s')} ${lT('تصفّح الدروس','Voir les cours','Browse lessons')}</button></div></div></section>
+  ${qodHtml()}${startHtml()}${podHome()}
+  <h2 class="st"><span>${I('sparkle')} ${lT('ماذا ستجد في المنصة','Ce que tu trouveras','What you will find')}</span></h2>
+  <div class="featg">${feat.map(f => `<div class="featc">${imgSlot(f[0], f[1])}<div class="bd"><b>${f[1]}</b><span class="d">${f[2]}</span></div></div>`).join('')}</div>
+  <h2 class="st"><span>${I('lock')} ${lT('معاينة من الداخل','Aperçu de l\'intérieur','A peek inside')}</span></h2>
+  <div class="lockg">
+    ${les.map(i => lockCard(`<b dir="auto">${esc(i.title)}</b><small>${esc(i.level || '')}</small>`)).join('')}
+    ${eps.map(e => lockCard(`<b dir="auto">${lT('الحلقة','Épisode','Episode')} ${e.n} · ${esc(e.fr)}</b><small>${lT('بودكاست','Podcast','Podcast')} · ${esc(e.lv)}</small>`)).join('')}
+    ${qz.map(q => lockCard(`<b dir="auto">${esc(q.title)}</b><small>${esc(q.level || '')}${(q.questions && q.questions.length) ? ' · ' + q.questions.length + ' ' + lT('سؤال','questions','questions') : ''}</small>`)).join('')}
+    ${gms.map(g => lockCard(`<b>${g}</b><small>${lT('لعبة','Jeu','Game')}</small>`)).join('')}
+  </div>
+  <div class="bandc">${imgSlot('landing-community', lT('طلاب يتعلمون معاً في مقهى باريسي دافئ','Des étudiants apprennent ensemble dans un café parisien chaleureux','Students learning together in a warm Parisian café'))}<div class="bd"><h2 style="font-size:19px">${lT('اتعلّم مع مجتمع','Apprends avec une communauté','Learn with a community')}</h2><p class="note" style="margin:0">${lT('احصل على متابعة من المدرس وحصص مباشرة وتشجيع من زملائك.','Profite du suivi du professeur, de cours en direct et de l\'entraide.','Get your teacher\'s follow-up, live classes and support from other learners.')}</p></div></div>
+  <div class="bandc">${imgSlot('landing-free', lT('باب ذهبي مفتوح على مقهى باريسي مضيء','Une porte dorée ouverte sur un café parisien lumineux','A golden open door onto a bright Parisian café'))}<div class="bd"><h2 style="font-size:19px">${lT('ابدأ مجاناً','Commence gratuitement','Start for free')}</h2><p class="note" style="margin:0">${lT('أنشئ حسابك في دقيقة وابدأ أول درس اليوم.','Crée ton compte en une minute et commence ton premier cours aujourd\'hui.','Create your account in a minute and start your first lesson today.')}</p><div><button class="cbtn" data-a="signup" style="background:#0B1F3A;color:#fff">${I('userplus','s')} ${lT('أنشئ حسابك','Crée ton compte','Create your account')}</button></div></div></div>`;
+}
+Object.assign(UI_D.en, {'سجّل الدخول للفتح':'Log in to unlock'}); Object.assign(UI_D.fr, {'سجّل الدخول للفتح':'Connecte-toi pour ouvrir'});
 
 /* ===== البودكاست (v25) ===== */
 const POD_CH = 'https://youtube.com/@frenchonline6445';
