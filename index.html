@@ -172,7 +172,7 @@ h2.st .i{color:var(--blue2);margin-left:8px}
 
 /* video */
 .vcard{padding:0;overflow:hidden}
-.vwrap{aspect-ratio:16/9;background:#000}
+.vwrap{aspect-ratio:16/9;background:#000;position:relative}
 .vwrap video,.vwrap iframe{width:100%;height:100%;border:0;display:block}
 .vcard .body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px}
 
@@ -238,7 +238,7 @@ h2.st .i{color:var(--blue2);margin-left:8px}
 
 #auth{display:flex;align-items:center;gap:8px}
 .tbtn.bell{position:relative;padding:8px 11px}
-.bn{position:absolute;top:-6px;inset-inline-start:-6px;min-width:20px;height:20px;border-radius:10px;background:#d64545;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #0B1F3A}
+.tbtn.bell{overflow:visible}.bn{position:absolute;top:-3px;inset-inline-start:-3px;min-width:20px;height:20px;border-radius:10px;background:#d64545;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #0B1F3A}
 .bn[hidden]{display:none}
 .bitem{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eee7d6}
 .bitem .bi{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}
@@ -289,7 +289,7 @@ tr.rowopen:hover td{background:#faf6ea}
 .modal.full .actions{position:sticky;bottom:0;background:var(--card,#fff);padding:12px 0 14px;margin-top:18px;border-top:1px solid #e8e2d4;z-index:4}
 .draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e8f5ec;border:1px solid #b9dfc6;color:#17623a;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .draftbar .btn{padding:6px 12px;font-size:13px}
-.modal h3{font-size:21px;margin-bottom:16px;padding-left:40px}
+.modal h3{font-size:21px;margin-bottom:16px;padding-left:46px;padding-right:46px}.bkhead{display:flex;gap:14px;align-items:center;padding:16px;margin:0 0 12px}.bkav{width:64px;height:64px;font-size:26px}
 .x{position:absolute;top:16px;left:18px;width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;z-index:3}
 .modal:not(.full) .x{position:sticky;top:6px;left:auto;display:grid;width:38px;height:38px;margin:-14px 0 -24px auto;float:none;box-shadow:0 2px 8px rgba(11,31,58,.18);z-index:30}
 html[dir=ltr] .modal:not(.full) .x{margin:-14px 0 -24px auto}
@@ -1004,7 +1004,7 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .bookp .price small{font-size:13px;color:var(--muted);font-weight:600}
 .islot,.cvr{position:relative;overflow:hidden;background:linear-gradient(135deg,#0B1F3A 0%,#1c3d6e 62%,#c9a24a 130%)}
 .islot img,.cvr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.cvr.sm{height:80px;margin-bottom:10px}.cvr{height:132px;border-radius:var(--r);margin:0 0 14px;box-shadow:var(--shadow)}
+.vwbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.3);pointer-events:none}.vwbar i{display:block;height:100%;width:100%;background:#2fb872}.cvr.sm{height:80px;margin-bottom:10px}.cvr{height:132px;border-radius:var(--r);margin:0 0 14px;box-shadow:var(--shadow)}
 .cvr::after,.islot.ov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,58,.05),rgba(11,31,58,.55));pointer-events:none}
 .landw{border-radius:28px;min-height:300px;display:flex;align-items:flex-end;margin:0 0 16px;color:#fff;box-shadow:var(--shadow)}
 .landw .in2{position:relative;z-index:2;padding:26px 26px 28px;max-width:640px}
@@ -1426,7 +1426,7 @@ function renderShell(){ renderShell0(); uiShell(); liveDot(); }
 function renderShell0(){
   let tabs = TABS.slice();
   if(!state.teacher && !state.me){   /* الزائر لا يرى أقساماً فارغة */
-    const emp = { files:() => !items.some(i => i.kind === 'file'), videos:() => !items.some(i => i.kind === 'video' && i.cat !== 'بودكاست'), links:() => !links.length, quizzes:() => !quizzes.length };
+    const emp = { videos:() => !items.some(i => i.kind === 'video' && i.cat !== 'بودكاست'), links:() => !links.length };
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
   if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); }
@@ -1435,7 +1435,7 @@ function renderShell0(){
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
   const _ord = ['home','placement','podcast','files','videos','quizzes','assignments','games','vocab','grammar','links','contact','booking','live','mine','results','track','people']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
-  $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}</button>`).join('');
+  $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes','assignments'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
   fitNav();
   try{ const on = _nv.querySelector('.on'); if(on && _nv.scrollWidth > _nv.clientWidth) on.scrollIntoView({ inline:'center', block:'nearest' }); }catch(e){}
   const main5 = BNAV_MAIN.map(k => TABS.find(t => t[0] === k));
@@ -1510,6 +1510,9 @@ function ytEmbed(u){
   const m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
   return m ? `https://www.youtube.com/embed/${m[1]}` : null;
 }
+const vwSet = () => { try{ return new Set(JSON.parse(localStorage.getItem('fo_vw_' + (state.uid || 'x')) || '[]')); }catch(e){ return new Set(); } };
+const vwHas = id => vwSet().has(id);
+const VWH = { vWatched:id => { const S = vwSet(); if(S.has(id)) S.delete(id); else S.add(id); try{ localStorage.setItem('fo_vw_' + (state.uid || 'x'), JSON.stringify([...S])); }catch(e){} render(); } };
 function videoCard(it){
   let player;
   if(it.url){
@@ -1518,14 +1521,26 @@ function videoCard(it){
       : (inf && inf.type==='video') ? `<video controls preload="metadata" src="${esc(it.url)}"></video>`
       : `<div style="display:grid;place-items:center;height:100%"><a class="btn" href="${esc(safeHref(it.url))}" target="_blank" rel="noopener noreferrer">${I('ext','s')} فتح الفيديو</a></div>`;
   } else player = `<video controls preload="metadata" src="${esc(pubUrl(it.file_path))}"></video>`;
+  const wd = vwHas(it.id);
   return `<div class="card vcard">
-    <div class="vwrap">${player}</div>
+    <div class="vwrap">${player}${wd ? '<span class="vwbar"><i></i></span>' : ''}</div>
     <div class="body">
       <div class="top"><h3 dir="auto">${esc(it.title)}</h3><span class="lv">${esc(it.level)}</span></div>
-      <p style="font-size:13.5px;color:var(--muted)">${esc(it.description||'')}</p>
+      <p dir="auto" style="font-size:13.5px;color:var(--muted)">${esc(it.description||'')}</p>
+      ${state.teacher ? '' : `<button class="btn ${wd ? 'ok' : 'sec'}" data-a="vWatched" data-id="${it.id}" style="margin:0 0 8px">${wd ? '✓ ' + lT('شاهدته','Vu','Watched') : lT('علّمه كمشاهَد','Marquer comme vu','Mark as watched')}</button>`}
       <div class="tags">${clsTag(it)}${legacyTag(it.class_id, it.file_path)}<span class="tag">${fmtDate(it.created_at)}</span>${it.size?`<span class="tag">${fmtSize(it.size)}</span>`:''}</div>
       ${state.teacher?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
     </div></div>`;
+}
+const exNo = z => { const m = String(z.title || '').match(/\d+/); return m ? +m[0] : 1e9; };
+function quizSorted(list){
+  return list.slice().sort((a, b) => (clsName(a.class_id) || '￿').localeCompare(clsName(b.class_id) || '￿') || exNo(a) - exNo(b) || String(a.created_at).localeCompare(String(b.created_at)));
+}
+function quizGrouped(list){
+  const L = quizSorted(list); if(state.cls !== 'all' || new Set(L.map(z => z.class_id || '')).size < 2) return `<div class="grid">${L.map(quizCard).join('')}</div>`;
+  let out = '', cur = null;
+  L.forEach(z => { const k = z.class_id || ''; if(k !== cur){ if(cur !== null) out += '</div>'; cur = k; out += `<h3 class="lsh4" style="margin:18px 2px 8px">${esc(clsName(z.class_id) || lT('عام','Général','General'))}</h3><div class="grid">`; } out += quizCard(z); });
+  return out + '</div>';
 }
 function quizCard(z){
   const closed = isPast(z.closes_at);
@@ -1584,7 +1599,7 @@ function linkCard(l){
       <div class="host">${esc(h)}</div>
       <div class="acts">
         <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} فتح الموقع</a>
-        ${state.teacher?`<button class="btn del" data-a="delLink" data-id="${l.id}">${I('trash','s')}</button>`:''}
+        ${state.teacher?`<button class="btn sec" data-a="editLink" data-id="${l.id}" aria-label="${esc(lT('تعديل','Modifier','Edit'))}">✎ ${lT('تعديل','Modifier','Edit')}</button><button class="btn del" data-a="delLink" data-id="${l.id}">${I('trash','s')}</button>`:''}
       </div>
     </div></div>`;
 }
@@ -1622,6 +1637,7 @@ function render0(){
   if(state.tab==='mine') return renderMine(v, err);
 
   if(state.tab==='home' && isVisitor()){ v.innerHTML = err + landingHtml(); return; }
+  if(isVisitor() && ['files','quizzes','assignments'].includes(state.tab)){ v.innerHTML = err + visitorGate(state.tab); return; }
   if(state.tab==='home'){
     const up = upcoming();
     const tiles = [
@@ -1686,7 +1702,7 @@ function render0(){
     const list = quizzes.filter(match);
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} الاختبارات</span><small>${list.length} اختبار</small></h2>
       ${state.teacher ? '' : qaSummary('q')}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}
-      ${list.length?`<div class="grid">${list.map(quizCard).join('')}</div>`:emptyBox('quiz','c-green','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
+      ${list.length?quizGrouped(list):emptyBox('quiz','c-green','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
   }
   if(state.tab==='assignments'){
     const list = assignments.filter(match);
@@ -2443,9 +2459,10 @@ async function delSub(id, el){
 }
 
 /* ---------- الروابط ---------- */
-function linkForm(){
+function linkForm(l){
+  const E = l && l.id ? l : null;
   openModal(`
-    <h3>إضافة رابط موقع</h3>
+    <h3>${E ? lT('تعديل الرابط','Modifier le lien','Edit link') : 'إضافة رابط موقع'}</h3>
     <form id="lkf">
       <label class="f">اسم الموقع *</label>
       <input class="in" id="l_title" required dir="auto" placeholder="مثال: TV5Monde — Apprendre le français">
@@ -2460,11 +2477,18 @@ function linkForm(){
       </div>
       <div class="actions"><button class="btn lg" type="submit">حفظ</button><button class="btn sec lg" type="button" data-a="close">إلغاء</button></div>
     </form>`);
+  if(E){ $('#l_title').value = E.title || ''; $('#l_url').value = E.url || ''; $('#l_desc').value = E.description || ''; try{ $('#l_cls').value = E.class_id || ''; $('#l_cat').value = E.cat || ''; $('#l_level').value = E.level || 'all'; }catch(e){} }
   $('#lkf').onsubmit = async e => {
     e.preventDefault();
     const url = normUrl($('#l_url').value);
     if(!url){ toast('الرابط غير صحيح','err'); return; }
-    const ins = await sb.from('links').insert({ title:$('#l_title').value.trim(), url, description:$('#l_desc').value.trim() || null, cat:$('#l_cat').value, level:$('#l_level').value, class_id:$('#l_cls').value || null }).select().single();
+    const row = { title:$('#l_title').value.trim(), url, description:$('#l_desc').value.trim() || null, cat:$('#l_cat').value, level:$('#l_level').value, class_id:$('#l_cls').value || null };
+    if(E){
+      const up = await sb.from('links').update(row).eq('id', E.id).select().single();
+      if(up.error){ toast('تعذر الحفظ: '+errMsg(up.error),'err'); return; }
+      Object.assign(E, up.data || row); closeModal(); render(); toast(lT('تم تعديل الرابط','Lien modifié','Link updated'),'ok'); return;
+    }
+    const ins = await sb.from('links').insert(row).select().single();
     if(ins.error){ toast('تعذر الحفظ: '+errMsg(ins.error),'err'); return; }
     links.unshift(ins.data); closeModal(); render(); toast('تمت إضافة الرابط','ok');
   };
@@ -2498,7 +2522,7 @@ function login(){
     <input class="in" id="em" type="text" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false">
     <label class="f">${lT("كلمة المرور","Mot de passe","Password")}</label>
     <input class="in" id="pw" type="password" dir="ltr" autocomplete="current-password">
-    <div class="actions"><button class="btn lg" id="lgbtn" data-a="doLogin">${lT("دخول","Entrer","Log in")}</button><button class="btn sec lg" data-a="signup">${lT("طالب جديد؟ أنشئ حساباً","Nouvel élève ? Crée un compte","New student? Create an account")}</button></div>`);
+    <div class="actions"><button class="btn lg" id="lgbtn" data-a="doLogin">${lT("دخول","Entrer","Log in")}</button><button class="btn sec lg" data-a="forgotPw" type="button">${lT('نسيت كلمة السر؟','Mot de passe oublié ?','Forgot password?')}</button><button class="btn sec lg" data-a="signup">${lT("طالب جديد؟ أنشئ حساباً","Nouvel élève ? Crée un compte","New student? Create an account")}</button></div>`);
   $('#pw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
   $('#em').focus();
 }
@@ -2512,6 +2536,28 @@ async function doLogin(){
   closeModal(); await afterAuth();
   if(state.authErr){ toast(state.authErr,'err'); return; }
   if(!state.teacher && !(state.me && state.me.student)){ toast(lT('هذا الحساب غير مفعّل كطالب. تواصل مع المدرس.','Ce compte n\'est pas activé comme élève. Contacte le professeur.','This account is not activated as a student. Contact the teacher.'),'err'); await sb.auth.signOut(); }
+}
+async function forgotPw(){
+  const em = (($('#em') || {}).value || '').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || em.endsWith('@' + STUDENT_DOMAIN)){ toast(lT('اكتب بريدك الإلكتروني في خانة الاسم ثم اضغط «نسيت كلمة السر». إن كان حسابك باسم مستخدم فتواصل مع المدرس.','Écris ton e-mail dans le champ puis appuie sur « Mot de passe oublié ». Si ton compte a un identifiant, contacte le professeur.','Type your email in the first field, then tap “Forgot password”. If your account uses a username, contact the teacher.'),'err'); return; }
+  let error = null;
+  try{ ({ error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname })); }catch(e){ error = e; logErr('reset', e); }
+  if(error){ toast(navigator.onLine === false ? lT('لا يوجد اتصال بالإنترنت','Pas de connexion Internet','No internet connection') : lT('تعذر إرسال الرابط الآن. حاول لاحقاً.','Impossible d’envoyer le lien pour le moment.','Could not send the link right now.'),'err'); return; }
+  toast(lT('إن كان البريد مسجّلاً فقد أرسلنا رابط إعادة التعيين. افتح بريدك.','Si cet e-mail existe, un lien de réinitialisation a été envoyé. Ouvre ta boîte mail.','If this email is registered, a reset link was sent. Check your inbox.'),'ok');
+}
+function recoveryForm(){
+  openModal(`<h3>${lT('كلمة سر جديدة','Nouveau mot de passe','New password')}</h3>
+    <label class="f">${lT('كلمة المرور الجديدة (8 أحرف على الأقل)','Nouveau mot de passe (8 caractères min.)','New password (at least 8 characters)')}</label><input class="in" id="rc_pw" type="password" dir="ltr" autocomplete="new-password">
+    <label class="f">${lT('أعد كتابتها','Retape-le','Retype it')}</label><input class="in" id="rc_pw2" type="password" dir="ltr" autocomplete="new-password">
+    <div class="actions"><button class="btn lg" data-a="recoverySave">${lT('حفظ','Enregistrer','Save')}</button></div>`);
+}
+async function recoverySave(){
+  const a = $('#rc_pw').value, b = $('#rc_pw2').value;
+  if(a.length < 8){ toast(lT('كلمة المرور 8 أحرف على الأقل','Le mot de passe doit avoir 8 caractères au moins','The password must be at least 8 characters'),'err'); return; }
+  if(a !== b){ toast(lT('كلمتا المرور غير متطابقتين','Les mots de passe ne correspondent pas','The passwords do not match'),'err'); return; }
+  const r = await sb.auth.updateUser({ password:a });
+  if(r.error){ toast(lT('تعذر الحفظ: ','Échec : ','Could not save: ') + errMsg(r.error),'err'); return; }
+  closeModal(); toast(lT('تم تغيير كلمة المرور','Mot de passe modifié','Password changed'),'ok');
 }
 function signup(){
   openModal(`<div class="lghead"><img src="${($('.brand img')||{}).src||''}" alt="French Online"><span>by Monsieur Ahmed Sallam<br><small>Learn French. Speak with Confidence.</small></span></div><h3>${lT("إنشاء حساب جديد","Créer un compte","Create a new account")}</h3>
@@ -11754,12 +11800,16 @@ function startHtml(){
 }
 function bookingPage(){
   const wa = 'https://wa.me/966574938151?text=' + encodeURIComponent(lT('مرحباً مسيو أحمد سلام، أريد حجز درس خصوصي في الفرنسية.','Bonjour Monsieur Ahmed Sallam, je voudrais réserver un cours particulier de français.','Hello Monsieur Ahmed Sallam, I would like to book a private French lesson.'));
+  const hr = lT('ساعة','heure','hour');
   return `<h2 class="st"><span>${I('user')} ${lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')}</span></h2>
-   <p class="note" style="margin:0 0 12px">${lT('حصص فرنسية فردية أونلاين مع مسيو أحمد سلام، على قدر مستواك وهدفك.','Cours de français particuliers en ligne avec Monsieur Ahmed Sallam, adaptés à ton niveau et à ton objectif.','One-to-one online French lessons with Monsieur Ahmed Sallam, tailored to your level and goal.')}</p>
+   <div class="card bkhead"><span class="ctav bkav">A<img src="teacher.jpg" alt="" loading="lazy" onerror="this.remove()"></span><div><h3>Monsieur Ahmed Sallam</h3>
+   <p class="note" style="margin:4px 0 0">${lT('حصص فرنسية فردية أونلاين على قدر مستواك وهدفك.','Cours de français particuliers en ligne, adaptés à ton niveau et à ton objectif.','One-to-one online French lessons tailored to your level and goal.')}</p></div></div>
    <div class="bookp">
-    <div class="card"><b>${lT('الخليج','Pays du Golfe','Gulf countries')}</b><div class="price">4–6 $ <small>${lT('للحصة','par séance','per lesson')}</small></div></div>
-    <div class="card"><b>${lT('مصر','Égypte','Egypt')}</b><div class="price">3–4 $ <small>${lT('للحصة','par séance','per lesson')}</small></div></div>
+    <div class="card"><b>${lT('الخليج','Pays du Golfe','Gulf countries')}</b><div class="price"><bdi dir="ltr">$4–6</bdi> <small>/ ${hr}</small></div></div>
+    <div class="card"><b>${lT('مصر','Égypte','Egypt')}</b><div class="price"><bdi dir="ltr">$3–4</bdi> <small>/ ${hr}</small></div></div>
    </div>
+   <div class="card" style="padding:16px;margin:0 0 12px"><h4 class="lsh4" style="margin-top:0">${lT('ماذا ستحصل عليه','Ce que tu obtiens','What you get')}</h4>
+    <ul class="lvul"><li>${lT('مدة الحصة: ساعة، فردية وأونلاين.','Durée : 1 heure, individuelle et en ligne.','Duration: 1 hour, one-to-one and online.')}</li><li>${lT('خطة تناسب مستواك وهدفك.','Un programme adapté à ton niveau et à ton objectif.','A plan matched to your level and goal.')}</li><li>${lT('تصحيح نطقك وأخطائك أثناء الحصة.','Correction de ta prononciation et de tes erreurs pendant le cours.','Correction of your pronunciation and mistakes during the lesson.')}</li></ul></div>
    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('احجز عبر واتساب','Réserver sur WhatsApp','Book on WhatsApp')}</a><a class="btn sec" href="https://www.apprentus.com/en/in/ahmedsallam" target="_blank" rel="noopener noreferrer">${I('ext','s')} Apprentus</a></div>`;
 }
 Object.assign(UI_D.en, {'احجز درساً':'Book a lesson','تعلّم الفرنسية مع مسيو أحمد سلام':'Learn French with Monsieur Ahmed Sallam','منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.':'French Online helps you learn French step by step: lessons from A1 to C2, Grade 12 exams with instant marking, a podcast, videos, games, vocabulary and grammar explained in Arabic.'});
@@ -11779,6 +11829,7 @@ const COVERS = {
   booking:['booking', () => lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')]
 };
 function coverHook(){
+  try{ const sq = document.getElementById('seoIntro'); if(sq) sq.hidden = state.tab !== 'home'; }catch(e){}
   try{ podHook(); }catch(e){}
   const v = document.getElementById('view'); if(!v || v.querySelector('.cvr') || state.loading) return;
   const c = COVERS[state.tab]; if(!c) return;
@@ -11788,6 +11839,16 @@ function coverHook(){
 const isVisitor = () => !state.me && !state.teacher;
 function lockCard(inner){
   return `<div class="lockc"><div class="t">${inner}</div><div class="lk">${I('lock')}<button type="button" data-a="login">${lT('سجّل الدخول للفتح','Connecte-toi pour ouvrir','Log in to unlock')}</button></div></div>`;
+}
+function visitorGate(tab){
+  const T = { files:[lT('الدروس','Cours','Lessons'),'book'], quizzes:[lT('الاختبارات','Quiz','Quizzes'),'quiz'], assignments:[lT('الواجبات','Devoirs','Assignments'),'assign'] }[tab];
+  const pv = tab === 'files' ? items.filter(i => i.kind === 'file').slice(0, 3).map(i => lockCard(`<b dir="auto">${esc(i.title)}</b><small>${esc(i.level || '')}</small>`)).join('')
+    : tab === 'quizzes' ? quizzes.slice(0, 4).map(q => lockCard(`<b dir="auto">${esc(q.title)}</b><small>${esc(q.level || '')}</small>`)).join('') : '';
+  return `<h2 class="st"><span>${I(T[1])} ${T[0]}</span></h2>
+   <div class="card" style="padding:24px;text-align:center"><div class="eic c-blue" style="margin:0 auto 10px">${I('lock')}</div><h3>${lT('هذا القسم لطلاب المنصة','Cette section est réservée aux élèves','This section is for platform students')}</h3>
+   <p class="cap" style="margin:8px 0 16px">${lT('سجّل الدخول أو أنشئ حساباً مجانياً لتفتحه وتتابع تقدّمك.','Connecte-toi ou crée un compte gratuit pour l’ouvrir et suivre ta progression.','Log in or create a free account to open it and track your progress.')}</p>
+   <div class="acts" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn lg" data-a="login">${lT('تسجيل الدخول','Connexion','Log in')}</button><button class="btn sec lg" data-a="signup">${lT('أنشئ حسابك','Crée ton compte','Create your account')}</button></div></div>
+   ${pv ? `<div class="lockg" style="margin-top:16px">${pv}</div>` : ''}`;
 }
 function landingHtml(){
   const les = items.filter(i => i.kind === 'file').slice(0, 3), eps = podEps().slice(0, 2), qz = quizzes.slice(0, 4);
@@ -11890,6 +11951,7 @@ const PODH = {
   podPlay:id => openModal(`<div class="vwrap" style="border-radius:14px;overflow:hidden"><iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1" allowfullscreen allow="autoplay; fullscreen"></iframe></div>`, true),
   podShort:id => openModal(`<div class="vshort"><iframe src="https://www.youtube.com/embed/${esc(id)}?autoplay=1" allowfullscreen allow="autoplay; fullscreen"></iframe></div>`)
 };
+UI_R.en.unshift([/^(\d+) محاولة$/,'$1 attempt(s)'],[/^(\d+) طالب$/,'$1 student(s)'],[/^(\d+) طلاب$/,'$1 student(s)'],[/^(\d+) محاولات$/,'$1 attempt(s)']); UI_R.fr.unshift([/^(\d+) محاولة$/,'$1 tentative(s)'],[/^(\d+) طالب$/,'$1 élève(s)'],[/^(\d+) طلاب$/,'$1 élève(s)'],[/^(\d+) محاولات$/,'$1 tentative(s)']);
 UI_R.en.unshift([/^(\d+) محاولة · بلا حد$/,'$1 attempt(s) · unlimited']); UI_R.fr.unshift([/^(\d+) محاولة · بلا حد$/,'$1 tentative(s) · illimité']);
 Object.assign(UI_D.en, {'محاولات بلا حد':'Unlimited attempts','محاولة أخرى (بلا حد)':'Try again (unlimited)','بلا حد (محاولات غير محدودة)':'Unlimited (no limit on attempts)','20':'20'}); Object.assign(UI_D.fr, {'محاولات بلا حد':'Tentatives illimitées','محاولة أخرى (بلا حد)':'Réessayer (illimité)','بلا حد (محاولات غير محدودة)':'Illimité (tentatives sans limite)'});
 Object.assign(UI_D.en, {'البودكاست':'Podcast','مقفول':'Locked','اضغط إغلاق مرة أخرى للخروج — ستُلغى إجاباتك':'Press close again to exit — your answers will be discarded','اضغط إغلاق مرة أخرى للخروج — تُحفظ مسودتك تلقائياً':'Press close again to exit — your draft is saved automatically'}); Object.assign(UI_D.fr, {'البودكاست':'Podcast','مقفول':'Verrouillé','اضغط إغلاق مرة أخرى للخروج — ستُلغى إجاباتك':'Appuie encore sur Fermer pour quitter — tes réponses seront perdues','اضغط إغلاق مرة أخرى للخروج — تُحفظ مسودتك تلقائياً':'Appuie encore sur Fermer pour quitter — ton brouillon est enregistré'});
@@ -11956,14 +12018,16 @@ function loggedTop(){
     ['assignments', nA, P(nA, 'واجب', 'devoir', 'devoirs', 'assignment', 'assignments')]
   ].filter(x => x[1] > 0);
   let st = '';
-  if(state.me && state.me.student){ let n = 0; try{ n = gamStats(null).cur; }catch(e){}
-    st = `<span class="wkchip fire">🔥 <b>${n}</b> ${n ? lT('أيام متتالية','jours de suite','day streak') : lT('ابدأ سلسلتك اليوم','Commence ta série aujourd’hui','Start your streak today')}</span>`; }
+  if(state.me && state.me.student){ let n = 0, wd = 0; try{ n = gamStats(null).cur; const t = gamDayOf(new Date()); const days = JSON.parse(localStorage.getItem(gamKey()) || '[]'); wd = new Set(days.filter(d => d > t - 7)).size; }catch(e){}
+    const GOAL = 5, pc = Math.min(1, wd / GOAL), C = 2 * Math.PI * 15;
+    st = `<span class="wkchip ring" title="${esc(lT('هدف أسبوعي: 5 أيام تعلّم','Objectif hebdo : 5 jours','Weekly goal: 5 learning days'))}"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#e9e5d8" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#2fb872" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C * pc).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/></svg><b dir="ltr">${wd}/${GOAL}</b> ${lT('هدف الأسبوع','objectif hebdo','weekly goal')}</span>`;
+    st += `<span class="wkchip fire">🔥 <b>${n}</b> ${n ? lT('أيام متتالية','jours de suite','day streak') : lT('ابدأ سلسلتك اليوم','Commence ta série aujourd’hui','Start your streak today')}</span>`; }
   const nwh = c.length ? c.map(x => `<button class="wkchip" data-a="tab" data-id="${x[0]}"><b>${x[1]}</b> ${x[2]}</button>`).join('') : `<span class="wkchip" style="font-weight:600;color:var(--muted)">${lT('لا جديد هذا الأسبوع بعد','Rien de nouveau cette semaine','Nothing new this week yet')}</span>`;
   return `<section class="wkw">${qodHtml()}<div class="wkrow">${st}<span class="cap" style="margin:0 4px">${lT('جديد هذا الأسبوع','Nouveau cette semaine','New this week')}:</span>${nwh}</div></section>`;
 }
 
 const H = {
-  ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); }
@@ -11975,11 +12039,11 @@ const H = {
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
-  login, doLogin, signup, doSignup, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); }, retryLoad: () => { state.err=''; return loadAll(); },
+  login, doLogin, signup, doSignup, forgotPw, recoverySave, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); }, retryLoad: () => { state.err=''; return loadAll(); },
   addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'), addPod:()=>uploadForm('video', true),
   bellOpen, bellRead, bellDis, bellDel, trkOpen, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), addp:()=>addPBlock(), rmp:(id,el)=>rmPBlock(el), rmq:(id,el)=>{ el.closest('.qb').remove(); relayout(); }, saveQuiz,
   addAssign:assignForm, addLink:linkForm,
-  delItem, delQuiz, delAssign, delLink, delSub,
+  delItem, delQuiz, delAssign, delLink, delSub, editLink:id => { const l = links.find(x => x.id === id); if(l) linkForm(l); },
   takeQuiz, editQuiz, gradeEssay, saveEssayGrade, startQuiz, submitQuiz, reviewQuiz, quizPdf, results:showResults,
   openSubmit, subs:showSubs, saveGrade,
   preview, close:requestClose,
@@ -12019,6 +12083,7 @@ document.addEventListener('input', e=>{
   }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global:{ fetch: safeFetch } });
   sb.auth.onAuthStateChange((ev, sess) => {
+    if(ev === 'PASSWORD_RECOVERY') setTimeout(recoveryForm, 400);
     setTimeout(() => {
       if(((sess && sess.user && sess.user.id) || null) !== state.uid) afterAuth();
     }, 0);
