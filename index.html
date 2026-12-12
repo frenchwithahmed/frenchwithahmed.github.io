@@ -1109,6 +1109,8 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 @media(prefers-reduced-motion:reduce){.jn.current .jlm,.vcard.flip{animation:none}}
 .gq{padding:14px 16px;margin:0 0 12px;border-inline-start:6px solid #E5B84A}.gq.ok{border-inline-start-color:#1FA463;padding:10px 16px}.gqr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.gqr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.sm{padding:6px 12px;font-size:13px}
 @media(prefers-reduced-motion:reduce){#view>*{animation:none}.card,.tile{transition:none}}
+.ctb>span{min-width:0;flex:1}.ctb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:12px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1162,7 +1164,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.01-p20</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.12-p37</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1528,7 +1530,7 @@ function filterBar(addBtn, withCat){
   ${state.teacher && classes.length ? clsChips('عام فقط') : ''}
   ${withCat ? `<div class="chips" style="margin:-6px 0 18px"><button class="chip ${state.cat==='all'?'on':''}" data-a="cat" data-id="all">كل التصنيفات</button>${LINK_CATS.map(c=>`<button class="chip ${state.cat===c?'on':''}" data-a="cat" data-id="${esc(c)}">${c}</button>`).join('')}</div>` : ''}`;
 }
-const match = it => (state.cls==='all' || (state.cls==='none' ? !it.class_id : it.class_id===state.cls)) && (state.level==='all' || it.level===state.level || it.level==='all') &&
+const match = it => (state.cls==='all' || (state.cls==='none' ? !it.class_id : clsSame(it.class_id, state.cls))) && (state.level==='all' || it.level===state.level || it.level==='all') &&
   (!state.q || ((it.title||'')+' '+(it.description||'')).toLowerCase().includes(state.q.toLowerCase()));
 
 const skel = () => `<div class="skel" role="status" aria-live="polite" aria-busy="true"><span class="sr">${lT('جارٍ التحميل...','Chargement…','Loading…')}</span><div class="sk sk-hero"></div><div class="sk-row"><div class="sk sk-tile"></div><div class="sk sk-tile"></div><div class="sk sk-tile"></div><div class="sk sk-tile"></div></div><div class="sk-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div></div>`;
@@ -3127,6 +3129,13 @@ function greet(){
   if(!s) return 'منصة تعلّم اللغة الفرنسية';
   return 'مرحباً ' + esc(String(s.full_name).split(' ')[0]) + ' — ' + (s.class_name ? esc(s.class_name) : 'لم يُحدَّد صفك بعد');
 }
+const clsKey = n => { let t = String(n || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+  const W = [[/(^|\s)(ال)?(اول|اولي|الاولي|first|1er|1ere|1ère|1ere|1ème|1eme|1|الاولى|اولى)(\s|$)/,'1'],[/(^|\s)(ال)?(ثاني|second|deuxieme|deuxième|2ème|2eme|2|ثانيه|الثانيه)(\s|$)/,'2'],[/(^|\s)(ال)?(ثالث|third|troisieme|troisième|3ème|3eme|3|ثالثه|الثالثه)(\s|$)/,'3']];
+  let d = ''; for(const [re,v] of W){ if(re.test(' ' + t + ' ')){ d = v; break; } }
+  const k = /ثانوي|secondaire/.test(t) ? 's' : /اعدادي|preparatoire|préparatoire|collège|college/.test(t) ? 'p' : /ابتدائي|primaire/.test(t) ? 'e' : '';
+  return d && k ? d + k : t; };
+const clsSame = (a, b) => a === b || (!!a && !!b && clsKey(clsName(a)) === clsKey(clsName(b)));
+const clsUniq = () => { const seen = new Set(); return classes.filter(c => { const k = clsKey(c.name); if(seen.has(k)) return false; seen.add(k); return true; }); };
 const clsName = id => { const c = classes.find(x=>x.id===id); return c ? c.name : ''; };
 const clsTag = x => x.class_id
   ? `<span class="tag cls">${I('class','s')} ${esc(clsName(x.class_id) || 'صف')}</span>`
@@ -3135,7 +3144,7 @@ const clsSelect = (id, val, none, note) => `<label class="f">الصف</label><se
 const clsChips = noneLabel => `<div class="chips" style="margin:-6px 0 18px">
   <button class="chip ${state.cls==='all'?'on':''}" data-a="clsf" data-id="all">كل الصفوف</button>
   <button class="chip ${state.cls==='none'?'on':''}" data-a="clsf" data-id="none">${noneLabel}</button>
-  ${classes.map(c=>`<button class="chip ${state.cls===c.id?'on':''}" data-a="clsf" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`;
+  ${clsUniq().map(c=>`<button class="chip ${clsSame(state.cls,c.id)?'on':''}" data-a="clsf" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>`;
 
 let authP = null;
 function afterAuth(){
@@ -3392,7 +3401,7 @@ function renderPeople(v, err){
   [items, quizzes, assignments, links].forEach(arr => arr.forEach(x => { if(x.class_id) used[x.class_id] = (used[x.class_id]||0) + 1; }));
   const q = state.q.toLowerCase();
   const list = students.filter(s =>
-    (state.cls==='all' || (state.cls==='none' ? !s.class_id : s.class_id===state.cls)) &&
+    (state.cls==='all' || (state.cls==='none' ? !s.class_id : clsSame(s.class_id, state.cls))) &&
     (!q || (s.full_name + ' ' + s.login_id).toLowerCase().includes(q)));
   const classCard = c => `<div class="card">
     <div class="top"><div class="ico c-teal">${I('class')}</div>${c.level?`<span class="lv">${esc(c.level)}</span>`:''}</div>
@@ -3437,7 +3446,7 @@ const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null
 const lsSet = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
 function bellDismissed(){ try{ return JSON.parse(lsGet(BELL_DIS)||'[]'); }catch(e){ return []; } }
 function bellBadge(){
-  const n = bell.items.length, el = document.getElementById('bellN');
+  const n = (state.uid || state.teacher) ? bell.items.length : 0, el = document.getElementById('bellN');
   if(el){ el.textContent = n > 99 ? '99+' : n; el.hidden = !n; }
   document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\)\s*/, '');
 }
@@ -11136,6 +11145,49 @@ Object.assign(LVMT, {
 'C1-2':{"q": [[["mc", "voc", "« La tonalité » d'un texte est :", ["l'impression dominante", "le titre", "la date"], 0, "النبرة.|tone."], 1], [["mc", "voc", "« Nuancer » signifie :", ["rendre moins catégorique", "effacer", "répéter"], 0, "ينسّب.|qualify."], 1], [["mc", "voc", "Un narrateur « omniscient » :", ["sait tout", "ne sait rien", "est absent"], 0, "عليم.|all-knowing."], 2], [["mc", "voc", "L'« ellipse » est :", ["un saut dans le temps", "une rime", "une scène"], 0, "حذف.|skip."], 2], [["mc", "voc", "La « strophe » est :", ["un groupe de vers", "un acte", "un titre"], 0, "مقطع.|stanza."], 3], [["mc", "voc", "Les « didascalies » :", ["indiquent gestes et décor", "sont des vers", "sont des rimes"], 0, "إرشاد.|directions."], 3], [["mc", "voc", "Le « mécénat » :", ["soutien financier privé", "un livre", "un festival"], 0, "رعاية.|patronage."], 4], [["mc", "gram", "Gérondif de « chanter » :", ["en chantant", "chantant en", "en chanter"], 0, "gérondif.|gérondif."], 1], [["mc", "gram", "Participe présent de « avoir » :", ["ayant", "avant", "ayons"], 0, "ayant.|ayant."], 1], [["mc", "gram", "« Il dit : Je viendrai. » (passé) → il a dit qu'il ___.", ["viendrait", "viendra", "vient"], 0, "conditionnel.|conditional."], 2], [["mc", "gram", "« Bien qu'il ___ tard, il reste. »", ["soit", "est", "sera"], 0, "subjonctif.|subjunctive."], 3], [["mc", "gram", "Plus on lit, ___ on apprend.", ["plus", "que", "aussi"], 0, "plus… plus.|plus… plus."], 4], [["mc", "read", "Le texte de la leçon 5 dit qu'un mot répété est :", ["rarement un hasard", "toujours une erreur", "interdit"], 0, "ليس صدفة.|not chance."], 1], [["mc", "comm", "Pour justifier une opinion :", ["Selon moi, parce que…", "Bof.", "Zut."], 0, "تبرير.|justify."], 4], [["mc", "arg", "« Certes… mais » exprime :", ["une concession", "une cause", "un ordre"], 0, "تنازل.|concession."], 3], [["mc", "arg", "« D'autant plus que » introduit :", ["une cause qui renforce", "une question", "un ordre"], 0, "سبب.|reinforcing cause."], 4]], "wr": {"p": "اكتب نصاً من 150 كلمة بعنوان «Pourquoi lire et préserver la culture ?» تعرض فيه رأيك بالفرنسية. استعمل: تعبير تنازل (bien que)، تناسب (plus… plus)، جيروند، وجملة بالأسلوب غير المباشر، وخاتمة.|Rédige un texte de 150 mots intitulé « Pourquoi lire et préserver la culture ? » où tu donnes ton avis. Emploie : une concession (bien que), une proportion (plus… plus), un gérondif, une phrase au discours indirect, et une conclusion.|Write 150 words titled « Pourquoi lire et préserver la culture ? » giving your view. Use: a concession (bien que), a proportion (plus… plus), a gérondif, an indirect-speech sentence, and a conclusion.", "c": ["bien que + subjonctif|bien que + subjonctif|bien que + subjunctive", "plus… plus|plus… plus|plus… plus", "gérondif|gérondif|gérondif", "discours indirect|discours indirect|indirect speech", "conclusion|conclusion|conclusion"]}}
 });
 
+
+
+/* v37 — مفردات إضافية: الأرقام 22–99 والأسعار والهاتف + الألوان مذكر/مؤنث */
+(function(){ VOC.A1 = VOC.A1 || []; const add = (c, matchGr) => { if(VOC.A1.some(x => x.id === c.id)) return; c.opt = true; VOC.A1.push(c);
+    const ls = lvLs('A1'); const les = ls.find(l => l.k.voc.indexOf(matchGr) >= 0) || ls.find(l => l.k.gr === matchGr); if(les && les.k.voc.indexOf(c.id) < 0) les.k.voc.push(c.id); };
+  add({"id": "a1-num2", "ar": "الأرقام 22–99 والأسعار والهاتف", "fr": "Nombres 22–99, prix et téléphone", "w": [["vingt-deux", "اثنان وعشرون (22)", "twenty-two", "J'ai vingt-deux ans."], ["trente et un", "واحد وثلاثون (31)", "thirty-one", "Il y a trente et un jours en décembre."], ["quarante-cinq", "خمسة وأربعون (45)", "forty-five", "Cela coûte quarante-cinq euros."], ["cinquante-huit", "ثمانية وخمسون (58)", "fifty-eight", "Page cinquante-huit."], ["soixante et onze", "واحد وسبعون (71)", "seventy-one", "Mon grand-père a soixante et onze ans."], ["soixante-quinze", "خمسة وسبعون (75)", "seventy-five", "Le bus soixante-quinze."], ["quatre-vingt-un", "واحد وثمانون (81)", "eighty-one", "Il habite au numéro quatre-vingt-un."], ["quatre-vingt-douze", "اثنان وتسعون (92)", "ninety-two", "La rue quatre-vingt-douze."], ["quatre-vingt-dix-neuf", "تسعة وتسعون (99)", "ninety-nine", "Quatre-vingt-dix-neuf euros."], ["deux cents", "مئتان (200)", "two hundred", "Deux cents grammes de sucre."], ["le prix", "السعر", "the price", "Quel est le prix ?"], ["l'euro", "اليورو", "the euro", "Ça coûte dix euros."], ["le centime", "السنت", "the cent", "Cinquante centimes."], ["coûter", "يكلّف / سعره", "to cost", "Ça coûte combien ?"], ["le numéro de téléphone", "رقم الهاتف", "phone number", "Mon numéro est le 06 12 34 56 78."], ["zéro six douze trente-quatre", "نقرأ الهاتف أزواجاً: 06 12 34", "read phone numbers in pairs", "06 12 34 → zéro six, douze, trente-quatre."]]}, 'a1-num'); add({"id": "a1-colf", "ar": "الألوان: المذكر والمؤنث", "fr": "Couleurs : masculin et féminin", "w": [["blanc / blanche", "أبيض / بيضاء", "white", "Un chat blanc, une maison blanche."], ["vert / verte", "أخضر / خضراء", "green", "Un arbre vert, une porte verte."], ["gris / grise", "رمادي / رمادية", "grey", "Un pull gris, une jupe grise."], ["bleu / bleue", "أزرق / زرقاء", "blue", "Un stylo bleu, une chemise bleue."], ["noir / noire", "أسود / سوداء", "black", "Un sac noir, une robe noire."], ["violet / violette", "بنفسجي / بنفسجية", "purple", "Un livre violet, une fleur violette."], ["rouge (m. et f.)", "أحمر / حمراء (لا يتغير)", "red", "Un stylo rouge, une voiture rouge."], ["jaune (m. et f.)", "أصفر / صفراء (لا يتغير)", "yellow", "Un citron jaune, une fleur jaune."], ["orange, marron (invariables)", "برتقالي، بني (لا يتغيران)", "orange, brown (never change)", "Des chaussures marron, une jupe orange."], ["rose (m. et f.)", "وردي (لا يتغير)", "pink", "Une robe rose, un sac rose."]]}, 'a1-adj');
+})();
+
+/* v37 — إكمال أنشطة A1/A2/B1 من محتوى الدروس نفسه: قائمة تحقق وعدد كلمات للكتابة + مهمة تحدّث + اختبار درس */
+(function(){
+  const NW = { A1:20, A2:40, B1:70 };
+  ['A1','A2','B1'].forEach(L => { const X = { A1:LVA1, A2:LVA2, B1:LVB1 }[L]; if(!X) return;
+    lvLs(L).forEach(les => { const x = X['L' + les.no]; if(!x || !x.tk) return;
+      const g = lvGr(les), gt = g ? [g.ar, g.fr, g.en || g.fr].join('|') : '';
+      if(!x.tk.c){
+        x.tk.n = x.tk.n || NW[L];
+        x.tk.c = ['أنجزت كل ما طلبته المهمة|J\'ai réalisé toute la consigne|I completed the whole task',
+          gt ? 'استعملت قاعدة الدرس: ' + g.ar + '|J\'ai utilisé la règle : ' + g.fr + '|I used the lesson rule: ' + (g.en || g.fr) : 'استعملت قواعد الدرس|J\'ai utilisé les règles du cours|I used the lesson rules',
+          'استعملت 3 كلمات على الأقل من مفردات الدرس|J\'ai employé au moins 3 mots du vocabulaire|I used at least 3 words from the lesson vocabulary',
+          'راجعت الحروف الكبيرة والنقاط والتوافق|J\'ai relu : majuscules, ponctuation, accords|I proofread capitals, punctuation and agreement'];
+      }
+      if(!x.sp){
+        const ex = (x.x || []).slice(0, 5).map(e => e[0]);
+        x.sp = { p:'اقرأ مهمتك الكتابية بصوت عالٍ ثم قلها من الذاكرة (30 إلى 60 ثانية). المهمة: ' + x.tk.p.split('|')[0] + '|Lis ta tâche écrite à voix haute puis redis-la de mémoire (30 à 60 secondes). Consigne : ' + (x.tk.p.split('|')[1] || '') + '|Read your written task aloud, then say it from memory (30 to 60 seconds). Task: ' + (x.tk.p.split('|')[2] || ''),
+          u: ex.length ? ex : ['Je m\'appelle…'], m:x.tk.m,
+          c:['تكلمت من 30 إلى 60 ثانية|J\'ai parlé 30 à 60 secondes|I spoke for 30 to 60 seconds','نطقت الكلمات بوضوح|J\'ai prononcé clairement|I pronounced clearly','استعملت تعبيرين من الدرس|J\'ai utilisé deux expressions du cours|I used two expressions from the lesson'] };
+      }
+      if(!Object.getOwnPropertyDescriptor(x, 'lt')){ x.ltOpt = true;
+        let cache = null, cl = null;
+        Object.defineProperty(x, 'lt', { configurable:true, enumerable:true, get(){
+          if(cache && cl === UL) return cache; cl = UL; const rows = [];
+          const ws = lvVoc(les).flatMap(c => c.w).filter(w => w[1] && w[2]);
+          const pick = i => { const w = ws[i], o = [w], k = 1; for(let j = 1; o.length < 3 && j <= ws.length; j++){ const z = ws[(i + j * 3 + 1) % ws.length]; if(z !== w && !o.includes(z)) o.push(z); } return o; };
+          const lang = (UL === 'ar') ? 1 : 2;
+          const n = Math.min(6, ws.length);
+          for(let i = 0; i < n && ws.length >= 3; i++){ const w = ws[Math.floor(i * ws.length / n)], idx = ws.indexOf(w), o = pick(idx);
+            rows.push(['mc', 'voc', '« ' + w[0] + ' » ' + (UL === 'ar' ? 'تعني:' : UL === 'fr' ? 'signifie :' : 'means:'), o.map(z => z[lang]), 0, w[1] + '|' + w[2]]); }
+          ((g && g.quiz) || []).slice(0, 4).forEach(q => rows.push(['mc', 'gram', q[0], q[1], q[2], q[3] || '']));
+          cache = rows; return rows; } });
+      }
+    }); });
+})();
+
 const LVX = { A1:LVA1, A2:LVA2, B1:LVB1, B2:LVB2, C1:LVC1 };
 const lvX = les => (LVX[les.L] && LVX[les.L]['L' + les.no]) || null;
 /* ---- حفظ الأنشطة على الجهاز ---- */
@@ -11145,12 +11197,12 @@ function ljSet(o){ try{ localStorage.setItem(ljKey(), JSON.stringify(o)); }catch
 const ljUpd = fn => { const o = ljGet(); fn(o); ljSet(o); };
 /* ---- التقدّم الحقيقي ---- */
 function lvProg(les){
-  const g = lvGr(les), vs = lvVoc(les);
+  const g = lvGr(les), vs = lvVoc(les).filter(c => !c.opt);
   const gs = g ? { has:true, s:grDone(g.id), n:g.quiz.length } : { has:false };
   gs.ok = gs.has && gs.s !== undefined && gs.s / gs.n >= LV_PASS_GR;
   const vn = vs.reduce((n, c) => n + c.w.length, 0), vk = vs.reduce((n, c) => n + c.w.filter(w => V.known.has(w[0])).length, 0);
   const vo = { has:vn > 0, k:vk, n:vn, ok:vn > 0 && vk / vn >= LV_PASS_VOC };
-  const xx = lvX(les), ltp = (ljGet().sec[les.id] || {}).lt, lo = { has:!!(xx && xx.lt), p:ltp, ok:ltp !== undefined && ltp >= 70 };
+  const xx = lvX(les), ltp = (ljGet().sec[les.id] || {}).lt, lo = { has:!!(xx && xx.lt && !xx.ltOpt), p:ltp, ok:ltp !== undefined && ltp >= 70 };
   const done = (gs.has || vo.has) && (!gs.has || gs.ok) && (!vo.has || vo.ok) && (!lo.has || lo.ok);
   const opened = !!ljGet().op[les.id];
   const started = (gs.has && gs.s !== undefined) || vk > 0 || opened || ltp !== undefined;
@@ -11254,7 +11306,7 @@ function renderLesson(v){
   const body = { intro:lsIntro, vocab:lsVocab, gram:lsGram, expr:lsExpr, dial:lsDial, read:lsRead, listen:lsListen, speak:lsSpeak, write:lsWrite, ex:lsEx, game:lsGame, quiz:lsQuiz, ltest:lsLTest, sum:lsSum }[LJ.step](les);
   const prev = si > 0 ? steps[si - 1] : null, nxt = si < steps.length - 1 ? steps[si + 1] : null;
   v.innerHTML = `<div class="lvtop"><button class="btn sec" data-a="lvLevel">← ${esc(lT('المستوى', 'Niveau', 'Level'))} ${les.L}</button><span class="lvcr" dir="ltr">${les.L} · ${esc(LVC[les.L][les.mi].t)} · ${les.no}/${ls.length}</span><span class="lvdone ${pg.st}">${pg.done ? I('check', 's') + ' ' + lT('مكتمل', 'Terminé', 'Completed') : pg.started ? lT('قيد التعلّم', 'En cours', 'In progress') : lT('جديد', 'Nouveau', 'New')}</span></div>
-   <header class="lvhead" style="--ja:${lm.a};--jb:${lm.b};--jbg:${lm.bg}"><span class="lvno" dir="ltr">${les.no}</span><div><h2 lang="fr">${esc(les.k.fr)}</h2><p>${esc(lT(les.k.n.split('|')[0], '', les.k.n.split('|')[1]))}</p></div></header>
+   <div class="lvhead" style="--ja:${lm.a};--jb:${lm.b};--jbg:${lm.bg}"><span class="lvno" dir="ltr">${les.no}</span><div><h2 lang="fr">${esc(les.k.fr)}</h2><p>${esc(lT(les.k.n.split('|')[0], '', les.k.n.split('|')[1]))}</p></div></div>
    <nav class="lvsteps" aria-label="sections">${nav}</nav>
    <section class="lvbody" id="lvbody" style="--ja:${lm.a};--jb:${lm.b};--jbg:${lm.bg}">${body}</section>
    <div class="lvfoot"><div>${prev ? `<button class="btn sec" data-a="lvStep" data-id="${prev[0]}">← ${esc(prev[2])}</button>` : (li > 0 ? `<button class="btn sec" data-a="lvLesson" data-id="${ls[li - 1].id}">← ${lT('الدرس السابق', 'Leçon précédente', 'Previous lesson')}</button>` : '')}</div>
@@ -11539,7 +11591,7 @@ function renderMTest(v){
    <button class="lvcta" data-a="qzStart" data-id="mt">${I('play', 's')} ${r.b !== undefined ? lT('أعد الاختبار', 'Refaire', 'Retake') : lT('ابدأ الاختبار', 'Commencer', 'Start')}</button>`;
   const writing = M.wr ? `<h3 class="lsh4 lvsub">${I('send', 's')} ${lT('مهمة كتابية (تقييم ذاتي)', 'Tâche d\'écriture (auto-évaluation)', 'Writing task (self-assessed)')}</h3><div class="card lvtask"><p>${esc(lt3(M.wr.p))}</p><ul class="lvck">${M.wr.c.map((t, i) => `<li><button class="ckb ${c[i] ? 'on' : ''}" data-a="mtCk" data-id="${i}" aria-pressed="${!!c[i]}">${c[i] ? '✓' : ''}</button><span>${esc(lt3(t))}</span></li>`).join('')}</ul><p class="lvtip">${lT('لا تُحسب في الدرجة؛ اكتبها في كراسة وقيّم نفسك.', 'Non comptée dans le score ; écris-la sur ton cahier et évalue-toi.', 'Not counted in the score; write it in your notebook and self-assess.')}</p></div>` : '';
   v.innerHTML = `<div class="lvtop"><button class="btn sec" data-a="lvLevel">← ${esc(lT('المستوى', 'Niveau', 'Level'))} ${L}</button><span class="lvcr" dir="ltr">${L} · ${esc(mod.t)}</span></div>
-   <header class="lvhead" style="--ja:#128A84;--jb:#E5B84A;--jbg:#E7F8F6"><span class="lvno" dir="ltr">${mi + 1}</span><div><h2 lang="fr">${lT('Évaluation : ', 'Évaluation : ', 'Assessment: ')}${esc(mod.t)}</h2><p>${esc(lt3(mod.n))}</p></div></header>
+   <div class="lvhead" style="--ja:#128A84;--jb:#E5B84A;--jbg:#E7F8F6"><span class="lvno" dir="ltr">${mi + 1}</span><div><h2 lang="fr">${lT('Évaluation : ', 'Évaluation : ', 'Assessment: ')}${esc(mod.t)}</h2><p>${esc(lt3(mod.n))}</p></div></div>
    <section class="lvbody" id="lvbody">${Q ? qzBody(Q) : intro}${Q && Q.done ? writing : ''}</section>`;
 }
 Object.assign(QZH, { mtCk:id => { ljUpd(o => { o.wr = o.wr || {}; const w = o.wr[LJ.mk] = o.wr[LJ.mk] || {}; w.c = w.c || []; w.c[+id] = !w.c[+id]; }); const y = window.scrollY; render(); window.scrollTo(0, y); } });
@@ -11852,7 +11904,10 @@ Object.assign(UI_D.fr, {'إنشاء حساب':'Créer un compte','إنشاء ح�
 Object.assign(UI_D.fr, {'مواقع تعلم':'Sites d’apprentissage','قواميس وتصريف':'Dictionnaires et conjugaison','استماع وأخبار':'Écoute et actualités','تمارين تفاعلية':'Exercices interactifs','قنوات ومنصات':'Chaînes et plateformes','اختبار PDF':'Quiz PDF'});
 Object.assign(UI_D.en, {'مواقع تعلم':'Learning sites','قواميس وتصريف':'Dictionaries & conjugation','استماع وأخبار':'Listening & news','تمارين تفاعلية':'Interactive exercises','قنوات ومنصات':'Channels & platforms','اختبار PDF':'Quiz PDF'});
 Object.assign(UI_D.fr, {'التعلّم':'Apprendre','التدريب':'S’entraîner','متابعتي':'Mon suivi','الإدارة':'Gestion'});
+Object.assign(UI_D.en, {"لا يوجد طلاب في هذا الاختيار": "No students in this selection", "لا توجد محاولات بعد": "No attempts yet", "لا توجد تسليمات بعد": "No submissions yet", "لا توجد صفوف بعد": "No classes yet", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط": "Create a class, add students, and choose the class when uploading a lesson, quiz or assignment so only that class sees it", "لا يوجد طلاب": "No students", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات ويسلّموا الواجبات بحساباتهم": "Add your students so they can sign in, take quizzes and submit assignments with their own accounts"});
+Object.assign(UI_D.fr, {"لا يوجد طلاب في هذا الاختيار": "Aucun élève dans cette sélection", "لا توجد محاولات بعد": "Aucune tentative pour l'instant", "لا توجد تسليمات بعد": "Aucun rendu pour l'instant", "لا توجد صفوف بعد": "Aucune classe pour l'instant", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط": "Crée une classe, ajoute des élèves et choisis la classe lors de l'envoi d'un cours, quiz ou devoir pour que seule cette classe le voie", "لا يوجد طلاب": "Aucun élève", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات ويسلّموا الواجبات بحساباتهم": "Ajoute tes élèves pour qu'ils se connectent, passent les quiz et rendent les devoirs avec leur compte"});
 Object.assign(UI_D.en, {'التعلّم':'Learn','التدريب':'Practice','متابعتي':'My progress','الإدارة':'Management'});
+(function(){ ['en','fr'].forEach(l => { const d = UI_D[l]; Object.keys(d).slice(-8).forEach(k => { if(/^[\u0600-\u06FF]/.test(k) && k.length > 30 && !d[k + '.']) d[k + '.'] = d[k] + '.'; }); }); })();
 try{ Object.keys(GAME_EN).forEach(k => { if(UI_D.en[k] === undefined) UI_D.en[k] = GAME_EN[k]; }); }catch(e){}
 Object.assign(UI_D.fr, {'تعلّم الفرنسية':'Apprends le français','خطوة بخطوة':'pas à pas','منصة تعلّم اللغة الفرنسية':'Plateforme d’apprentissage du français','دروس وفيديوهات واختبارات بوقت محدد وواجبات وروابط مختارة، كل ما تحتاجه في مكان واحد.':'Cours, vidéos, quiz chronométrés, devoirs et liens choisis : tout ce qu’il te faut au même endroit.','ابدأ اختباراً':'Commencer un quiz','تصفّح الدروس':'Parcourir les cours','ملف ودرس':'Fichiers de cours','فيديو':'Vidéos','اختبار':'Quiz','واجب':'Devoirs','رابط مفيد':'Liens utiles','المواعيد القادمة':'Échéances à venir','أحدث الدروس والفيديوهات':'Derniers cours et vidéos','كل الصفوف':'Toutes les classes','عام فقط':'Général seulement','عام':'Général','تحديث':'Actualiser','إعادة المحاولة':'Réessayer','إضافة محتوى تجريبي':'Ajouter du contenu d’essai','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Mode professeur activé — tu peux ajouter, supprimer et suivre les résultats et les remises.'});
 Object.assign(UI_D.en, {'تعلّم الفرنسية':'Learn French','خطوة بخطوة':'step by step','منصة تعلّم اللغة الفرنسية':'French learning platform','دروس وفيديوهات واختبارات بوقت محدد وواجبات وروابط مختارة، كل ما تحتاجه في مكان واحد.':'Lessons, videos, timed quizzes, homework and curated links — everything you need in one place.','ابدأ اختباراً':'Start a quiz','تصفّح الدروس':'Browse lessons','ملف ودرس':'Lesson files','فيديو':'Videos','اختبار':'Quizzes','واجب':'Homework','رابط مفيد':'Useful links','المواعيد القادمة':'Upcoming deadlines','أحدث الدروس والفيديوهات':'Latest lessons & videos','كل الصفوف':'All classes','عام فقط':'General only','عام':'General','تحديث':'Refresh','إعادة المحاولة':'Retry','إضافة محتوى تجريبي':'Add sample content','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Teacher mode is on — you can add, delete and follow results and submissions.'});
@@ -11917,7 +11972,7 @@ Object.assign(UI_D.fr, {'احجز درساً':'Réserver un cours','تعلّم �
 
 
 /* ===== صور الأقسام وواجهة الزائر (v28) ===== */
-const imgT = (name, alt) => `<img src="images/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.remove()">`;
+const imgT = (name, alt) => `<img src="images/${name}.webp" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('.webp','.png')}else this.remove()">`;
 const imgSlot = (name, alt, cls) => `<span class="islot ${cls || ''}">${imgT(name, alt)}</span>`;
 const COVERS = {
   files:['lessons', () => lT('الدروس','Cours','Lessons')],
