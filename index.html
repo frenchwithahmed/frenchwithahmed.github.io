@@ -1180,6 +1180,8 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 .ctb>span{min-width:0;flex:1}.ctb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:12px}
 [hidden]{display:none!important}
 .dicfb{margin:10px 0;padding:10px 12px;border-radius:12px;border:2px solid;color:#1b1b1b;font-weight:700}.dicfb.ok{border-color:#2e7d32;background:#e8f5e9}.dicfb.acc{border-color:#f9a825;background:#fff8e1}.dicfb.bad{border-color:#c62828;background:#ffebee}.dicline{margin:6px 0;font-size:20px;font-weight:600;letter-spacing:.5px}.dicline small{font-size:12px;font-weight:700;margin-inline-end:6px}mark.dacc{background:#ffe082;color:#1b1b1b;text-decoration:underline wavy}mark.dbad{background:#ffcdd2;color:#1b1b1b;text-decoration:line-through}mark.dmiss{background:#ffcdd2;color:#1b1b1b}b.dok{color:#1b5e20;text-decoration:underline}.dicacc{margin:8px 0}.dicacc .chip{min-width:42px;min-height:42px;font-size:18px;justify-content:center}.dic-card{max-width:520px}
+.plist{display:grid;gap:8px}.prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1.5px solid var(--line,#e3e7ef);border-radius:14px;background:var(--card,#fff)}.prow.ok{background:#e8f5e9;border-color:#2e7d32}.prow .pic{font-size:22px}.prow .pt{flex:1;min-width:150px;display:grid;gap:2px}.prow .pt small{color:var(--muted,#667);font-size:12.5px}.prow .pst{font-weight:900;font-size:18px}.prow.ok .pst{color:#1b5e20}.dbtn.sm{padding:8px 14px;font-size:13px;min-height:40px}
+.gsbtn{min-width:40px;min-height:40px;border-radius:12px;font-size:18px;background:transparent;border:1.5px solid currentColor;opacity:.85;margin-inline-end:6px}.gsr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line,#e3e7ef)}.gsr .gic{font-size:20px}.gsr .gt{flex:1;min-width:0;display:grid;gap:2px}.gsr .gt b{overflow-wrap:anywhere}.gsr .gt small{color:var(--muted,#667);font-size:12.5px}.gsh{margin:12px 0 4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1233,7 +1235,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.16-p46</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.17-p49</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1909,7 +1911,7 @@ function dicOpen(){ DIC.st = 'cfg'; dicRender(); }
 function dicStart(){
   const pool = dicPool(DIC.L, DIC.src);
   if(pool.length < 3){ toast(lT('لا توجد كلمات كافية في هذا المستوى', 'Pas assez de mots à ce niveau', 'Not enough words at this level'), 'err'); return; }
-  DIC.items = shuf(pool).slice(0, DIC.n); DIC.i = 0; DIC.res = []; DIC.st = 'ask'; DIC.hint = false; DIC.shown = false; DIC.last = null; DIC.tries = 0;
+  DIC.plan = false; DIC.items = shuf(pool).slice(0, DIC.n); DIC.i = 0; DIC.res = []; DIC.st = 'ask'; DIC.hint = false; DIC.shown = false; DIC.last = null; DIC.tries = 0;
   dicRender(); setTimeout(() => dicSay(false), 350);
 }
 function dicCheck(){
@@ -1918,7 +1920,7 @@ function dicCheck(){
   const ok = dicNorm(val) === dicNorm(it.fr), acc = !ok && dicBase(val) === dicBase(it.fr);
   const kind = ok ? 'ok' : acc ? 'acc' : 'bad';
   if(!DIC.res[DIC.i]) DIC.res[DIC.i] = { fr:it.fr, kind };
-  if(kind !== 'ok'){ try{ const w = JSON.parse(localStorage.getItem('fo_dic_weak') || '[]').filter(x => x !== it.fr); w.unshift(it.fr); localStorage.setItem('fo_dic_weak', JSON.stringify(w.slice(0, 200))); }catch(e){} }
+  if(kind !== 'ok'){ try{ const w = JSON.parse(localStorage.getItem('fo_dic_weak') || '[]').filter(x => x !== it.fr); w.unshift(it.fr); localStorage.setItem('fo_dic_weak', JSON.stringify(w.slice(0, 200))); }catch(e){} } else { try{ const w2 = JSON.parse(localStorage.getItem('fo_dic_weak') || '[]').filter(x => x !== it.fr); localStorage.setItem('fo_dic_weak', JSON.stringify(w2)); }catch(e){} }
   DIC.last = { kind, val, diff: kind === 'ok' ? null : dicDiff(dicNorm(val), it.fr.toLowerCase().replace(/[’]/g, "'")) }; DIC.st = 'fb'; DIC.tries++;
   dicRender();
 }
@@ -1943,6 +1945,7 @@ function dicRender(){
       <div class="tags"><span class="tag ok">✓ ${ok} ${T('صحيحة','justes','correct')}</span><span class="tag warn">~ ${ac} ${T('خطأ في اللكنة فقط','accent seulement','accent only')}</span><span class="tag bad">✗ ${bd} ${T('أخطاء في الحروف','erreurs de lettres','letter errors')}</span></div>
       ${wrong.length ? `<p class="note">${T('كلمات تحتاج مراجعة:','À revoir :','To review:')}</p><div class="tags">${wrong.map(r => `<span class="tag" dir="ltr">${esc(r.fr)}</span>`).join('')}</div>` : `<p class="note">${T('ممتاز! كل الكلمات صحيحة من أول محاولة.','Excellent ! Tout est juste du premier coup.','Excellent! All correct on the first try.')}</p>`}
       <div class="actions"><button class="btn ok" data-a="dicStart">${I('play','s')} ${T('إعادة بكلمات جديدة','Rejouer avec d\'autres mots','Again with new words')}</button><button class="btn sec" data-a="dicOpen">${T('تغيير الإعدادات','Changer les réglages','Change settings')}</button></div>`);
+    try{ if(DIC.plan) planMark(0); }catch(e){}
     try{ if(ok === DIC.items.length) confetti(); }catch(e){}
     return;
   }
@@ -1965,7 +1968,84 @@ function dicRender(){
   setTimeout(() => { const e = $('#dic_in'); if(e && !e.readOnly) e.focus(); }, 60);
 }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'dic_in'){ e.preventDefault(); if(DIC.st === 'ask') dicCheck(); else if(DIC.last && DIC.last.kind === 'ok') dicNext(); else dicCheck(); } });
-const dicCard = () => `<div class="card dic-card"><h3>🔊 ${lT('تدريب الإملاء الصوتي','Entraînement dictée audio','Audio dictation practice')}</h3><p>${lT('اسمع الكلمة الفرنسية واكتبها ثم صحّح لكناتك فوراً. تدريب حر لا يُحسب كدرجة.','Écoutez le mot, écrivez-le et corrigez vos accents tout de suite. Entraînement libre, sans note.','Hear the French word, write it and get instant accent feedback. Free practice, no grade.')}</p><div class="acts"><button class="btn ok" data-a="dicOpen">${I('play','s')} ${lT('ابدأ التدريب','Commencer','Start practice')}</button></div></div>`;
+/* ===== انطق وقارن 🎙️ — تدريب فقط (تقريبي): لا تخزين للصوت، لا رفع، لا درجة رسمية ===== */
+const PR = { L:'A1', src:'w', n:5, items:[], i:0, res:[], st:'cfg', rec:null, busy:false, last:null, err:'' };
+const prSR = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const prTok = s => dicBase(String(s || '').replace(/œ/g, 'oe').replace(/[.,!?;:«»"()\-]/g, ' ').replace(/['’]/g, ' ')).split(/\s+/).filter(Boolean);
+function prCompare(exp, heard){
+  const A = prTok(exp), B = prTok(heard), n = A.length, m = B.length;
+  const D = Array.from({ length:n + 1 }, () => new Array(m + 1).fill(0));
+  for(let i = 1; i <= n; i++) for(let j = 1; j <= m; j++) D[i][j] = A[i-1] === B[j-1] ? D[i-1][j-1] + 1 : Math.max(D[i-1][j], D[i][j-1]);
+  const hit = new Array(n).fill(false); let i = n, j = m;
+  while(i > 0 && j > 0){ if(A[i-1] === B[j-1]){ hit[i-1] = true; i--; j--; } else if(D[i-1][j] >= D[i][j-1]) i--; else j--; }
+  const words = String(exp).replace(/[.,!?;:«»"]/g, ' ').split(/\s+/).filter(Boolean);
+  return { pct: n ? Math.round(D[n][m] / n * 100) : 0, words: words.map((w, k) => ({ w, ok: !!hit[Math.min(k, n - 1)] })), exact: n === m && hit.every(Boolean) };
+}
+function prSay(slow){ const it = PR.items[PR.i]; if(!it) return; if(!speak(it.fr, slow ? .55 : .9)) toast(lT('جهازك أو متصفحك لا يدعم النطق الصوتي', 'Votre appareil ne lit pas le français à voix haute', 'Your device cannot speak French aloud'), 'err'); }
+function prStopRec(){ try{ if(PR.rec) PR.rec.abort(); }catch(e){} PR.rec = null; PR.busy = false; }
+function prOpen(){ prStopRec(); PR.st = 'cfg'; prRender(); }
+function prConsentOk(){ try{ return localStorage.getItem('fo_pr_ok') === '1'; }catch(e){ return false; } }
+function prStart(){
+  const pool = dicPool(PR.L, PR.src);
+  if(pool.length < 3){ toast(lT('لا توجد كلمات كافية في هذا المستوى', 'Pas assez de mots à ce niveau', 'Not enough words at this level'), 'err'); return; }
+  if(!prConsentOk()){ PR.st = 'consent'; prRender(); return; }
+  PR.items = shuf(pool).slice(0, PR.n); PR.i = 0; PR.res = []; PR.st = 'ask'; PR.last = null; PR.err = ''; prRender(); setTimeout(() => prSay(false), 350);
+}
+function prAccept(){ try{ localStorage.setItem('fo_pr_ok', '1'); }catch(e){} prStart(); }
+function prListen(){
+  const SR = prSR(); if(!SR){ PR.err = 'unsupported'; PR.st = 'ask'; prRender(); return; }
+  prStopRec(); try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  const it = PR.items[PR.i], r = new SR(); PR.rec = r; PR.busy = true; PR.err = ''; PR.last = null;
+  r.lang = 'fr-FR'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
+  r.onresult = ev => {
+    try{ const alts = Array.from(ev.results[0] || []).map(a => a.transcript); let best = null; alts.forEach(t => { const c = prCompare(it.fr, t); if(!best || c.pct > best.c.pct) best = { t, c }; });
+      PR.last = best; if(best && !PR.res[PR.i]) PR.res[PR.i] = { fr:it.fr, pct:best.c.pct }; PR.st = 'fb'; }catch(e){ PR.err = 'fail'; }
+    PR.busy = false; PR.rec = null; prRender();
+  };
+  r.onerror = ev => { PR.err = ev && ev.error === 'not-allowed' || ev && ev.error === 'service-not-allowed' ? 'denied' : ev && ev.error === 'no-speech' ? 'nospeech' : ev && ev.error === 'aborted' ? '' : 'fail'; PR.busy = false; PR.rec = null; if(PR.err) prRender(); };
+  r.onend = () => { if(PR.busy){ PR.busy = false; PR.rec = null; PR.err = PR.err || 'nospeech'; prRender(); } };
+  try{ r.start(); prRender(); }catch(e){ PR.busy = false; PR.err = 'fail'; prRender(); }
+}
+function prNext(){ prStopRec(); PR.i++; PR.last = null; PR.err = ''; PR.st = PR.i >= PR.items.length ? 'end' : 'ask'; prRender(); if(PR.st === 'ask') setTimeout(() => prSay(false), 300); }
+function prSelf(good){ const it = PR.items[PR.i]; if(!PR.res[PR.i]) PR.res[PR.i] = { fr:it.fr, pct:good ? 100 : 40, self:true }; prNext(); }
+function prRender(){
+  const T = lT, it = PR.items[PR.i], note = T('تدريب نطق تقريبي — ليس درجة رسمية.', 'Entraînement de prononciation approximatif — pas de note officielle.', 'Approximate pronunciation practice — not an official grade.');
+  if(PR.st === 'cfg'){
+    const lv = ['A1','A2','B1','B2','C1','C2'].filter(k => (VOC[k] || []).length), ch = (a, id, on, lab) => `<button class="chip ${on ? 'on' : ''}" data-a="${a}" data-id="${id}">${lab}</button>`;
+    openModal(`<h3>🎙️ ${T('انطق وقارن', 'Prononce et compare', 'Speak and compare')}</h3><p class="note">${T('تسمع النموذج ثم تنطق الكلمة، ويقارنها المتصفح بما فهمه. ' + note, 'Vous écoutez le modèle puis vous prononcez ; le navigateur compare avec ce qu\'il a compris. ' + note, 'You hear the model, then say it; your browser compares it with what it understood. ' + note)}</p>
+      <label class="f">${T('المستوى', 'Niveau', 'Level')}</label><div class="chips">${lv.map(k => ch('prCfg', 'L:' + k, PR.L === k, k)).join('')}</div>
+      <label class="f">${T('المحتوى', 'Contenu', 'Content')}</label><div class="chips">${ch('prCfg', 's:w', PR.src === 'w', T('كلمات', 'Mots', 'Words'))}${ch('prCfg', 's:s', PR.src === 's', T('جمل قصيرة', 'Phrases courtes', 'Short sentences'))}</div>
+      <label class="f">${T('العدد', 'Nombre', 'Count')}</label><div class="chips">${[5, 10].map(k => ch('prCfg', 'n:' + k, PR.n === k, k)).join('')}</div>
+      <div class="actions"><button class="btn ok lg" data-a="prStart">${I('play','s')} ${T('ابدأ', 'Commencer', 'Start')}</button></div>`); return;
+  }
+  if(PR.st === 'consent'){
+    openModal(`<h3>🔒 ${T('تنبيه خصوصية', 'Avis de confidentialité', 'Privacy notice')}</h3>
+      <p class="note">${T('قد يعالج متصفحك صوتك على خوادم Google/Apple. نحن لا نخزن صوتك ولا نرفعه. يمكنك الإلغاء في أي وقت.', 'Votre navigateur peut traiter votre voix sur des serveurs Google/Apple. Nous ne stockons ni n\'envoyons votre voix. Vous pouvez annuler à tout moment.', 'Your browser may process your voice on Google/Apple servers. We do not store or upload your voice. You can cancel at any time.')}</p>
+      <div class="actions"><button class="btn ok" data-a="prAccept">${T('موافق، ابدأ', 'D\'accord, commencer', 'Agree and start')}</button><button class="btn sec" data-a="close">${T('إلغاء', 'Annuler', 'Cancel')}</button></div>`); return;
+  }
+  if(PR.st === 'end'){
+    const d = PR.res.filter(Boolean), avg = d.length ? Math.round(d.reduce((n, r) => n + r.pct, 0) / d.length) : 0, weak = d.filter(r => r.pct < 80);
+    openModal(`<h3>🎉 ${T('انتهى التدريب', 'Entraînement terminé', 'Practice finished')}</h3><div class="tags"><span class="tag ok">≈ ${avg}% ${T('متوسط التطابق', 'correspondance moyenne', 'average match')}</span></div>
+      ${weak.length ? `<p class="note">${T('كلمات تحتاج إعادة:', 'À répéter :', 'To repeat:')}</p><div class="tags">${weak.map(r => `<span class="tag" dir="ltr">${esc(r.fr)}</span>`).join('')}</div>` : `<p class="note">${T('ممتاز! نطق واضح.', 'Excellent ! Prononciation claire.', 'Excellent! Clear pronunciation.')}</p>`}
+      <p class="cap">${note}</p><div class="actions"><button class="btn ok" data-a="prStart">${I('play','s')} ${T('جولة جديدة', 'Nouvelle série', 'New round')}</button><button class="btn sec" data-a="prOpen">${T('تغيير الإعدادات', 'Changer les réglages', 'Change settings')}</button></div>`); return;
+  }
+  const fb = PR.st === 'fb' ? PR.last : null, E = { unsupported:T('متصفحك لا يدعم التعرف على الصوت. استمع للنموذج وكرّره بصوتك ثم قيّم نفسك.', 'Votre navigateur ne reconnaît pas la voix. Écoutez le modèle, répétez puis évaluez-vous.', 'Your browser does not support speech recognition. Listen to the model, repeat it, then rate yourself.'), denied:T('تم رفض الميكروفون. فعّله من إعدادات الموقع، أو استمع للنموذج وقيّم نفسك.', 'Micro refusé. Activez-le dans les réglages du site, ou écoutez le modèle et évaluez-vous.', 'Microphone denied. Enable it in site settings, or listen to the model and rate yourself.'), nospeech:T('لم أسمع شيئاً. اقترب من الميكروفون وحاول مرة أخرى.', 'Je n\'ai rien entendu. Rapprochez-vous du micro et réessayez.', 'I heard nothing. Move closer to the mic and try again.'), fail:T('تعذر التعرف على الصوت. حاول مرة أخرى أو قيّم نفسك.', 'Reconnaissance impossible. Réessayez ou évaluez-vous.', 'Recognition failed. Try again or rate yourself.') };
+  const fallback = PR.err === 'unsupported' || PR.err === 'denied';
+  openModal(`<div class="qhead"><h3>🎙️ ${T('انطق', 'Prononce', 'Say it')} <small>${PR.i + 1}/${PR.items.length}</small></h3></div>
+    <p class="gtxt" dir="ltr" style="font-size:24px;font-weight:800;text-align:center;margin:10px 0">${esc(it.fr)}</p><p class="note" dir="auto" style="text-align:center">${esc(UL === 'ar' ? it.ar : (it.en || it.ar))}</p>
+    <div class="actions" style="justify-content:center"><button class="btn sec" data-a="prSay" data-id="n">🔊 ${T('اسمع النموذج', 'Écouter', 'Hear model')}</button><button class="btn sec" data-a="prSay" data-id="slow">🐢 ${T('ببطء', 'Lentement', 'Slowly')}</button></div>
+    ${PR.err ? `<div class="infobox" role="status">${esc(E[PR.err] || E.fail)}</div>` : ''}
+    ${PR.busy ? `<div class="dicfb acc" role="status">🎙️ ${T('أستمع… انطق الآن', 'J\'écoute… parlez maintenant', 'Listening… speak now')}</div>` : ''}
+    ${fb ? `<div class="dicfb ${fb.c.pct >= 80 ? 'ok' : fb.c.pct >= 50 ? 'acc' : 'bad'}" role="status"><b>≈ ${fb.c.pct}%</b> ${fb.c.pct >= 80 ? '✓ ' + T('ممتاز', 'Très bien', 'Great') : fb.c.pct >= 50 ? '~ ' + T('جيد، أعد المحاولة', 'Bien, réessayez', 'Good, try again') : '✗ ' + T('حاول مرة أخرى', 'Réessayez', 'Try again')}
+      <div class="dicline" dir="ltr"><small>${T('الجملة', 'Cible', 'Target')}:</small> ${fb.c.words.map(w => w.ok ? esc(w.w) : `<mark class="dbad">${esc(w.w)}</mark>`).join(' ')}</div>
+      <div class="dicline" dir="ltr"><small>${T('سمعتُ', 'Compris', 'Heard')}:</small> ${esc(fb.t)}</div><small>${note}</small></div>` : ''}
+    <div class="actions">${fallback ? `<button class="btn ok" data-a="prSelf" data-id="1">✓ ${T('نطقتها جيداً', 'Bien prononcé', 'Said it well')}</button><button class="btn sec" data-a="prSelf" data-id="0">${T('أحتاج تكراراً', 'À répéter', 'Need practice')}</button>`
+      : `<button class="btn ok" data-a="prListen" ${PR.busy ? 'disabled' : ''}>🎙️ ${fb ? T('أعد المحاولة', 'Réessayer', 'Try again') : T('انطق الآن', 'Parler', 'Speak now')}</button>${fb || PR.err ? `<button class="btn sec" data-a="prNext">${T('التالي', 'Suivant', 'Next')}</button>` : `<button class="btn sec" data-a="prNext">${T('تخطي', 'Passer', 'Skip')}</button>`}`}
+      ${fallback ? `<button class="btn sec" data-a="prNext">${T('تخطي', 'Passer', 'Skip')}</button>` : ''}<button class="btn sec" data-a="close">${T('إغلاق', 'Fermer', 'Close')}</button></div>
+    <p class="cap">${note}</p>`);
+}
+
+const dicCard = () => `<div class="card dic-card"><h3>🔊 ${lT('تدريب الإملاء الصوتي','Entraînement dictée audio','Audio dictation practice')}</h3><p>${lT('اسمع الكلمة الفرنسية واكتبها ثم صحّح لكناتك فوراً. تدريب حر لا يُحسب كدرجة.','Écoutez le mot, écrivez-le et corrigez vos accents tout de suite. Entraînement libre, sans note.','Hear the French word, write it and get instant accent feedback. Free practice, no grade.')}</p><div class="acts"><button class="btn ok" data-a="dicOpen">${I('play','s')} ${lT('ابدأ التدريب','Commencer','Start practice')}</button><button class="btn sec" data-a="prOpen">🎙️ ${lT('انطق وقارن','Prononce et compare','Speak and compare')}</button></div></div>`;
 
 function dicKeep(){ const e = $('#dic_in'); DIC.cur = e ? e.value : ''; }
 function dicHint(){ dicKeep(); DIC.hint = true; dicRender(); }
@@ -8158,6 +8238,7 @@ const GRH = {
     if(l.quiz.every((q, i) => GRS.ans[i] !== undefined && GRS.ans[i] !== null)){
       const right = l.quiz.reduce((n, q, i) => n + (GRS.ans[i] === q[2] ? 1 : 0), 0);
       if(grDone(l.id) === undefined || right > grDone(l.id)) GRS.done[l.id] = right;
+      try{ planMark(1); }catch(e){}
       grSave(); try{ progSchedule(); }catch(e){}
     }
     const box = document.getElementById('grq'); if(box) box.innerHTML = grQuizHtml(l);
@@ -12061,6 +12142,35 @@ function gamCert(L){
 <div class="f"><div>${dt}<br><span class="ar" style="font-size:12pt">${da}</span></div><div class="sg">Monsieur Ahmed Sallam<br><span class="ar" style="font-size:12pt">الأستاذ أحمد</span></div></div></div></div></body></html>`;
   try{ const b = new Blob([html], { type:'text/html;charset=utf-8' }), u = URL.createObjectURL(b), w = window.open(u, '_blank'); if(!w){ const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(() => URL.revokeObjectURL(u), 60000); }catch(e){ toast(lT('تعذّر فتح الشهادة.', 'Impossible d’ouvrir le certificat.', 'Could not open the certificate.'), 'err'); }
 }
+
+/* ===== خطة اليوم (10 دقائق): كلمات ضعيفة + درس + جولة ===== */
+const planKey = () => 'fo_plan_' + (state.uid || 'x');
+function planGet(){ const t = gamDayOf(new Date()); try{ const o = JSON.parse(localStorage.getItem(planKey()) || '{}'); if(o.d === t && Array.isArray(o.s)) return o; }catch(e){} return { d:t, s:[false, false, false] }; }
+function planMark(i){ try{ if(!state.uid) return; const o = planGet(); if(o.s[i]) return; o.s[i] = true; localStorage.setItem(planKey(), JSON.stringify(o)); }catch(e){} }
+const dicWeak = () => { try{ return JSON.parse(localStorage.getItem('fo_dic_weak') || '[]'); }catch(e){ return []; } };
+function dicStartWeak(){
+  const map = {}; Object.keys(VOC).forEach(L => (VOC[L] || []).forEach(c => (c.w || []).forEach(w => { map[dicNorm(w[0])] = { fr:w[0], ar:w[1] || '', en:w[2] || '' }; })));
+  let items = dicWeak().slice(0, 5).map(f => map[dicNorm(f)] || { fr:f, ar:'', en:'' });
+  if(items.length < 5){ const extra = shuf(dicPool(state.planL || 'A1', 'w').filter(x => !items.some(y => dicNorm(y.fr) === dicNorm(x.fr)))); items = items.concat(extra.slice(0, 5 - items.length)); }
+  if(items.length < 3){ toast(lT('لا توجد كلمات كافية للإملاء الآن', 'Pas assez de mots pour la dictée', 'Not enough words for dictation'), 'err'); return; }
+  Object.assign(DIC, { items, i:0, res:[], st:'ask', hint:false, shown:false, last:null, tries:0, cur:'', plan:true }); dicRender(); setTimeout(() => dicSay(false), 350);
+}
+function planPanel(R, c, curL){
+  state.planL = curL; const pd = planGet(), weak = dicWeak().length, today = gamDayOf(new Date());
+  const isT = x => { const d = new Date(x.created_at); return !isNaN(d) && gamDayOf(d) === today; };
+  const done = [!!pd.s[0], !!pd.s[1], !!(R && [].concat(R.g || [], R.q || []).some(isT)) || !!pd.s[2]];
+  const lesTitle = c ? (UL === 'ar' ? grT(c.l.ar).ar : (UL === 'en' ? c.l.en : c.l.fr)) : lT('أنهيت كل دروس القواعد', 'Toutes les leçons de grammaire sont faites', 'All grammar lessons done');
+  const rows = [
+    ['🔊', lT('إملاء كلمات ضعيفة', 'Dictée de mots à revoir', 'Dictation of weak words'), weak ? lT(weak + ' كلمة تحتاج مراجعة', weak + ' mot(s) à revoir', weak + ' word(s) to review') : lT('5 كلمات من مستواك', '5 mots de votre niveau', '5 words from your level'), 3, 'dicw'],
+    ['📘', lT('درس قصير', 'Une leçon courte', 'A short lesson'), lesTitle, 4, c ? 'les' : ''],
+    ['🎮', lT('جولة لعب سريعة', 'Une partie rapide', 'A quick game round'), lT('لعبة أو اختبار واحد يكفي', 'Un jeu ou un quiz suffit', 'One game or quiz is enough'), 3, 'game'] ];
+  const nDone = done.filter(Boolean).length, first = done.findIndex(x => !x);
+  return `<section class="dpanel p-plan"><h2>🗓️ ${lT('خطة اليوم — 10 دقائق', 'Plan du jour — 10 minutes', 'Today\'s plan — 10 minutes')}</h2>
+    <div class="vbar" style="display:block;height:8px;margin:0 2px 12px"><i style="width:${Math.round(nDone / 3 * 100)}%"></i></div>
+    <div class="plist">${rows.map((r, k) => `<div class="prow ${done[k] ? 'ok' : ''}"><span class="pic" aria-hidden="true">${r[0]}</span><div class="pt"><b dir="auto">${r[1]}</b><small dir="auto">${esc(r[2])} · ${r[3]} ${lT('د', 'min', 'min')}</small></div><span class="pst" aria-label="${done[k] ? lT('تم', 'Fait', 'Done') : lT('لم يتم', 'À faire', 'To do')}">${done[k] ? '✓' : '○'}</span>${r[4] && !done[k] ? `<button class="dbtn sm" data-a="planStep" data-id="${r[4]}">${lT('ابدأ', 'Go', 'Start')}</button>` : ''}</div>`).join('')}</div>
+    ${nDone === 3 ? `<p class="cap" style="margin:8px 2px">🎉 ${lT('أنهيت خطة اليوم. أحسنت!', 'Plan du jour terminé. Bravo !', 'Today\'s plan done. Well done!')}</p>` : first >= 0 && rows[first][4] ? `<div class="actions"><button class="dbtn" data-a="planStep" data-id="${rows[first][4]}">${I('play', 's')} ${lT('ابدأ خطة اليوم', 'Commencer le plan du jour', 'Start today\'s plan')}</button></div>` : ''}
+    <p class="cap" style="margin:8px 2px">${lT('تُحسب الخطوات من نشاطك الحقيقي اليوم.', 'Les étapes viennent de votre activité réelle du jour.', 'Steps come from your real activity today.')}</p></section>`;
+}
 function dashBody(){
   const stu = state.me && state.me.student; if(!stu) return '';
   const R = DASH.uid === state.uid ? DASH.rows : null;
@@ -12086,6 +12196,7 @@ function dashBody(){
     <div class="dash">
       <div class="dmain">
         <section class="dpanel p-cont"><h2>${I('play')} متابعة التعلّم</h2>${contH}</section>
+        ${planPanel(R, c, cur)}
         ${jJourney()}
         <section class="dpanel p-rec"><h2>${I('calendar')} آخر أنشطتي</h2><div id="dashrec">${R ? dashRecentHtml(R) : '<div class="dmuted">جارٍ التحميل…</div>'}</div></section>
       </div>
@@ -12111,7 +12222,62 @@ async function dashLoad(){
   }catch(e){ logErr('dashLoad', e); DASH.err = true; DASH.rows = { q:[], g:[], a:[] }; DASH.uid = uid; }
   if(state.tab === 'home' && state.uid === uid){ const b = document.getElementById('dashbody'); if(b){ b.innerHTML = dashBody(); uiTr(b); } }
 }
+/* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
+const GS = { q:'', t:'all', L:'all' };
+const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
+function gsRun(){
+  const q = gsN(GS.q.trim()); if(q.length < 2) return null;
+  const okL = L => GS.L === 'all' || GS.L === L, has = (...a) => a.some(x => gsN(x).includes(q));
+  const lim = GS.t === 'all' ? 6 : 40, out = { les:[], word:[], gram:[], media:[], quiz:[] };
+  if(GS.t === 'all' || GS.t === 'les') Object.keys(LVC).forEach(L => { if(!okL(L)) return; lvLs(L).forEach(a => { const t = String(a[1] || '').split('|'); if(has(a[0], t[0], t[1] || '') && out.les.length < lim) out.les.push({ L, a }); }); });
+  if(GS.t === 'all' || GS.t === 'word') Object.keys(VOC).forEach(L => { if(!okL(L)) return; (VOC[L] || []).forEach(c => (c.w || []).forEach(w => { if(out.word.length < lim && has(w[0], w[1], w[2] || '')) out.word.push({ L, w }); })); });
+  if(GS.t === 'all' || GS.t === 'gram') Object.keys(GR).forEach(L => { if(!okL(L)) return; (GR[L] || []).forEach(g => { if(out.gram.length < lim && has(g.fr, g.ar, g.en || '')) out.gram.push({ L, g }); }); });
+  if(GS.t === 'all' || GS.t === 'media') (items || []).forEach(it => { if((GS.L === 'all' || it.level === GS.L || it.level === 'all') && out.media.length < lim && has(it.title, it.description || '')) out.media.push(it); });
+  if(GS.t === 'all' || GS.t === 'quiz') (quizzes || []).forEach(z => { if((GS.L === 'all' || z.level === GS.L || z.level === 'all') && out.quiz.length < lim && has(z.title, z.description || '')) out.quiz.push(z); });
+  return out;
+}
+function gsHtml(){
+  const T = lT, o = gsRun();
+  if(!o) return `<p class="note">${T('اكتب حرفين على الأقل للبحث.', 'Tapez au moins 2 lettres pour chercher.', 'Type at least 2 letters to search.')}</p>`;
+  const row = (ic, t, sub, act, id, lock) => `<div class="gsr"><span class="gic" aria-hidden="true">${ic}</span><div class="gt"><b dir="auto">${esc(t)}</b><small dir="auto">${esc(sub)}</small></div>${act ? `<button class="dbtn sm" data-a="${act}" data-id="${esc(id)}">${lock ? '🔒 ' : ''}${T('افتح', 'Ouvrir', 'Open')}</button>` : ''}</div>`;
+  const sec = (h, a) => a.length ? `<h4 class="gsh">${h} <small>(${a.length})</small></h4>${a.join('')}` : '';
+  const mean = w => UL === 'ar' ? w[1] : (w[2] || w[1]);
+  const html = sec('📘 ' + T('دروس', 'Leçons', 'Lessons'), o.les.map(({ L, a }) => { let lk = false; try{ lk = typeof lvLocked === 'function' && !!lvLocked(a); }catch(e){} const t = String(a[1] || '').split('|'); return row('📘', a[0], L + ' · ' + (UL === 'ar' ? t[0] : (UL === 'en' ? (t[1] || t[0]) : a[0])), 'gsGo', 'les|' + a.id, lk); }))
+    + sec('🔤 ' + T('كلمات', 'Mots', 'Words'), o.word.map(({ L, w }) => `<div class="gsr"><span class="gic" aria-hidden="true">🔤</span><div class="gt"><b dir="ltr">${esc(w[0])}</b><small dir="auto">${esc(mean(w))} · ${L}</small></div><button class="dbtn sm" data-a="gsSay" data-id="${esc(encodeURIComponent(w[0]))}" aria-label="${T('اسمع', 'Écouter', 'Listen')}">🔊</button></div>`))
+    + sec('📐 ' + T('قواعد', 'Grammaire', 'Grammar'), o.gram.map(({ L, g }) => row('📐', UL === 'ar' ? grT(g.ar).ar : (UL === 'en' ? (g.en || g.fr) : g.fr), L, 'gsGo', 'gr|' + L + '|' + g.id)))
+    + sec('🎬 ' + T('فيديوهات وملفات', 'Vidéos et fichiers', 'Videos and files'), o.media.map(it => row(it.kind === 'video' ? '🎬' : '📎', it.title, (it.level || '') + (it.cat ? ' · ' + it.cat : ''), 'gsGo', 'md|' + (it.cat === 'بودكاست' ? 'podcast' : it.kind === 'video' ? 'videos' : 'files') + '|' + it.title)))
+    + sec('📝 ' + T('اختبارات', 'Quiz', 'Quizzes'), o.quiz.map(z => row('📝', z.title, (z.level || '') + (quizKind(z) ? ' · ✍️' : ''), 'gsGo', 'qz|' + z.title)));
+  return html || `<p class="note">${T('لا توجد نتائج.', 'Aucun résultat.', 'No results.')}</p>`;
+}
+function gsPaint(){
+  const r = document.getElementById('gsres'); if(r){ r.innerHTML = gsHtml(); try{ uiTr(r); }catch(e){} }
+  document.querySelectorAll('[data-a=gsT]').forEach(b => b.classList.toggle('on', b.dataset.id === GS.t));
+  document.querySelectorAll('[data-a=gsL]').forEach(b => b.classList.toggle('on', b.dataset.id === GS.L));
+}
+function gsOpen(){
+  const T = lT, ty = [['all', T('الكل', 'Tout', 'All')], ['les', T('دروس', 'Leçons', 'Lessons')], ['word', T('كلمات', 'Mots', 'Words')], ['gram', T('قواعد', 'Grammaire', 'Grammar')], ['media', T('فيديو/ملفات', 'Vidéos/fichiers', 'Videos/files')], ['quiz', T('اختبارات', 'Quiz', 'Quizzes')]];
+  openModal(`<h3>🔍 ${T('بحث', 'Recherche', 'Search')}</h3>
+    <div class="sbox">${I('search','s')}<input type="search" id="gs_in" dir="auto" autocomplete="off" placeholder="${T('ابحث في الدروس والكلمات والقواعد…', 'Cherchez leçons, mots, grammaire…', 'Search lessons, words, grammar…')}" value="${esc(GS.q)}"></div>
+    <div class="chips" style="margin:8px 0">${ty.map(([k, l]) => `<button class="chip ${GS.t === k ? 'on' : ''}" data-a="gsT" data-id="${k}">${l}</button>`).join('')}</div>
+    <div class="chips" style="margin:0 0 10px"><button class="chip ${GS.L === 'all' ? 'on' : ''}" data-a="gsL" data-id="all">${T('كل المستويات', 'Tous niveaux', 'All levels')}</button>${['A1','A2','B1','B2','C1','C2'].map(k => `<button class="chip ${GS.L === k ? 'on' : ''}" data-a="gsL" data-id="${k}">${k}</button>`).join('')}</div>
+    <div id="gsres">${gsHtml()}</div>`);
+  setTimeout(() => { const e = document.getElementById('gs_in'); if(e) e.focus(); }, 80);
+}
+document.addEventListener('input', e => { if(e.target && e.target.id === 'gs_in'){ GS.q = e.target.value; gsPaint(); } });
+const GSH = {
+  gsOpen:() => gsOpen(), gsT:id => { GS.t = id; gsPaint(); }, gsL:id => { GS.L = id; gsPaint(); },
+  gsSay:id => { try{ speak(decodeURIComponent(id), .9); }catch(e){} },
+  gsGo:id => {
+    const p = String(id).split('|');
+    if(p[0] === 'les'){ closeModal(); const a = Object.keys(LVC).flatMap(L => lvLs(L)).find(x => x.id === p[1]); let lk = false; try{ lk = typeof lvLocked === 'function' && a && !!lvLocked(a); }catch(e){} if(lk){ toast(lT('أكمل الدروس السابقة لفتح هذا الدرس.', 'Terminez les leçons précédentes pour ouvrir celle-ci.', 'Finish the previous lessons to open this one.'), 'err'); return; } lvOpenLesson(p[1]); return; }
+    if(p[0] === 'gr'){ closeModal(); DASHH.dashLesson(p[1] + '|' + p[2]); return; }
+    const q = p.slice(p[0] === 'md' ? 2 : 1).join('|');
+    closeModal(); state.tab = p[0] === 'md' ? p[1] : 'quizzes'; state.q = q; state.level = 'all'; state.cls = 'all'; state.cat = 'all'; render(); window.scrollTo(0, 0);
+  }
+};
+
 const DASHH = {
+  planStep:id => { if(id === 'dicw') return dicStartWeak(); if(id === 'les'){ const c = dashContinue(); if(c) return DASHH.dashLesson(c.L + '|' + c.l.id); return; } if(id === 'game'){ planMark(2); state.tab = 'games'; render(); window.scrollTo(0, 0); } },
   dashLevel:id => { if(LVC[id]){ lvOpenLevel(id); return; } if(!GR[id]) return; GRS.level = id; GRS.view = 'menu'; grSave(); state.tab = 'grammar'; render(); window.scrollTo(0, 0); },
   dashLesson:id => { const [L, lid] = String(id).split('|'); if(!GR[L]) return; GRS.level = L; grSave(); state.tab = 'grammar'; GRH.grOpen(lid); }
 };
@@ -12163,7 +12329,7 @@ function uiTr(root){
   root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el => ['aria-label','title','placeholder'].forEach(a => { const x = el.getAttribute(a); if(x){ const y = uiT(x); if(y !== x) el.setAttribute(a, y); } }));
 }
 function uiSwitch(){
-  return `<span class="ulang" data-notr role="group" aria-label="Language">${[['fr','Français','FR'],['en','English','EN'],['ar','عربي','عربي']].map(([k,l,sh]) => `<button class="${UL === k ? 'on' : ''}" data-a="uiLang" data-id="${k}" ${UL === k ? 'aria-pressed="true"' : 'aria-pressed="false"'}><span class="lf">${l}</span><span class="ls">${sh}</span></button>`).join('')}</span>`;
+  return `<button class="gsbtn" data-a="gsOpen" aria-label="${lT('بحث','Rechercher','Search')}" data-notr>🔍</button><span class="ulang" data-notr role="group" aria-label="Language">${[['fr','Français','FR'],['en','English','EN'],['ar','عربي','عربي']].map(([k,l,sh]) => `<button class="${UL === k ? 'on' : ''}" data-a="uiLang" data-id="${k}" ${UL === k ? 'aria-pressed="true"' : 'aria-pressed="false"'}><span class="lf">${l}</span><span class="ls">${sh}</span></button>`).join('')}</span>`;
 }
 function uiShell(){
   const a = document.getElementById('auth'); if(a) a.insertAdjacentHTML('afterbegin', uiSwitch());
@@ -12522,7 +12688,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); }
@@ -12537,6 +12703,8 @@ const H = {
   qk:id=>{ state.qk = id; render(); },
   qsort:id=>{ state.qs = id; render(); },
   dicOpen:()=>dicOpen(), dicStart:()=>dicStart(), dicSay:id=>dicSay(id==='slow'), dicCheck:()=>dicCheck(), dicNext:()=>dicNext(), dicRetry:()=>dicRetry(), dicHint:()=>dicHint(), dicReveal:()=>dicReveal(), dicIns:id=>dicIns(id),
+  prOpen:()=>prOpen(), prStart:()=>prStart(), prAccept:()=>prAccept(), prListen:()=>prListen(), prNext:()=>prNext(), prSay:id=>prSay(id==='slow'), prSelf:id=>prSelf(id==='1'),
+  prCfg:id=>{ const [k,v] = String(id).split(':'); if(k==='L') PR.L = v; if(k==='s') PR.src = v; if(k==='n') PR.n = +v; prRender(); },
   dicCfg:id=>{ const [k,v] = String(id).split(':'); if(k==='L') DIC.L = v; if(k==='s') DIC.src = v; if(k==='n') DIC.n = +v; dicRender(); },
   login, doLogin, signup, doSignup, forgotPw, recoverySave, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); }, retryLoad: () => { state.err=''; return loadAll(); },
   addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'), addPod:()=>uploadForm('video', true),
