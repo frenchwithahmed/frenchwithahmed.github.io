@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p53</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p54</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -12289,11 +12289,11 @@ function aiCtx(id){
       const Q = LJ.qz, q = Q && Q.items[Q.i], fb = Q && Q.fb; if(!q || !fb || fb.ok) return null;
       const w = q.t === 'mc' ? q.o[fb.val] : q.t === 'tf' ? (fb.val === 'true' ? 'Vrai' : 'Faux') : q.t === 'fill' ? fb.val : q.pick.join(' ');
       const r = q.t === 'tf' ? (q.a ? 'Vrai' : 'Faux') : fb.shown;
-      return { q:aiStrip(q.q), wrong:aiStrip(w), right:aiStrip(r), level:LJ.L };
+      return { q:aiStrip(q.q), wrong:aiStrip(w), right:aiStrip(r), level:LJ.L, hint:q.e ? aiStrip(lt2(q.e)).slice(0, 300) : '' };
     }
     if(id.startsWith('gr:')){
       const qi = +id.slice(3), l = grLesson(GRS.id), q = l && l.quiz[qi], a = GRS.ans[qi]; if(!q || a == null || a === q[2]) return null;
-      return { q:aiStrip(grInline(q[0])), wrong:aiStrip(grInline(q[1][a])), right:aiStrip(grInline(q[1][q[2]])), level:GRS.level };
+      return { q:aiStrip(grInline(q[0])), wrong:aiStrip(grInline(q[1][a])), right:aiStrip(grInline(q[1][q[2]])), level:GRS.level, hint:aiStrip(grBi(q[3])).slice(0, 300) };
     }
   }catch(e){}
   return null;
@@ -12331,7 +12331,7 @@ async function aiCall(body){
 async function aiRun(ctx){
   if(AIX.busy) return; AIX.busy = true; AIX.ctx = ctx; AIX.st = 'load'; AIX.data = null; AIX.reported = false; AIX.showA = false; AIX.approved = false; aiPaint();
   try{
-    const d = await aiCall({ action:'explain', q:ctx.q, wrong:ctx.wrong, right:ctx.right, level:ctx.level });
+    const d = await aiCall({ action:'explain', q:ctx.q, wrong:ctx.wrong, right:ctx.right, level:ctx.level, hint:ctx.hint || '' });
     if(d && d.ok && d.data){ AIX.st = 'ok'; AIX.data = d.data; AIX.key = d.key; AIX.src = d.source; AIX.approved = !!d.approved; }
     else { AIX.st = 'err'; AIX.err = (d && d.code) || 'net'; }
   }catch(e){ AIX.st = 'err'; AIX.err = 'net'; }
