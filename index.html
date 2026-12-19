@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p59</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p60</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -12396,6 +12396,7 @@ function aiAdminDraw(v, err){
    <label class="cap" for="ai_site">الحد اليومي للموقع كله (0 إلى 5000)</label><input class="in" id="ai_site" type="number" min="0" max="5000" value="${s.site_daily ?? 80}">
    <div class="gacts"><button class="btn" data-a="aiAdmSave">حفظ الإعدادات</button><button class="btn sec" data-a="aiAdmRefresh">تحديث</button></div>
    <p class="cap">الشروح المحفوظة والمعتمدة لا تُحسب من الحد. لا يعمل المساعد في الاختبارات الرسمية.</p></div>
+   <div class="card aiadm"><h3 class="grh2" style="margin-top:0">نسخة احتياطية آمنة</h3><p class="cap">تحفظ الاختبارات (أسئلتها وإجاباتها وشروحها) وإعدادات المساعد والشروح المعتمدة. لا تحتوي أي طالب ولا نتيجة ولا كلمة سر ولا مفتاح. للنسخة الكاملة بالطلاب والنتائج استخدم «نسخة احتياطية كاملة» في صفحة النتائج.</p><div class="gacts"><button class="btn" data-a="bkSafeJson">تحميل نسخة المحتوى (JSON)</button><button class="btn sec" data-a="bkApprovedCsv">الشروح المعتمدة (CSV)</button></div></div>
    <h3 class="grh2">بلاغات «شرح خاطئ» (${(d.reports || []).length})</h3>${rows || '<p class="cap">لا توجد بلاغات حالياً.</p>'}
    <h3 class="grh2">الأسئلة الأكثر طلباً للشرح (${(d.top || []).length})</h3><p class="cap">مرتبة حسب عدد مرات طلب الشرح. لا تظهر هنا أي بيانات طلاب. اكتب شرحك أو عدّل شرح الذكاء الاصطناعي ثم اعتمده ليراه الطلاب أولاً دون استهلاك الحد.</p>${tops || '<p class="cap">لا توجد بيانات بعد.</p>'}`;
 }
@@ -12450,6 +12451,34 @@ const QAH = {
   qaSave:id => { QA.ok = true; saveQuiz(id || undefined); },
   qaHide:() => { const b = document.getElementById('qa_box'); if(b) b.remove(); }
 };
+/* ===== نسخة المحتوى والإعدادات الآمنة (JSON / CSV): أسئلة وإجاباتها وشروحها + إعدادات المساعد + الشروح المعتمدة. بلا طلاب ولا نتائج ولا كلمات سر ولا مفاتيح ===== */
+const bkDate = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+function bkSave(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function bkSafeJson(){
+  if(!state.teacher || !sb){ toast('هذه الميزة للمعلم فقط', 'err'); return; }
+  toast('جارٍ تجهيز النسخة…');
+  try{
+    const z = await sb.from('quizzes').select('id,title,level,description,questions,time_limit_min,max_attempts').order('created_at', { ascending:true }); if(z.error) throw z.error;
+    const k = await sb.from('quiz_keys').select('quiz_id,answers,explanations'); if(k.error) throw k.error;
+    const km = new Map((k.data || []).map(x => [x.quiz_id, x]));
+    const quizzes = (z.data || []).map(q => { const kk = km.get(q.id) || {}; return { title:q.title, level:q.level, description:q.description, time_limit_min:q.time_limit_min, max_attempts:q.max_attempts, questions:q.questions, answers:kk.answers || null, explanations:kk.explanations || null }; });
+    let ai = null; try{ const d = await aiCall({ action:'export' }); if(d && d.ok) ai = { settings:d.settings, approved:d.approved }; }catch(e){}
+    bkSave('french-online-content-' + bkDate() + '.json', JSON.stringify({ app:'French Online', kind:'content-and-settings', created:new Date().toISOString(), quizzes, ai }, null, 1), 'application/json');
+    toast('تم حفظ النسخة: ' + quizzes.length + ' اختباراً' + (ai ? ' و' + (ai.approved || []).length + ' شرحاً معتمداً' : ' (تعذّر جلب إعدادات المساعد)'), 'ok');
+  }catch(e){ toast('تعذّر تجهيز النسخة: ' + errMsg(e), 'err'); }
+}
+async function bkApprovedCsv(){
+  try{
+    const d = await aiCall({ action:'export' }); if(!d || !d.ok){ toast('تعذّر جلب الشروح', 'err'); return; }
+    const cell = v => { let s = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const rows = d.approved || []; if(!rows.length){ toast('لا توجد شروح معتمدة بعد', 'err'); return; }
+    const lines = [['المستوى', 'السؤال', 'الإجابة الخاطئة', 'الإجابة الصحيحة', 'الشرح', 'مثال', 'ترجمة المثال'].map(cell).join(',')];
+    rows.forEach(r => lines.push([r.level, r.q_text, r.wrong_text, r.right_text, r.reason_ar, r.example_fr, r.example_ar].map(cell).join(',')));
+    bkSave('approved-explanations-' + bkDate() + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    toast('تم تجهيز الملف (' + rows.length + ' شرحاً) — افتحه بـ Excel', 'ok');
+  }catch(e){ toast('تعذّر التصدير', 'err'); }
+}
+const BKH = { bkSafeJson:() => bkSafeJson(), bkApprovedCsv:() => bkApprovedCsv() };
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12916,7 +12945,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
