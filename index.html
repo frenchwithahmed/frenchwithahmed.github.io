@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p56</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p57</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -12362,6 +12362,7 @@ function aiAdminDraw(v, err){
   if(!AID.d){ v.innerHTML = err + `<h2 class="st"><span>🤖 المساعد الذكي</span></h2><div class="errbox">${AID.err === 'net' ? 'تعذّر الاتصال بالمساعد. تأكد أن الـ Function منشورة.' : 'تعذّر تحميل الإعدادات (' + esc(AID.err) + ')'}</div><button class="btn" data-a="aiAdmRefresh">إعادة المحاولة</button>`; return; }
   const d = AID.d, s = d.settings || {}, w = d.week || {};
   const rows = (d.reports || []).map(r => { const x = r.ai_explanation_cache || {}; return `<div class="card airep"><p><b>السؤال:</b> <span lang="fr" dir="ltr">${esc(x.q_text || '')}</span></p><p><b>إجابة الطالب:</b> <span lang="fr" dir="ltr">${esc(x.wrong_text || '')}</span> · <b>الصحيحة:</b> <span lang="fr" dir="ltr">${esc(x.right_text || '')}</span></p>${r.reason ? `<p><b>سبب البلاغ:</b> ${esc(r.reason)}</p>` : ''}<label class="cap" for="air_${esc(r.cache_key.slice(0, 8))}">الشرح (يمكنك تعديله قبل الاعتماد)</label><textarea class="in" id="air_${esc(r.cache_key.slice(0, 8))}" rows="4">${esc(x.reason_ar || '')}</textarea><div class="gacts"><button class="btn" data-a="aiAdmReview" data-id="${esc(r.cache_key)}|approved">اعتماد بعد التعديل</button><button class="btn sec" data-a="aiAdmReview" data-id="${esc(r.cache_key)}|rejected">رفض الشرح (يُحذف من العرض)</button></div></div>`; }).join('');
+  const tops = (d.top || []).map(r => { const id = esc(r.cache_key), ap = r.status === 'approved', lg = /[\u0600-\u06FF]/.test(r.reason_ar || '') ? 'ع' : (/\b(the|is|you|your)\b/i.test(r.reason_ar || '') ? 'EN' : 'FR'); return `<div class="card airep"><p><b>السؤال:</b> <span lang="fr" dir="ltr">${esc(r.q_text || '')}</span> <small>(${esc(r.level || '')})</small></p><p><b>إجابة الطالب:</b> <span lang="fr" dir="ltr">${esc(r.wrong_text || '')}</span> · <b>الصحيحة:</b> <span lang="fr" dir="ltr">${esc(r.right_text || '')}</span></p><p class="cap">طُلب ${(r.hits || 0) + 1} مرة · لغة الشرح: ${lg} · ${ap ? '✓ معتمد' : '🤖 ذكاء اصطناعي'}</p><label class="cap" for="aiw_${id.slice(0, 8)}">الشرح</label><textarea class="in" id="aiw_${id.slice(0, 8)}" rows="4">${esc(r.reason_ar || '')}</textarea><div class="gacts"><button class="btn" data-a="aiAdmTop" data-id="${id}">${ap ? 'حفظ التعديل' : 'اعتماد شرحي'}</button></div></div>`; }).join('');
   v.innerHTML = err + `<h2 class="st"><span>🤖 المساعد الذكي <small>«اشرح لي غلطي»</small></span></h2>
    <div class="card aiadm"><div class="aistat"><div><b>${d.today || 0}</b><span>شروح حيّة اليوم</span></div><div><b>${w.cache || 0}</b><span>من الكاش (7 أيام)</span></div><div><b>${(w.groq || 0) + (w.cloudflare || 0)}</b><span>من المزوّد (7 أيام)</span></div><div><b>${(w.error || 0)}</b><span>أخطاء (7 أيام)</span></div><div><b>${(w.limit || 0)}</b><span>رُفضت بالحد (7 أيام)</span></div></div>
    <label class="aitog"><input type="checkbox" id="ai_on" ${s.live_enabled ? 'checked' : ''}> تشغيل الشرح الحيّ بالذكاء الاصطناعي</label>
@@ -12369,13 +12370,19 @@ function aiAdminDraw(v, err){
    <label class="cap" for="ai_site">الحد اليومي للموقع كله (0 إلى 5000)</label><input class="in" id="ai_site" type="number" min="0" max="5000" value="${s.site_daily ?? 80}">
    <div class="gacts"><button class="btn" data-a="aiAdmSave">حفظ الإعدادات</button><button class="btn sec" data-a="aiAdmRefresh">تحديث</button></div>
    <p class="cap">الشروح المحفوظة والمعتمدة لا تُحسب من الحد. لا يعمل المساعد في الاختبارات الرسمية.</p></div>
-   <h3 class="grh2">بلاغات «شرح خاطئ» (${(d.reports || []).length})</h3>${rows || '<p class="cap">لا توجد بلاغات حالياً.</p>'}`;
+   <h3 class="grh2">بلاغات «شرح خاطئ» (${(d.reports || []).length})</h3>${rows || '<p class="cap">لا توجد بلاغات حالياً.</p>'}
+   <h3 class="grh2">الأسئلة الأكثر طلباً للشرح (${(d.top || []).length})</h3><p class="cap">مرتبة حسب عدد مرات طلب الشرح. لا تظهر هنا أي بيانات طلاب. اكتب شرحك أو عدّل شرح الذكاء الاصطناعي ثم اعتمده ليراه الطلاب أولاً دون استهلاك الحد.</p>${tops || '<p class="cap">لا توجد بيانات بعد.</p>'}`;
 }
 const AIAH = {
   aiAdmRefresh:async () => { await aiAdminLoad(); aiAdminDraw(); },
   aiAdmSave:async () => {
     const on = document.getElementById('ai_on').checked, per = +document.getElementById('ai_per').value, site = +document.getElementById('ai_site').value;
     try{ const d = await aiCall({ action:'settings_set', live_enabled:on, per_student_daily:per, site_daily:site }); if(d && d.ok){ AID.d = d; aiAdminDraw(); toast('تم حفظ الإعدادات'); } else toast('تعذّر الحفظ', 'err'); }catch(e){ toast('تعذّر الحفظ', 'err'); }
+  },
+  aiAdmTop:async id => {
+    const ta = document.getElementById('aiw_' + String(id).slice(0, 8)); const txt = ta ? ta.value.trim() : '';
+    if(txt.length < 10){ toast('اكتب الشرح أولاً', 'err'); return; }
+    try{ const d = await aiCall({ action:'review', key:id, status:'approved', reason_ar:txt }); if(d && d.ok){ AID.d = d; aiAdminDraw(); toast('تم اعتماد الشرح'); } else toast('تعذّر التنفيذ', 'err'); }catch(e){ toast('تعذّر التنفيذ', 'err'); }
   },
   aiAdmReview:async id => {
     const [key, st] = String(id).split('|'); const ta = document.getElementById('air_' + key.slice(0, 8));
