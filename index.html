@@ -1189,7 +1189,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 .aibox{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.aire{margin:0 0 8px;padding:0;list-style:none;line-height:1.9}.aire li{padding:6px 0;border-bottom:1px dashed #e5e7eb}.aire li:last-child{border-bottom:0}.aire b{display:block;font-size:12px;color:#6b7280;font-weight:700}.aiex{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:8px;background:#fff}.aiexr{display:flex;align-items:center;gap:10px;justify-content:flex-start}.aiexr .vsp{flex:none;position:static}.aiar{color:#6b7280;font-size:13px}.aipr{margin-top:10px}.aians{color:#15803d;font-weight:700}
 .aitag{font-size:12px;color:#6b7280}.aitag.ok{color:#15803d;font-weight:700}.aierr{padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;margin:10px 0;line-height:1.8}
 .aistat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}.aistat>div{background:#f8fafc;border-radius:10px;padding:8px;text-align:center}.aistat b{display:block;font-size:20px}.aistat span{font-size:11px;color:#6b7280}.aitog{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700}.airep{margin:10px 0}
-</style>
+.qabox{border:1px solid #d9a521;background:#fff6dd;color:#4d3800;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.92rem}.qabox ul{margin:8px 0;padding-inline-start:20px}.qabox li{margin-bottom:6px}.qabox .cap{color:#6b5200}</style>
 </head>
 <body>
 <!-- مكتبة الأيقونات -->
@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p57</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p58</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -2380,6 +2380,7 @@ async function saveQuiz(editId){
     qsx.push({ q, options, correct: isEs ? -1 : map[correctRaw], explain, imgFile, imgUrl, type: isEs ? 'essay' : '', pts: isEs ? Math.min(100, Math.max(1, parseInt(b.querySelector('.qpts').value,10) || 5)) : 0, pk });
   }
   if(!qsx.length){ toast('أضف سؤالاً واحداً على الأقل','err'); return; }
+  { const force = QA.ok; QA.ok = false; const wa = force ? [] : qzAudit(qsx); if(wa.length){ qzAuditShow(wa, editId); return; } }
   /* تجميع أسئلة كل نص قراءة متتالية ليظهر النص مرة واحدة قبلها */
   { const emitted = new Set(), ordered = [];
     qsx.forEach(x => { if(!x.pk){ ordered.push(x); return; } if(emitted.has(x.pk)) return; emitted.add(x.pk); qsx.filter(y => y.pk === x.pk).forEach(y => ordered.push(y)); });
@@ -12389,6 +12390,41 @@ const AIAH = {
     try{ const d = await aiCall({ action:'review', key, status:st, reason_ar:st === 'approved' && ta ? ta.value : undefined }); if(d && d.ok){ AID.d = d; aiAdminDraw(); toast(st === 'approved' ? 'تم اعتماد الشرح' : 'تم رفض الشرح'); } else toast('تعذّر التنفيذ', 'err'); }catch(e){ toast('تعذّر التنفيذ', 'err'); }
   }
 };
+/* ===== تدقيق الأسئلة قبل الحفظ: تنبيهات فقط، لا تمنع الحفظ ولا تغيّر أي سؤال تلقائياً ===== */
+const QA = { ok:false };
+const QA_ACC = { etudiant:'étudiant', etudiante:'étudiante', etudiants:'étudiants', eleve:'élève', eleves:'élèves', francais:'français', francaise:'française', ecole:'école', deja:'déjà', voila:'voilà', tres:'très', apres:'après', pere:'père', mere:'mère', frere:'frère', ecouter:'écouter', ecoute:'écoute', etre:'être', lecon:'leçon', reponse:'réponse', annee:'année', cafe:'café', telephone:'téléphone', theatre:'théâtre', ete:'été' };
+const qaK = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const qaN = s => qaK(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+function qzAudit(qsx){
+  const w = [], seen = new Map();
+  qsx.forEach((x, i) => {
+    const n = i + 1, add = m => w.push({ n, q:x.q, m });
+    const k = qaN(x.q); if(k){ if(seen.has(k)) add('نص السؤال مكرر مع السؤال رقم ' + seen.get(k)); else seen.set(k, n); }
+    const plain = String(x.q || '').replace(/[_\s.…?!:;,«»"'()\-–—]+/g, '');
+    if(plain.length < 6 && !x.imgUrl && !x.imgFile && !x.pk) add('السؤال قصير جداً وليس معه صورة أو نص قراءة، قد يكون بلا سياق');
+    if(x.type === 'essay') return;
+    const os = x.options || [], keys = os.map(qaK), norms = os.map(qaN);
+    for(let a = 0; a < os.length; a++) for(let b = a + 1; b < os.length; b++){
+      if(!keys[a] || !keys[b]) continue;
+      if(keys[a] === keys[b]) add('خياران مكرران: «' + os[a] + '»');
+      else if(norms[a] === norms[b]) add('خياران يختلفان بالتشكيل فقط: «' + os[a] + '» و«' + os[b] + '»، فقد يُعدّان إجابتين صحيحتين');
+    }
+    const bad = new Set(); [x.q].concat(os).forEach(t => (String(t || '').match(/[A-Za-zÀ-ÿ]+/g) || []).forEach(tok => { const l = tok.toLowerCase(); if(QA_ACC[l]) bad.add(tok + ' ← ' + QA_ACC[l]); }));
+    if(bad.size) add('ربما نقص تشكيل: ' + [...bad].slice(0, 4).join('، '));
+  });
+  return w;
+}
+function qzAuditShow(w, editId){
+  const old = document.getElementById('qa_box'); if(old) old.remove();
+  const btn = document.getElementById('savebtn'); if(!btn) return;
+  const box = document.createElement('div'); box.id = 'qa_box'; box.className = 'qabox'; box.setAttribute('role', 'alert');
+  box.innerHTML = `<b>⚠️ تنبيهات قبل الحفظ (${w.length})</b><ul>${w.slice(0, 12).map(x => `<li><b>السؤال ${x.n}</b> <span lang="fr" dir="auto">${esc(String(x.q || '').slice(0, 50))}</span><br>${esc(x.m)}</li>`).join('')}</ul>${w.length > 12 ? `<p class="cap">وتنبيهات أخرى (${w.length - 12}) تظهر بعد معالجة هذه.</p>` : ''}<p class="cap">هذه تنبيهات فقط ولم يتغير شيء تلقائياً. عدّل ما تراه ثم اضغط حفظ، أو احفظ كما هو.</p><div class="gacts"><button class="btn" type="button" data-a="qaSave" ${editId ? `data-id="${esc(editId)}"` : ''}>احفظ رغم التنبيهات</button><button class="btn sec" type="button" data-a="qaHide">سأعدّل أولاً</button></div>`;
+  btn.insertAdjacentElement('beforebegin', box); try{ box.scrollIntoView({ block:'center' }); }catch(e){}
+}
+const QAH = {
+  qaSave:id => { QA.ok = true; saveQuiz(id || undefined); },
+  qaHide:() => { const b = document.getElementById('qa_box'); if(b) b.remove(); }
+};
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12855,7 +12891,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
