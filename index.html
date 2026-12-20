@@ -1189,7 +1189,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 .aibox{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.aire{margin:0 0 8px;padding:0;list-style:none;line-height:1.9}.aire li{padding:6px 0;border-bottom:1px dashed #e5e7eb}.aire li:last-child{border-bottom:0}.aire b{display:block;font-size:12px;color:#6b7280;font-weight:700}.aiex{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:8px;background:#fff}.aiexr{display:flex;align-items:center;gap:10px;justify-content:flex-start}.aiexr .vsp{flex:none;position:static}.aiar{color:#6b7280;font-size:13px}.aipr{margin-top:10px}.aians{color:#15803d;font-weight:700}
 .aitag{font-size:12px;color:#6b7280}.aitag.ok{color:#15803d;font-weight:700}.aierr{padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;margin:10px 0;line-height:1.8}
 .aistat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}.aistat>div{background:#f8fafc;border-radius:10px;padding:8px;text-align:center}.aistat b{display:block;font-size:20px}.aistat span{font-size:11px;color:#6b7280}.aitog{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700}.airep{margin:10px 0}
-.qabox{border:1px solid #d9a521;background:#fff6dd;color:#4d3800;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.92rem}.qabox ul{margin:8px 0;padding-inline-start:20px}.qabox li{margin-bottom:6px}.qabox .cap{color:#6b5200}</style>
+.qabox{border:1px solid #d9a521;background:#fff6dd;color:#4d3800;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.92rem}.qabox ul{margin:8px 0;padding-inline-start:20px}.qabox li{margin-bottom:6px}.qabox .cap{color:#6b5200}.aiopt{display:flex;align-items:center;gap:8px;margin:6px 0}.aiopt .in{flex:1;margin:0}.aidrl{margin:6px 0;padding-inline-start:20px}.aidrl li{margin-bottom:8px}</style>
 </head>
 <body>
 <!-- مكتبة الأيقونات -->
@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p60</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p61</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -12381,7 +12381,7 @@ async function aiAdminLoad(extra){
   catch(e){ AID.err = 'net'; }
 }
 async function renderAiAdmin(v, err){
-  v.innerHTML = err + skel(); await aiAdminLoad(); if(state.tab !== 'aiadmin') return; aiAdminDraw(v, err);
+  v.innerHTML = err + skel(); await aiAdminLoad(); await aiDraftsLoad(); if(state.tab !== 'aiadmin') return; aiAdminDraw(v, err);
 }
 function aiAdminDraw(v, err){
   v = v || document.getElementById('view'); err = err || '';
@@ -12397,6 +12397,7 @@ function aiAdminDraw(v, err){
    <div class="gacts"><button class="btn" data-a="aiAdmSave">حفظ الإعدادات</button><button class="btn sec" data-a="aiAdmRefresh">تحديث</button></div>
    <p class="cap">الشروح المحفوظة والمعتمدة لا تُحسب من الحد. لا يعمل المساعد في الاختبارات الرسمية.</p></div>
    <div class="card aiadm"><h3 class="grh2" style="margin-top:0">نسخة احتياطية آمنة</h3><p class="cap">تحفظ الاختبارات (أسئلتها وإجاباتها وشروحها) وإعدادات المساعد والشروح المعتمدة. لا تحتوي أي طالب ولا نتيجة ولا كلمة سر ولا مفتاح. للنسخة الكاملة بالطلاب والنتائج استخدم «نسخة احتياطية كاملة» في صفحة النتائج.</p><div class="gacts"><button class="btn" data-a="bkSafeJson">تحميل نسخة المحتوى (JSON)</button><button class="btn sec" data-a="bkApprovedCsv">الشروح المعتمدة (CSV)</button></div></div>
+   ${aiDraftsHtml()}
    <h3 class="grh2">بلاغات «شرح خاطئ» (${(d.reports || []).length})</h3>${rows || '<p class="cap">لا توجد بلاغات حالياً.</p>'}
    <h3 class="grh2">الأسئلة الأكثر طلباً للشرح (${(d.top || []).length})</h3><p class="cap">مرتبة حسب عدد مرات طلب الشرح. لا تظهر هنا أي بيانات طلاب. اكتب شرحك أو عدّل شرح الذكاء الاصطناعي ثم اعتمده ليراه الطلاب أولاً دون استهلاك الحد.</p>${tops || '<p class="cap">لا توجد بيانات بعد.</p>'}`;
 }
@@ -12479,6 +12480,51 @@ async function bkApprovedCsv(){
   }catch(e){ toast('تعذّر التصدير', 'err'); }
 }
 const BKH = { bkSafeJson:() => bkSafeJson(), bkApprovedCsv:() => bkApprovedCsv() };
+/* ===== مولّد مسودات الأسئلة (للمعلم): كل ناتج مسودة لا يراها طالب، ولا تدخل اختباراً إلا بعد اعتمادك سؤالاً سؤالاً ===== */
+AID.dr = { list:[], busy:false, msg:'' };
+async function aiDraftsLoad(){ try{ const d = await aiCall({ action:'drafts' }); if(d && d.ok) AID.dr.list = d.drafts || []; }catch(e){} }
+const AI_DR_ERR = { draft_limit:'وصلت إلى الحد اليومي لتوليد المسودات (100 مسودة). جرّب غداً.', provider:'تعذّر توليد أسئلة صالحة هذه المرة. أعد المحاولة أو اكتب الموضوع بشكل أوضح.', bad:'اكتب الموضوع بوضوح (3 أحرف على الأقل).', role:'هذه الميزة للمعلم فقط.' };
+function aiDraftsHtml(){
+  const S = AID.dr, dr = S.list.filter(x => x.status === 'draft'), ap = S.list.filter(x => x.status === 'approved');
+  const lv = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const form = `<div class="card aiadm"><h3 class="grh2" style="margin-top:0">✍️ مولّد مسودات الأسئلة</h3><p class="cap">يقترح الذكاء الاصطناعي أسئلة أصلية كمسودات فقط. لا يراها أي طالب، ولا تدخل اختباراً إلا بعد مراجعتك واعتمادك لكل سؤال.</p>
+    <label class="cap" for="ai_dl">المستوى</label><select class="in" id="ai_dl">${lv.map(x => `<option>${x}</option>`).join('')}</select>
+    <label class="cap" for="ai_dt">الموضوع</label><input class="in" id="ai_dt" dir="auto" maxlength="120" placeholder="مثال: الفعل être مع الضمائر">
+    <label class="cap" for="ai_dn">عدد الأسئلة</label><select class="in" id="ai_dn"><option>3</option><option selected>5</option><option>8</option></select>
+    ${S.busy ? '<p class="cap">⏳ جارٍ التوليد… قد يستغرق دقيقة.</p>' : '<div class="gacts"><button class="btn" data-a="aiDrGen">ولّد مسودات</button></div>'}${S.msg ? `<p class="cap">${esc(S.msg)}</p>` : ''}</div>`;
+  const cards = dr.map(x => { const id = esc(x.id); const o = Array.isArray(x.options) ? x.options : [];
+    return `<div class="card airep"><p class="cap">${esc(x.level)} · ${esc(x.topic)}</p><textarea class="in" id="drq_${id}" rows="2" dir="auto" aria-label="نص السؤال">${esc(x.q)}</textarea>
+      ${o.map((t, i) => `<label class="aiopt"><input type="radio" name="drc_${id}" value="${i}" ${i === x.correct ? 'checked' : ''} aria-label="الإجابة الصحيحة"><input class="in" id="dro${i}_${id}" dir="auto" value="${esc(t)}" aria-label="خيار ${i + 1}"></label>`).join('')}
+      <textarea class="in" id="dre_${id}" rows="2" dir="auto" placeholder="الشرح بالعربية" aria-label="الشرح">${esc(x.explain || '')}</textarea>
+      <div class="gacts"><button class="btn" data-a="aiDrOk" data-id="${id}">اعتمد</button><button class="btn sec" data-a="aiDrSave" data-id="${id}">حفظ التعديل</button><button class="btn sec" data-a="aiDrNo" data-id="${id}">ارفض</button></div></div>`; }).join('');
+  const apl = ap.map(x => `<li><span lang="fr" dir="auto">${esc(x.q)}</span> <button class="btn sec" data-a="aiDrBack" data-id="${esc(x.id)}">إلغاء الاعتماد</button></li>`).join('');
+  return form + `<h3 class="grh2">المسودات بانتظار مراجعتك (${dr.length})</h3>${cards || '<p class="cap">لا توجد مسودات.</p>'}
+    <h3 class="grh2">الأسئلة المعتمدة (${ap.length})</h3>${ap.length ? `<ul class="aidrl">${apl}</ul><div class="gacts"><button class="btn" data-a="aiDrDl">تنزيل المعتمدة (JSON)</button></div><p class="cap">لإدخالها في اختبار: افتح محرّر الاختبار واضغط «استيراد JSON».</p>` : '<p class="cap">لم تعتمد أي سؤال بعد.</p>'}`;
+}
+async function aiDrDo(body, ok){
+  try{ const d = await aiCall(body); if(d && d.ok){ AID.dr.list = d.drafts || []; AID.dr.msg = ok || ''; } else AID.dr.msg = AI_DR_ERR[(d && d.code) || ''] || 'تعذّر التنفيذ. تأكد أنك نشرت آخر نسخة من الـ Function.'; }
+  catch(e){ AID.dr.msg = 'تعذّر الاتصال.'; }
+  AID.dr.busy = false; aiAdminDraw();
+}
+const aiDrRead = id => { const g = k => document.getElementById(k + '_' + id), r = document.querySelector('input[name="drc_' + id + '"]:checked');
+  return { id, q:g('drq') ? g('drq').value.trim() : '', options:[0, 1, 2, 3].map(i => g('dro' + i) ? g('dro' + i).value.trim() : ''), correct:r ? +r.value : 0, explain:g('dre') ? g('dre').value.trim() : '' }; };
+const AIDRH = {
+  aiDrGen:async () => {
+    const level = document.getElementById('ai_dl').value, topic = document.getElementById('ai_dt').value.trim(), count = +document.getElementById('ai_dn').value;
+    if(topic.length < 3){ AID.dr.msg = AI_DR_ERR.bad; aiAdminDraw(); return; }
+    AID.dr.busy = true; AID.dr.msg = ''; aiAdminDraw(); await aiDrDo({ action:'draft_gen', level, topic, count }, 'تمت إضافة المسودات. راجع كل سؤال قبل اعتماده.');
+  },
+  aiDrSave:async id => { const x = aiDrRead(id); await aiDrDo(Object.assign({ action:'draft_edit' }, x), 'تم حفظ التعديل.'); },
+  aiDrOk:async id => { const x = aiDrRead(id); const e = await aiCall(Object.assign({ action:'draft_edit' }, x)).catch(() => null); if(!e || !e.ok){ AID.dr.msg = 'تأكد أن السؤال له 4 خيارات مختلفة وأن الإجابة الصحيحة محددة.'; aiAdminDraw(); return; } await aiDrDo({ action:'draft_set', id, status:'approved' }, 'تم اعتماد السؤال.'); },
+  aiDrNo:async id => { await aiDrDo({ action:'draft_set', id, status:'rejected' }, 'تم رفض المسودة.'); },
+  aiDrBack:async id => { await aiDrDo({ action:'draft_set', id, status:'draft' }, 'أُعيد إلى المسودات.'); },
+  aiDrDl:() => {
+    const ap = AID.dr.list.filter(x => x.status === 'approved'); if(!ap.length) return;
+    const cnt = {}; ap.forEach(x => cnt[x.level] = (cnt[x.level] || 0) + 1); const level = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    const out = { title:'Questions approuvées — ' + bkDate(), level, questions:ap.map(x => ({ q:x.q, options:x.options, correct:x.options[x.correct], explain:x.explain || '' })) };
+    bkSave('approved-questions-' + bkDate() + '.json', JSON.stringify(out, null, 2), 'application/json'); toast('تم تجهيز الملف (' + ap.length + ' سؤالاً)', 'ok');
+  }
+};
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12945,7 +12991,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
