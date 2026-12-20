@@ -1189,7 +1189,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 .aibox{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin:8px 0}.aire{margin:0 0 8px;padding:0;list-style:none;line-height:1.9}.aire li{padding:6px 0;border-bottom:1px dashed #e5e7eb}.aire li:last-child{border-bottom:0}.aire b{display:block;font-size:12px;color:#6b7280;font-weight:700}.aiex{display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:8px;background:#fff}.aiexr{display:flex;align-items:center;gap:10px;justify-content:flex-start}.aiexr .vsp{flex:none;position:static}.aiar{color:#6b7280;font-size:13px}.aipr{margin-top:10px}.aians{color:#15803d;font-weight:700}
 .aitag{font-size:12px;color:#6b7280}.aitag.ok{color:#15803d;font-weight:700}.aierr{padding:12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;margin:10px 0;line-height:1.8}
 .aistat{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}.aistat>div{background:#f8fafc;border-radius:10px;padding:8px;text-align:center}.aistat b{display:block;font-size:20px}.aistat span{font-size:11px;color:#6b7280}.aitog{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700}.airep{margin:10px 0}
-.qabox{border:1px solid #d9a521;background:#fff6dd;color:#4d3800;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.92rem}.qabox ul{margin:8px 0;padding-inline-start:20px}.qabox li{margin-bottom:6px}.qabox .cap{color:#6b5200}.aiopt{display:flex;align-items:center;gap:8px;margin:6px 0}.aiopt .in{flex:1;margin:0}.aidrl{margin:6px 0;padding-inline-start:20px}.aidrl li{margin-bottom:8px}</style>
+.qabox{border:1px solid #d9a521;background:#fff6dd;color:#4d3800;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.92rem}.qabox ul{margin:8px 0;padding-inline-start:20px}.qabox li{margin-bottom:6px}.qabox .cap{color:#6b5200}.aiopt{display:flex;align-items:center;gap:8px;margin:6px 0}.aiopt .in{flex:1;margin:0}.aidrl{margin:6px 0;padding-inline-start:20px}.aidrl li{margin-bottom:8px}.aiesbox ul{margin:6px 0}.aiesbox p{margin:6px 0}</style>
 </head>
 <body>
 <!-- مكتبة الأيقونات -->
@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p61</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p62</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -2634,12 +2634,14 @@ async function gradeEssay(rid){
   const qsn = (r.review && Array.isArray(r.review.questions) && r.review.questions.length) ? r.review.questions : (z ? z.questions : []);
   const ex = (r.review && Array.isArray(r.review.explanations)) ? r.review.explanations : [];
   const keys = Object.keys(r.essay).map(Number).sort((a,b)=>a-b);
+  GRADE_CTX = { qsn, ex, essay:r.essay };
   openModal(`<h3>تصحيح: <span dir="auto">${esc(r.student)}</span> — <span dir="auto">${esc(z ? z.title : '')}</span></h3>
     <div class="infobox">${I('sparkle','s')} الدرجة الكاملة معبّأة مسبقاً لكل سؤال: عدّلها إن أردت، أو اتركها واضغط «حفظ التصحيح» لتأكيدها. إن تركت الخانة فارغة يبقى السؤال بانتظار التصحيح.</div>
     ${keys.map(k => { const e = r.essay[k], q = qsn[k] || { q:'(سؤال)' }, p = e.p || q.pts || 5, cur = e.g == null ? p : e.g;
       return `<div class="q" data-k="${k}"><div class="qt" dir="auto">${k+1}. ${esc(q.q)} <span class="tag">${p} درجة</span></div>
         <div class="ans-essay" dir="auto">${e.t ? esc(e.t) : '<i>— بلا إجابة —</i>'}</div>
         ${ex[k] ? `<div class="infobox" dir="auto">${I('sparkle','s')} الإجابة النموذجية / المعايير: ${esc(ex[k])}</div>` : ''}
+        <div class="gacts"><button class="btn sec" type="button" data-a="aiEsDraft" data-id="${k}">🤖 مسودة تصحيح بالذكاء الاصطناعي</button></div><div id="aies_${k}"></div>
         <div class="row2"><div><label class="f">الدرجة (من ${p})</label><input class="in gd-g" type="number" min="0" max="${p}" step="1" value="${cur}" data-max="${p}"></div>
         <div><label class="f">ملاحظة للطالب (اختياري)</label><input class="in gd-n" dir="auto" maxlength="500" value="${esc(e.n || '')}"></div></div></div>`; }).join('')}
     <div class="actions"><button class="btn ok lg" data-a="saveEssayGrade" data-id="${rid}">حفظ التصحيح</button><button class="btn sec lg" data-a="close">إلغاء</button></div>`, true);
@@ -12525,6 +12527,33 @@ const AIDRH = {
     bkSave('approved-questions-' + bkDate() + '.json', JSON.stringify(out, null, 2), 'application/json'); toast('تم تجهيز الملف (' + ap.length + ' سؤالاً)', 'ok');
   }
 };
+/* ===== مسودة تصحيح مقال بالذكاء الاصطناعي (للمعلم): اقتراح فقط. الدرجة الرسمية والملاحظة تُحفظان بزر «حفظ التصحيح» بعد مراجعتك ===== */
+let GRADE_CTX = null; const AIES = {};
+const AI_ES_ERR = { off:'الشرح الحيّ متوقف من إعدادات المساعد. فعّله من تبويب «المساعد الذكي».', provider:'تعذّر الحصول على مسودة هذه المرة. أعد المحاولة.', bad:'تعذّر قراءة السؤال.', role:'هذه الميزة للمعلم فقط.' };
+function aiEsHtml(k, d){
+  const er = (d.errors || []).map(e => `<li><span lang="fr" dir="ltr">${esc(e.fr)}</span> ← <b lang="fr" dir="ltr">${esc(e.fix)}</b>${e.why ? ' — ' + esc(e.why) : ''}</li>`).join('');
+  return `<div class="infobox aiesbox"><b>🤖 مسودة مقترحة: ${d.score} / ${d.max}</b> <span class="cap">(اقتراح فقط. الدرجة الرسمية لك)</span>
+    ${d.strengths ? `<p>✅ ${esc(d.strengths)}</p>` : ''}${er ? `<ul class="aidrl">${er}</ul>` : ''}${d.note ? `<p>📝 ${esc(d.note)}</p>` : ''}
+    <div class="gacts"><button class="btn sec" type="button" data-a="aiEsCopy" data-id="${k}">انسخ الدرجة والملاحظة إلى الخانتين</button></div></div>`;
+}
+const AIESH = {
+  aiEsDraft:async k => {
+    const box = document.getElementById('aies_' + k), c = GRADE_CTX; if(!box || !c) return;
+    const e = c.essay[k] || {}, q = c.qsn[k] || { q:'' }, mx = e.p || q.pts || 5;
+    if(!confirm('سيُرسل نص إجابة الطالب فقط إلى الذكاء الاصطناعي لاقتراح مسودة، دون اسمه أو أي بيانات تعريفية. الدرجة الرسمية تبقى لك. هل تتابع؟')) return;
+    box.innerHTML = '<p class="cap">⏳ جارٍ إعداد المسودة…</p>';
+    try{
+      const d = await aiCall({ action:'essay_draft', q:String(q.q || ''), model:String(c.ex[k] || ''), text:String(e.t || ''), max:mx });
+      if(d && d.ok && d.draft){ d.draft.max = mx; AIES[k] = d.draft; box.innerHTML = aiEsHtml(k, d.draft); }
+      else box.innerHTML = `<p class="cap">${esc(AI_ES_ERR[(d && d.code) || ''] || 'تعذّر الاتصال. تأكد أنك نشرت آخر نسخة من الـ Function.')}</p>`;
+    }catch(err){ box.innerHTML = '<p class="cap">تعذّر الاتصال.</p>'; }
+  },
+  aiEsCopy:k => {
+    const d = AIES[k], b = document.querySelector('.modal .q[data-k="' + k + '"]'); if(!d || !b) return;
+    const g = b.querySelector('.gd-g'), n = b.querySelector('.gd-n'); g.value = d.score; if(d.note) n.value = d.note.slice(0, 500);
+    toast('نُسخت المسودة. راجعها ثم اضغط «حفظ التصحيح».', 'ok');
+  }
+};
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12991,7 +13020,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
