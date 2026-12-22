@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p65</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p66</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1573,11 +1573,11 @@ function renderShell0(){
     const emp = { videos:() => !items.some(i => i.kind === 'video' && i.cat !== 'بودكاست'), links:() => !links.length };
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
-  if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
+  if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
   if(state.teacher || (state.me && state.me.student)) tabs.push(['live','video','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
-  const _ord = ['home','placement','podcast','files','videos','quizzes','assignments','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
+  const _ord = ['home','placement','podcast','files','videos','quizzes','assignments','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
   $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes','assignments'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
   fitNav();
@@ -1791,6 +1791,7 @@ function render0(){
   if(state.tab==='track') return renderTrack(v, err);
   if(state.tab==='aiadmin' && state.teacher) return renderAiAdmin(v, err);
   if(state.tab==='writings' && state.teacher) return renderWritings(v, err);
+  if(state.tab==='plres' && state.teacher) return renderPlres(v, err);
   if(state.tab==='results') return renderResults(v, err);
   if(state.tab==='people') return renderPeople(v, err);
   if(state.tab==='mine') return renderMine(v, err);
@@ -12686,6 +12687,30 @@ const WSH = {
     toast('تم اعتماد الملاحظة والدرجة ✓', 'ok'); wsDraw();
   }
 };
+const PLR = { rows:[], cls:'all', err:'' };
+async function renderPlres(v, err){
+  v.innerHTML = err + skel();
+  try{ const r = await sb.from('placement_results').select('id,student_id,created_at,placed,start_level,n,scores').order('created_at', { ascending:false }).limit(300); if(r.error) throw r.error; PLR.rows = r.data || []; PLR.err = ''; }
+  catch(e){ PLR.rows = []; PLR.err = errMsg(e); }
+  if(state.tab !== 'plres') return; plrDraw(v, err);
+}
+function plrDraw(v, err){
+  v = v || document.getElementById('view'); const rows = PLR.rows.filter(r => { if(PLR.cls === 'all') return true; const s = students.find(x => x.id === r.student_id); return s && s.class_id === PLR.cls; });
+  const last = {}; rows.forEach(r => { if(!last[r.student_id]) last[r.student_id] = r; });
+  const dist = {}; Object.values(last).forEach(r => { dist[r.start_level] = (dist[r.start_level] || 0) + 1; });
+  const pc = (a) => a && a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '—';
+  v.innerHTML = (err || '') + `<h2 class="st"><span>📊 نتائج تحديد المستوى</span></h2><p class="cap">نتائج الطلاب المسجّلين فقط. هي تقديرية للتوجيه وليست درجة رسمية.</p>${PLR.err ? `<div class="errbox">${esc(PLR.err)}</div>` : ''}
+    <div class="gacts"><select class="in" data-a="plrCls" aria-label="الصف"><option value="all">كل الصفوف</option>${classes.map(c => `<option value="${esc(c.id)}"${PLR.cls === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><button class="btn sec" data-a="plrReload">تحديث</button></div>
+    <p><b>آخر مستوى مقترح لكل طالب:</b> ${Object.keys(dist).sort().map(k => `<span dir="ltr">${esc(k)}</span>: ${dist[k]}`).join(' · ') || 'لا شيء بعد'}</p>
+    ${rows.map(r => { const s = students.find(x => x.id === r.student_id) || {}, c = classes.find(x => x.id === s.class_id) || {}, sc = r.scores || {};
+      return `<div class="card airep"><p><b>${esc(s.full_name || 'طالب')}</b> <small>${esc(c.name || '')} · ${esc(new Date(r.created_at).toLocaleDateString())}</small></p>
+      <p>المستوى المقترح للبدء: <b dir="ltr">${esc(r.start_level)}</b> ${r.placed ? `· يتقن تقريباً <span dir="ltr">${esc(r.placed)}</span>` : ''}</p>
+      <p class="cap">قواعد ${pc(sc.g)} · مفردات ${pc(sc.v)} · قراءة ${pc(sc.r)} · استماع ${pc(sc.l)}</p>${(sc.weak || []).length ? `<p class="cap">يحتاج مراجعة: ${sc.weak.map(t => esc(lt3(t))).join(' · ')}</p>` : ''}</div>`; }).join('') || '<p class="cap">لا توجد نتائج بعد.</p>'}`;
+}
+const PLRH = {
+  plrCls:(id, el) => { PLR.cls = (el && el.value) || 'all'; plrDraw(); },
+  plrReload:() => { renderPlres(document.getElementById('view'), ''); }
+};
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12756,13 +12781,13 @@ function uiDays(){ return UI_DAYS[UL] || DASH_DAYS; }
 LOC = UI_LOC[UL];
 try{ document.documentElement.setAttribute('dir', UL === 'ar' ? 'rtl' : 'ltr'); document.documentElement.setAttribute('lang', UL); }catch(e){}
 const UI_D = {
- fr: {'كتابات الطلاب':'Textes des élèves','المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
+ fr: {'كتابات الطلاب':'Textes des élèves','نتائج المستوى':'Résultats de niveau','المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
   'ألعاب تفاعلية':'Jeux interactifs','العب':'Jouer','لعبتها':'Déjà joué','متابعة التعلّم':'Continuer à apprendre','مستوياتي':'Mes niveaux','تقدّم دروس القواعد والمفردات':'Progression en grammaire et vocabulaire','آخر أنشطتي':'Mes dernières activités','إحصائياتي':'Mes statistiques','نشاط الأسبوع':'Activité de la semaine',
   'تابع الدرس':'Reprendre la leçon','ابدأ':'Commencer','تابع التعلّم':'Continuer','دروس قواعد أنهيتها':'Leçons de grammaire terminées','كلمات تعرفها':'Mots connus','ألعاب لعبتها':'Jeux joués','اختبارات حللتها':'Quiz réalisés','الدرس التالي المقترح':'Prochaine leçon conseillée','آخر درس فتحته':'Dernière leçon ouverte','لم تنهِ اختباره بعد':'Quiz non terminé','مستواك الحالي':'Ton niveau actuel','مبتدئ':'Débutant','أساسي':'Élémentaire','متوسط':'Intermédiaire','اختبارات':'Quiz','ألعاب':'Jeux','درس قواعد':'leçons de grammaire','كلمة':'mots',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'Aucune activité ces 7 derniers jours. Fais un quiz ou joue à un jeu.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك وواجباتك.':'Pas encore d’activité. Tes résultats apparaîtront ici.','جارٍ التحميل…':'Chargement…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'Tu as terminé tous les quiz de grammaire. Bravo !',
   'اختر الإجابة الصحيحة':'Choisis la bonne réponse','صح أم خطأ':'Vrai ou faux','رتّب الحروف':'Mots mélangés','طابِق الكلمات':'Associer','أكمل الفراغ':'Complète la phrase','الكلمة الدخيلة':'L’intrus','رتّب الجملة':'Remets la phrase en ordre','لعبة الذاكرة':'Memory','استمع واختر':'Écoute et choisis','المشنقة':'Le pendu',
   'سؤال وأربع إجابات، اختر الصحيحة.':'Une question, quatre réponses : choisis la bonne.','عبارة واحدة: هل هي صحيحة أم خاطئة؟':'Une phrase : vraie ou fausse ?','رتّب الحروف المبعثرة لتكوّن الكلمة.':'Remets les lettres dans l’ordre pour former le mot.','صِل الكلمة الفرنسية بمعناها العربي.':'Associe le mot français à son sens en arabe.','اكتب الكلمة الناقصة في الجملة.':'Écris le mot manquant dans la phrase.','أي كلمة لا تنتمي إلى المجموعة؟':'Quel mot n’appartient pas au groupe ?','رتّب الكلمات لتكوّن جملة صحيحة.':'Remets les mots dans l’ordre pour former une phrase.','اقلب البطاقات وطابِق الكلمة بمعناها.':'Retourne les cartes et associe chaque mot à son sens.','استمع للكلمة بالفرنسية ثم اختر ما سمعته.':'Écoute le mot en français puis choisis ce que tu as entendu.','خمّن الكلمة الفرنسية حرفاً حرفاً قبل نفاد المحاولات.':'Devine le mot lettre par lettre avant la fin des essais.'},
- en: {'كتابات الطلاب':'Student writings','المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
+ en: {'كتابات الطلاب':'Student writings','نتائج المستوى':'Placement results','المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
   'ألعاب تفاعلية':'Interactive games','العب':'Play','لعبتها':'Played','متابعة التعلّم':'Continue learning','مستوياتي':'My levels','تقدّم دروس القواعد والمفردات':'Grammar and vocabulary progress','آخر أنشطتي':'Recent activity','إحصائياتي':'My statistics','نشاط الأسبوع':'This week’s activity',
   'تابع الدرس':'Resume lesson','ابدأ':'Start','تابع التعلّم':'Continue','دروس قواعد أنهيتها':'Grammar lessons completed','كلمات تعرفها':'Words you know','ألعاب لعبتها':'Games played','اختبارات حللتها':'Quizzes taken','الدرس التالي المقترح':'Suggested next lesson','آخر درس فتحته':'Last lesson opened','لم تنهِ اختباره بعد':'Quiz not finished yet','مستواك الحالي':'Your current level','مبتدئ':'Beginner','أساسي':'Elementary','متوسط':'Intermediate','اختبارات':'Quizzes','ألعاب':'Games','درس قواعد':'grammar lessons','كلمة':'words',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'No activity in the last 7 days. Take a quiz or play a game.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك وواجباتك.':'No activity yet. Your results will appear here.','جارٍ التحميل…':'Loading…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'You finished all grammar quizzes. Well done!','Prêt à continuer ton aventure en français ?':'Ready to continue your French adventure?'}
@@ -13195,30 +13220,52 @@ const PT_BANK = [
 ];
 
 /* ===== اختبار تحديد المستوى (v2): تكيّفي يبدأ من A2، قواعد ومفردات وقراءة، نتيجة لكل مهارة، سجل محلي. تقديري وليس شهادة ===== */
-const PT_LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PT_SK = { g:['القواعد', 'Grammaire', 'Grammar'], v:['المفردات', 'Vocabulaire', 'Vocabulary'], r:['القراءة', 'Lecture', 'Reading'] };
+PT_BANK.push(
+  ["A1", "l", "الاستماع|L'écoute|Listening", "Bonjour, je m'appelle Sara. J'ai douze ans et j'habite à Lyon.", "Où habite Sara ?", ["À Lyon", "À Paris", "À Nice", "À Lille"]],
+  ["A1", "l", "الاستماع|L'écoute|Listening", "Il est huit heures. Karim prend son petit-déjeuner avec du pain et du lait.", "Que prend Karim ?", ["Du pain et du lait", "Du riz et du thé", "Du poisson", "Des fruits"]],
+  ["A1", "l", "الاستماع|L'écoute|Listening", "Dans mon sac, j'ai deux livres, un cahier et une règle.", "Combien de livres y a-t-il dans le sac ?", ["Deux", "Trois", "Un", "Quatre"]],
+  ["A2", "l", "الاستماع|L'écoute|Listening", "Samedi, nous allons au marché pour acheter des légumes, puis nous déjeunons chez ma grand-mère.", "Que font-ils après le marché ?", ["Ils déjeunent chez la grand-mère", "Ils rentrent dormir", "Ils vont au cinéma", "Ils prennent le train"]],
+  ["A2", "l", "الاستماع|L'écoute|Listening", "Excusez-moi, la pharmacie est à côté de la banque.", "Où est la pharmacie ?", ["À côté de la banque", "En face de la gare", "Derrière l'école", "Dans la banque"]],
+  ["A2", "l", "الاستماع|L'écoute|Listening", "Hier, il a plu toute la journée, alors Léa est restée à la maison pour lire.", "Pourquoi Léa est-elle restée à la maison ?", ["Parce qu'il pleuvait", "Parce qu'elle était malade", "Parce qu'elle travaillait", "Parce qu'il neigeait"]],
+  ["B1", "l", "الاستماع|L'écoute|Listening", "J'ai changé de travail l'an dernier parce que je voulais avoir plus de temps pour ma famille, même si mon salaire est un peu plus bas.", "Pourquoi a-t-il changé de travail ?", ["Pour passer plus de temps en famille", "Pour gagner plus d'argent", "Parce qu'il a été renvoyé", "Pour voyager"]],
+  ["B1", "l", "الاستماع|L'écoute|Listening", "Le train de Marseille a du retard à cause d'un problème technique ; il arrivera vers dix-huit heures au lieu de dix-sept.", "À quelle heure le train arrivera-t-il ?", ["Vers dix-huit heures", "Vers dix-sept heures", "Vers seize heures", "Vers dix-neuf heures"]],
+  ["B1", "l", "الاستماع|L'écoute|Listening", "Si j'avais plus de temps libre, je m'inscrirais à un cours de peinture.", "Que ferait cette personne avec plus de temps libre ?", ["Elle apprendrait la peinture", "Elle voyagerait", "Elle changerait de travail", "Elle ferait du sport"]],
+  ["B2", "l", "الاستماع|L'écoute|Listening", "Selon l'étude, la plupart des jeunes lisent moins qu'avant, mais ils écoutent davantage de livres audio, ce qui change leurs habitudes plutôt que de les faire disparaître.", "Quelle conclusion tire l'étude ?", ["Les habitudes de lecture changent", "Les jeunes ne lisent plus du tout", "Les livres audio disparaissent", "Les jeunes lisent davantage"]],
+  ["B2", "l", "الاستماع|L'écoute|Listening", "Bien que le projet ait été retardé, l'équipe a réussi à le terminer avant la date limite grâce à une meilleure organisation.", "Comment l'équipe a-t-elle respecté la date limite ?", ["Grâce à une meilleure organisation", "En recevant plus d'argent", "En réduisant le projet", "En changeant de chef"]],
+  ["B2", "l", "الاستماع|L'écoute|Listening", "Le maire a annoncé que la rue serait fermée aux voitures le dimanche afin de réduire la pollution et de favoriser les promenades.", "Pourquoi fermer la rue le dimanche ?", ["Pour réduire la pollution et encourager la marche", "Pour construire un parking", "Pour organiser un marché", "Pour réparer la chaussée"]],
+  ["C1", "l", "الاستماع|L'écoute|Listening", "Loin de remettre en cause le principe de la réforme, les syndicats en contestent surtout le calendrier, jugé trop précipité.", "Que critiquent principalement les syndicats ?", ["Le calendrier de la réforme", "Le principe de la réforme", "Le coût de la réforme", "Les auteurs de la réforme"]],
+  ["C1", "l", "الاستماع|L'écoute|Listening", "Il aurait été préférable que la décision soit prise après consultation des habitants, ce qui n'a pas été le cas.", "Que regrette le locuteur ?", ["Le manque de consultation des habitants", "La décision elle-même", "Le retard de la décision", "Le choix du lieu"]],
+  ["C1", "l", "الاستماع|L'écoute|Listening", "Aussi brillant soit-il, ce chercheur peine à vulgariser ses travaux auprès du grand public.", "Quelle difficulté a ce chercheur ?", ["Expliquer ses travaux au grand public", "Trouver des financements", "Mener ses recherches", "Travailler en équipe"]]
+);
+const PT_LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PT_SK = { g:['القواعد', 'Grammaire', 'Grammar'], v:['المفردات', 'Vocabulaire', 'Vocabulary'], l:['الاستماع', 'Écoute', 'Listening'], r:['القراءة', 'Lecture', 'Reading'] };
 const PT = { view:'intro', n:25, cur:'A2', up:0, dn:0, log:[], q:null, used:{}, res:null };
 function ptItem(L, s){
   const idx = []; PT_BANK.forEach((x, k) => { if(x[0] === L && (!s || x[1] === s) && !PT.used[k]) idx.push(k); }); if(!idx.length) return null;
   const k = idx[Math.floor(Math.random() * idx.length)], x = PT_BANK[k];
   return { k, L:x[0], s:x[1], t:x[2], x:x[3], q:x[4], o:shuf(x[5].map((t, i) => ({ t, ok:i === 0 }))) };
 }
+const ptLisOk = () => { try{ return !!window.speechSynthesis; }catch(e){ return false; } };
 function ptNext(){
   if(PT.log.length >= PT.n){ ptFinish(); return; }
-  const sk = ['g', 'r', 'v'][PT.log.length % 3], ci = PT_LV.indexOf(PT.cur), order = [ci, ci + 1, ci - 1, ci + 2, ci - 2, ci + 3, ci - 3].filter(i => i >= 0 && i <= 4);
+  const SKS = ptLisOk() ? ['g', 'l', 'r', 'v'] : ['g', 'r', 'v'], sk = SKS[PT.log.length % SKS.length], ci = PT_LV.indexOf(PT.cur), order = [ci, ci + 1, ci - 1, ci + 2, ci - 2, ci + 3, ci - 3].filter(i => i >= 0 && i <= 4);
   let it = null; for(const i of order){ it = ptItem(PT_LV[i], sk); if(it) break; }
   if(!it) for(const i of order){ it = ptItem(PT_LV[i], null); if(it) break; }
   if(!it){ ptFinish(); return; } PT.q = it;
 }
+async function ptSave(r){
+  try{ if(!(state.me && state.me.student)) return; const sc = { g:r.sk.g, v:r.sk.v, r:r.sk.r, l:r.sk.l, lv:r.lv, weak:r.weak };
+    const x = await sb.from('placement_results').insert({ placed:r.placed, start_level:r.start, n:r.n, scores:sc }); if(!x.error){ PT.saved = true; if(PT.view === 'result') render(); } }catch(e){}
+}
 function ptHist(){ try{ return JSON.parse(localStorage.getItem('fo_pt_hist') || '[]'); }catch(e){ return []; } }
 function ptLast(){ try{ const h = ptHist(); if(h.length) return h[h.length - 1]; return JSON.parse(localStorage.getItem('fo_pt') || 'null'); }catch(e){ return null; } }
 function ptFinish(){
-  const lv = {}, sk = { g:[0, 0], v:[0, 0], r:[0, 0] }, wrong = {};
+  const lv = {}, sk = { g:[0, 0], v:[0, 0], r:[0, 0], l:[0, 0] }, wrong = {};
   PT.log.forEach(a => { const l = lv[a.L] = lv[a.L] || [0, 0]; l[1]++; sk[a.s][1]++; if(a.ok){ l[0]++; sk[a.s][0]++; } else wrong[a.t] = (wrong[a.t] || 0) + 1; });
   let placed = null; PT_LV.forEach(L => { const l = lv[L]; if(l && l[1] >= 2 && l[0] / l[1] >= .6) placed = L; });
   const start = !placed ? 'A1' : PT_LV[Math.min(PT_LV.indexOf(placed) + 1, 5)];
   const weak = Object.keys(wrong).sort((a, b) => wrong[b] - wrong[a]).slice(0, 3);
-  PT.res = { lv, sk, placed, start, weak, at:Date.now(), n:PT.log.length }; PT.view = 'result'; PT.q = null; setTimeout(confetti, 150);
-  try{ const h = ptHist(); h.push({ at:PT.res.at, placed, start, sk:{ g:sk.g, v:sk.v, r:sk.r } }); localStorage.setItem('fo_pt_hist', JSON.stringify(h.slice(-10))); localStorage.setItem('fo_pt', JSON.stringify({ start, placed, at:PT.res.at })); }catch(e){}
+  PT.res = { lv, sk, placed, start, weak, at:Date.now(), n:PT.log.length }; PT.view = 'result'; PT.q = null; PT.saved = false; setTimeout(confetti, 150); ptSave(PT.res);
+  try{ const h = ptHist(); h.push({ at:PT.res.at, placed, start, sk:{ g:sk.g, v:sk.v, r:sk.r, l:sk.l } }); localStorage.setItem('fo_pt_hist', JSON.stringify(h.slice(-10))); localStorage.setItem('fo_pt', JSON.stringify({ start, placed, at:PT.res.at })); }catch(e){}
 }
 const ptPct = a => a[1] ? Math.round(a[0] / a[1] * 100) : 0;
 function ptPlanLesson(L){ try{ const ls = lvLs(L) || []; return ls.find(a => !lvProg(a).done) || ls[0] || null; }catch(e){ return null; } }
@@ -13228,16 +13275,16 @@ function placementPage(){
     const q = PT.q, i = PT.log.length, pc = Math.round(i / PT.n * 100);
     return head + `<div class="ptw card" style="padding:18px"><div class="cap" style="display:flex;justify-content:space-between"><span>${lT('السؤال', 'Question', 'Question')} <bdi dir="ltr">${i + 1} / ${PT.n}</bdi></span><span>${pc}%</span></div><div class="ptbar"><i style="width:${pc}%"></i></div>
       ${i > 0 && i % 5 === 0 ? `<p class="cap" style="text-align:center;color:#1FA463;font-weight:800">${[lT('أحسنت! استمر 💪', 'Bravo ! Continue 💪', 'Well done! Keep going 💪'), lT('تقدّم رائع ✨', 'Super progression ✨', 'Great progress ✨')][(i / 5) % 2]}</p>` : ''}
-      ${q.x ? `<div class="ptx" lang="fr" dir="ltr" data-notr>${esc(q.x)}</div>` : ''}<div class="ptq" lang="fr" data-notr>${esc(q.q)}</div><div class="ptopts">${q.o.map((o, k) => `<button type="button" data-a="ptPick" data-id="${k}" lang="fr" data-notr>${esc(o.t)}</button>`).join('')}</div>
+      ${q.s === 'l' ? `<div style="text-align:center;margin:12px 0"><button type="button" class="btn lg" data-a="ptSay">${I('play', 's')} ${lT('استمع', 'Écouter', 'Listen')}</button><p class="cap">${lT('اضغط للاستماع ويمكنك الإعادة.', 'Appuie pour écouter ; tu peux réécouter.', 'Tap to listen; you can replay.')}</p></div>` : q.x ? `<div class="ptx" lang="fr" dir="ltr" data-notr>${esc(q.x)}</div>` : ''}<div class="ptq" lang="fr" data-notr>${esc(q.q)}</div><div class="ptopts">${q.o.map((o, k) => `<button type="button" data-a="ptPick" data-id="${k}" lang="fr" data-notr>${esc(o.t)}</button>`).join('')}</div>
       <div class="acts" style="margin-top:14px"><button class="btn sec" data-a="ptRetry">${lT('إلغاء', 'Annuler', 'Cancel')}</button></div></div>`;
   }
   if(PT.view === 'result' && PT.res){
-    const r = PT.res, pl = r.placed, ls = ptPlanLesson(r.start), strong = ['g', 'v', 'r'].filter(k => r.sk[k][1] && ptPct(r.sk[k]) >= 70);
+    const r = PT.res, pl = r.placed, ls = ptPlanLesson(r.start), SKR = ['g', 'v', 'r', 'l'].filter(k => PT.res.sk[k][1]), strong = SKR.filter(k => r.sk[k][1] && ptPct(r.sk[k]) >= 70);
     return head + `<div class="ptw card" style="padding:18px">${mascotHtml()}<p class="cap" style="text-align:center">${lT('المستوى المقترح للبدء', 'Niveau conseillé pour commencer', 'Suggested starting level')}</p><div class="ptbig" dir="ltr">${r.start}</div>
       <p style="text-align:center;margin:0 0 10px">${pl ? lT('أنت تُتقن أساسيات مستوى ' + pl + ' تقريباً.', 'Tu maîtrises à peu près les bases du niveau ' + pl + '.', 'You roughly master the basics of level ' + pl + '.') : lT('نقترح أن تبدأ من الأساسيات خطوة بخطوة.', 'Nous te conseillons de commencer par les bases, pas à pas.', 'We suggest starting from the basics, step by step.')}</p>
-      <h4 class="lsh4">${lT('نتيجة كل مهارة', 'Résultat par compétence', 'Result by skill')}</h4><div class="ptsk">${['g', 'v', 'r'].map(k => `<div><div class="cap" style="display:flex;justify-content:space-between"><span>${lT(PT_SK[k][0], PT_SK[k][1], PT_SK[k][2])}</span><b dir="ltr">${ptPct(r.sk[k])}%</b></div><div class="b"><i style="width:${ptPct(r.sk[k])}%"></i></div></div>`).join('')}</div>
-      <p class="cap">${lT('الاستماع والكتابة والمحادثة تُضاف قريباً إلى الاختبار.', 'L\'écoute, l\'écriture et l\'oral seront bientôt ajoutés au test.', 'Listening, writing and speaking will be added to the test soon.')}</p>
-      <h4 class="lsh4">${lT('نتيجتك في كل مستوى', 'Résultat par niveau', 'Result by level')}</h4><div class="ptres">${PT_LV.filter(L => r.lv[L]).map(L => `<div class="r"><b dir="ltr">${L}</b><span dir="ltr">${r.lv[L][0]} / ${r.lv[L][1]}</span></div>`).join('')}</div>
+      <h4 class="lsh4">${lT('نتيجة كل مهارة', 'Résultat par compétence', 'Result by skill')}</h4><div class="ptsk">${SKR.map(k => `<div><div class="cap" style="display:flex;justify-content:space-between"><span>${lT(PT_SK[k][0], PT_SK[k][1], PT_SK[k][2])}</span><b dir="ltr">${ptPct(r.sk[k])}%</b></div><div class="b"><i style="width:${ptPct(r.sk[k])}%"></i></div></div>`).join('')}</div>
+      <p class="cap">${lT('الكتابة والمحادثة تُضاف قريباً إلى الاختبار.', 'L\'écriture et l\'oral seront bientôt ajoutés au test.', 'Writing and speaking will be added to the test soon.')}</p>
+      ${PT.saved ? `<p class="cap" style="color:#1FA463">✓ ${lT('حُفظت نتيجتك في حسابك ويراها معلمك.', 'Ton résultat est enregistré dans ton compte et visible par ton professeur.', 'Your result was saved to your account and your teacher can see it.')}</p>` : ''}<h4 class="lsh4">${lT('نتيجتك في كل مستوى', 'Résultat par niveau', 'Result by level')}</h4><div class="ptres">${PT_LV.filter(L => r.lv[L]).map(L => `<div class="r"><b dir="ltr">${L}</b><span dir="ltr">${r.lv[L][0]} / ${r.lv[L][1]}</span></div>`).join('')}</div>
       ${strong.length ? `<p>👍 <b>${lT('نقاط القوة', 'Points forts', 'Strengths')}:</b> ${strong.map(k => lT(PT_SK[k][0], PT_SK[k][1], PT_SK[k][2])).join(' · ')}</p>` : ''}
       ${r.weak.length ? `<h4 class="lsh4">${lT('أهم نقاط تحتاج مراجعة', 'À réviser en priorité', 'Top things to review')}</h4><ul class="aidrl">${r.weak.map(t => `<li>${esc(lt3(t))}</li>`).join('')}</ul>` : `<p>${lT('لا توجد نقاط ضعف واضحة في هذه الأسئلة. أحسنت!', 'Aucun point faible net sur ces questions. Bravo !', 'No clear weak points on these questions. Well done!')}</p>`}
       <h4 class="lsh4">${lT('خطتك للبداية', 'Ton plan pour commencer', 'Your starting plan')}</h4>
@@ -13246,7 +13293,7 @@ function placementPage(){
       <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="ptShare">${I('send', 's')} ${lT('شارك نتيجتي', 'Partager mon résultat', 'Share my result')}</button><button class="btn sec" data-a="tab" data-id="booking">${I('user', 's')} ${lT('احجز حصة', 'Réserver un cours', 'Book a lesson')}</button><button class="btn sec" data-a="ptRetry">${lT('أعد الاختبار', 'Refaire le test', 'Retake the test')}</button>${isVisitor() ? `<button class="btn sec" data-a="signup">${I('userplus', 's')} ${lT('أنشئ حسابك', 'Crée ton compte', 'Create your account')}</button>` : ''}</div></div>`;
   }
   const h = ptHist().slice(-5).reverse();
-  return head + `<div class="ptw card" style="padding:18px">${mascotHtml()}<p style="line-height:1.9;margin:0 0 10px">${lT('اختبار تكيّفي من 25 سؤالاً في نحو 15 دقيقة: يبدأ من مستوى A2 ثم يرتفع أو ينزل حسب إجاباتك، ويغطي القواعد والمفردات والقراءة. الأسئلة بالفرنسية، لا وقت محدد، ولا يلزم تسجيل الدخول. النتيجة تظهر في النهاية.', 'Un test adaptatif de 25 questions en environ 15 minutes : il commence à A2 puis monte ou descend selon tes réponses (grammaire, vocabulaire, lecture). Questions en français, sans limite de temps, sans compte nécessaire. Le résultat s\'affiche à la fin.', 'An adaptive 25-question test in about 15 minutes: it starts at A2, then goes up or down depending on your answers (grammar, vocabulary, reading). Questions are in French, no time limit, no login needed. Your result appears at the end.')}</p>
+  return head + `<div class="ptw card" style="padding:18px">${mascotHtml()}<p style="line-height:1.9;margin:0 0 10px">${lT('اختبار تكيّفي من 25 سؤالاً في نحو 15 دقيقة: يبدأ من مستوى A2 ثم يرتفع أو ينزل حسب إجاباتك، ويغطي القواعد والمفردات والقراءة والاستماع. الأسئلة بالفرنسية، لا وقت محدد، ولا يلزم تسجيل الدخول. النتيجة تظهر في النهاية.', 'Un test adaptatif de 25 questions en environ 15 minutes : il commence à A2 puis monte ou descend selon tes réponses (grammaire, vocabulaire, lecture, écoute). Questions en français, sans limite de temps, sans compte nécessaire. Le résultat s\'affiche à la fin.', 'An adaptive 25-question test in about 15 minutes: it starts at A2, then goes up or down depending on your answers (grammar, vocabulary, reading, listening). Questions are in French, no time limit, no login needed. Your result appears at the end.')}</p>
     ${h.length ? `<h4 class="lsh4">${lT('سجل نتائجك على هذا الجهاز', 'Historique sur cet appareil', 'Your results on this device')}</h4><ul class="aidrl">${h.map(x => `<li><span dir="ltr">${esc(new Date(x.at).toLocaleDateString())}</span> — <b dir="ltr">${esc(x.start)}</b></li>`).join('')}</ul>` : ''}
     <div class="acts"><button class="btn lg" data-a="ptStart">${I('play', 's')} ${lT('ابدأ الاختبار', 'Commencer le test', 'Start the test')}</button></div></div>`;
 }
@@ -13262,6 +13309,7 @@ const PTH = {
     const ci = PT_LV.indexOf(PT.cur); if(ok){ PT.up++; PT.dn = 0; if(PT.up >= 2 && ci < 4){ PT.cur = PT_LV[ci + 1]; PT.up = 0; } } else { PT.dn++; PT.up = 0; if(PT.dn >= 2 && ci > 0){ PT.cur = PT_LV[ci - 1]; PT.dn = 0; } }
     ptNext(); render(); window.scrollTo(0, 0);
   },
+  ptSay:() => { const q = PT.q; if(q && q.s === 'l' && !speak(q.x, .85)) toast(lT('تعذّر تشغيل الصوت على جهازك.', 'Lecture audio impossible sur cet appareil.', 'Audio is not available on this device.'), 'err'); },
   ptRetry:() => { PT.view = 'intro'; PT.q = null; PT.res = null; PT.log = []; render(); window.scrollTo(0, 0); },
   ptShare:() => {
     const r = PT.res; if(!r) return;
@@ -13311,10 +13359,10 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
-    if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
+    if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
