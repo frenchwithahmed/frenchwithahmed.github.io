@@ -1242,7 +1242,7 @@ h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;bo
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p63</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.19-p64</div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1573,11 +1573,11 @@ function renderShell0(){
     const emp = { videos:() => !items.some(i => i.kind === 'video' && i.cat !== 'بودكاست'), links:() => !links.length };
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
-  if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
+  if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
   if(state.teacher || (state.me && state.me.student)) tabs.push(['live','video','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
-  const _ord = ['home','placement','podcast','files','videos','quizzes','assignments','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
+  const _ord = ['home','placement','podcast','files','videos','quizzes','assignments','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
   $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes','assignments'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
   fitNav();
@@ -1790,6 +1790,7 @@ function render0(){
   if(state.tab==='grammar') return renderGrammar(v);
   if(state.tab==='track') return renderTrack(v, err);
   if(state.tab==='aiadmin' && state.teacher) return renderAiAdmin(v, err);
+  if(state.tab==='writings' && state.teacher) return renderWritings(v, err);
   if(state.tab==='results') return renderResults(v, err);
   if(state.tab==='people') return renderPeople(v, err);
   if(state.tab==='mine') return renderMine(v, err);
@@ -11994,7 +11995,7 @@ function lsWrite(les){
   return `${lsH('send', lT('الإنتاج الكتابي', 'Production écrite', 'Writing task'))}<div class="card lvtask"><p>${esc(lt3(tk.p))}</p>${min ? `<p class="lvtip">${lT('الحد الأدنى: ' + min + ' كلمة', 'Minimum : ' + min + ' mots', 'Minimum: ' + min + ' words')}</p>` : ''}</div>
    <textarea id="wrta" class="in lvwr" rows="9" dir="ltr" lang="fr" placeholder="${esc(lT('اكتب نصك هنا… (يُحفظ تلقائياً على جهازك)', 'Écris ton texte ici… (enregistré sur ton appareil)', 'Write your text here… (saved on your device)'))}">${esc(w.t || '')}</textarea>
    <p class="lvtip">${lT('عدد الكلمات: ', 'Nombre de mots : ', 'Word count: ')}<b id="wrcnt" dir="ltr">${n}</b>${min ? ' / ' + min : ''}</p>
-   ${wrAiBlock(les)}
+   ${wrAiBlock(les)}${wrCloudBlock(les)}
    <h4 class="lsh4">${lT('معايير التقييم الذاتي', 'Critères d\'auto-évaluation', 'Self-assessment checklist')}</h4><ul class="lvck">${tk.c.map((t, i) => `<li><button class="ckb ${c[i] ? 'on' : ''}" data-a="lsCk" data-id="wr|${i}" aria-pressed="${!!c[i]}">${c[i] ? '✓' : ''}</button><span>${esc(lt3(t))}</span></li>`).join('')}</ul>
    <button class="btn sec" data-a="lsTask">${LJ.tk ? lT('إخفاء النموذج', 'Masquer le modèle', 'Hide model') : lT('أظهر نموذج إجابة (بعد المحاولة)', 'Voir un modèle (après ton essai)', 'Show a model (after trying)')}</button>
    ${LJ.tk ? `<div class="lvmodel">${lsSayBtn(tk.m, 'sm')}<p lang="fr" dir="ltr">${esc(tk.m)}</p></div>` : ''}`;
@@ -12594,6 +12595,97 @@ const WRAIH = {
     LJ.wrb = false;
   }
 };
+/* ===== إرسال الكتابة للمعلم + مسودة في حساب الطالب + تبويب «كتابات الطلاب» للمعلم ===== */
+const WRC = {}; const WRS = { ok:true, started:{}, t:null, busy:false };
+const wrCan = () => !!(state.uid && !state.teacher && typeof sb !== 'undefined' && sb && WRS.ok);
+const WR_COLS = 'id,status,body,teacher_note,teacher_grade,reviewed_at';
+async function wrCloudLoad(les){
+  if(WRS.started[les.id]) return; WRS.started[les.id] = true;
+  try{
+    const r = await sb.from('writing_submissions').select(WR_COLS).eq('student_id', state.uid).eq('lesson_key', les.id).maybeSingle();
+    if(r.error) throw r.error;
+    WRC[les.id] = r.data || null;
+    if(r.data && r.data.body){ const w = ((ljGet().wr || {})[les.id]) || {}; if(!String(w.t || '').trim()) ljUpd(o => { o.wr = o.wr || {}; const x = o.wr[les.id] = o.wr[les.id] || {}; x.t = r.data.body; x.n = (r.data.body.trim().match(/\S+/g) || []).length; }); }
+    if(LJ.id === les.id && LJ.step === 'write') render();
+  }catch(e){ if(/relation|does not exist|schema cache|permission/i.test(errMsg(e))) WRS.ok = false; }
+}
+async function wrCloudSave(les, status){
+  const tk = lvX(les).tk, ta = document.getElementById('wrta'), body = ta ? ta.value : String(((ljGet().wr || {})[les.id] || {}).t || '');
+  if(!body.trim() || WRC[les.id] === undefined) return false;
+  const cur = WRC[les.id]; if(cur && cur.status === 'reviewed') return false;
+  const words = (body.trim().match(/\S+/g) || []).length, R = LJ.wra[les.id], ai = R && R.text === body ? R.d : null, now = new Date().toISOString();
+  let res;
+  if(cur && cur.id){
+    const upd = { body, words, status, updated_at:now }; if(ai || status === 'submitted') upd.ai_check = ai; if(status === 'submitted') upd.submitted_at = now;
+    res = await sb.from('writing_submissions').update(upd).eq('id', cur.id).select(WR_COLS).maybeSingle();
+  }else{
+    res = await sb.from('writing_submissions').insert({ student_id:state.uid, lesson_key:les.id, level:les.L, task:String(lt3(tk.p)).slice(0, 500), body, words, ai_check:ai, status:'draft' }).select(WR_COLS).maybeSingle();
+    if(!res.error && res.data && status === 'submitted') res = await sb.from('writing_submissions').update({ status:'submitted', submitted_at:now, updated_at:now, ai_check:ai }).eq('id', res.data.id).select(WR_COLS).maybeSingle();
+  }
+  if(res.error) throw res.error;
+  if(res.data) WRC[les.id] = res.data; return true;
+}
+function wrCloudBlock(les){
+  if(!wrCan()) return ''; wrCloudLoad(les);
+  const c = WRC[les.id]; let st;
+  if(c && c.status === 'reviewed') st = `<div class="infobox wrbox"><b>📝 ${lT('راجع معلمك كتابتك', 'Ton professeur a corrigé ton texte', 'Your teacher reviewed your text')}</b>${c.teacher_grade != null ? `<p>${lT('الدرجة', 'Note', 'Grade')}: <b dir="ltr">${c.teacher_grade}/10</b></p>` : ''}${c.teacher_note ? `<p>${esc(c.teacher_note)}</p>` : ''}</div>`;
+  else if(c && c.status === 'submitted') st = `<p class="cap" id="wrcs">✅ ${lT('أُرسل لمعلمك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه.', 'Envoyé à ton professeur. Tu peux le modifier et le renvoyer avant sa correction.', 'Sent to your teacher. You can edit and resend it before it is reviewed.')}</p><button class="btn sec" type="button" data-a="wrSubmit">📤 ${lT('أعد الإرسال', 'Renvoyer', 'Resend')}</button>`;
+  else st = `<p class="cap" id="wrcs">☁️ ${c ? lT('مسودتك محفوظة في حسابك', 'Ton brouillon est enregistré dans ton compte', 'Your draft is saved in your account') : lT('تُحفظ مسودتك تلقائياً في حسابك أثناء الكتابة', 'Ton brouillon s\'enregistre automatiquement dans ton compte', 'Your draft is saved to your account as you type')}</p><button class="btn" type="button" data-a="wrSubmit">📤 ${lT('أرسل لمعلمي', 'Envoyer à mon professeur', 'Send to my teacher')}</button>`;
+  return `<div class="wrai">${st}<p class="cap">${lT('لا يرى كتابتك إلا أنت ومعلمك.', 'Seuls toi et ton professeur voient ton texte.', 'Only you and your teacher can see your text.')}</p></div>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target; if(!t || t.id !== 'wrta' || !LJ.id || !wrCan()) return; clearTimeout(WRS.t);
+  WRS.t = setTimeout(async () => { const les = lvFind(LJ.id); if(!les || WRC[les.id] === undefined) return; const cur = WRC[les.id];
+    try{ const ok = await wrCloudSave(les, cur ? cur.status : 'draft'); const el = document.getElementById('wrcs'); if(ok && el && cur && cur.status === 'submitted') el.textContent = '✅ ' + lT('حُفظ تعديلك وهو مُرسل لمعلمك', 'Modification enregistrée et envoyée', 'Edit saved and sent to your teacher'); else if(ok && el) el.textContent = '☁️ ' + lT('حُفظت مسودتك في حسابك', 'Brouillon enregistré dans ton compte', 'Draft saved to your account'); }catch(e){} }, 3000);
+});
+/* ---- المعلم ---- */
+const WSA = { rows:[], f:'sub' };
+async function renderWritings(v, err){
+  v.innerHTML = err + skel();
+  try{ const r = await sb.from('writing_submissions').select('id,student_id,lesson_key,level,task,body,words,ai_check,status,teacher_note,teacher_grade,submitted_at,reviewed_at').in('status', ['submitted', 'reviewed']).order('submitted_at', { ascending:false }).limit(100); if(r.error) throw r.error; WSA.rows = r.data || []; WSA.err = ''; }
+  catch(e){ WSA.rows = []; WSA.err = errMsg(e); }
+  if(state.tab !== 'writings') return; wsDraw(v, err);
+}
+function wsDraw(v, err){
+  v = v || document.getElementById('view'); const sub = WSA.rows.filter(x => x.status === 'submitted'), rev = WSA.rows.filter(x => x.status === 'reviewed'), list = WSA.f === 'rev' ? rev : sub;
+  const card = r => { const s = students.find(x => x.id === r.student_id) || {}, c = classes.find(x => x.id === s.class_id) || {}, id = esc(r.id), a = r.ai_check || null;
+    const aiBox = a ? `<div class="infobox aiesbox"><b>🤖 ${'تصحيح تدريبي رآه الطالب'}</b> <span class="cap">(ليس رسمياً${a.score10 != null ? '، تقدير ' + a.score10 + '/10' : ''})</span>${(a.errors || []).length ? `<ul class="aidrl">${a.errors.map(e => `<li><span lang="fr" dir="ltr">${esc(e.fr)}</span> ← <b lang="fr" dir="ltr">${esc(e.fix)}</b>${e.why ? ' — ' + esc(e.why) : ''}</li>`).join('')}</ul>` : ''}${a.strengths ? `<p>👍 ${esc(a.strengths)}</p>` : ''}${a.improve ? `<p>🎯 ${esc(a.improve)}</p>` : ''}${r.status === 'submitted' ? `<div class="gacts"><button class="btn sec" type="button" data-a="wsAiNote" data-id="${id}">استخدم ملاحظة الذكاء الاصطناعي كبداية</button></div>` : ''}</div>` : '<p class="cap">لا يوجد تصحيح تدريبي لهذا النص.</p>';
+    return `<div class="card airep"><p><b>${esc(s.full_name || 'طالب')}</b> <small>${esc(c.name || '')} · ${esc(r.level || '')} · ${esc(r.lesson_key)} · ${r.words || 0} كلمة · ${esc(new Date(r.submitted_at || r.reviewed_at || Date.now()).toLocaleDateString())}</small></p>
+      <p class="cap">المطلوب: ${esc(r.task)}</p><div class="wrmk" dir="ltr" lang="fr">${esc(r.body)}</div>${aiBox}
+      <label class="cap" for="wsn_${id}">ملاحظتك الرسمية للطالب</label><textarea class="in" id="wsn_${id}" rows="3" dir="auto" maxlength="1000">${esc(r.teacher_note || '')}</textarea>
+      <label class="cap" for="wsg_${id}">درجتك الرسمية من 10 (مستقلة عن تقدير الذكاء الاصطناعي)</label><input class="in" id="wsg_${id}" type="number" min="0" max="10" step="0.5" inputmode="decimal" value="${r.teacher_grade != null ? esc(r.teacher_grade) : ''}">
+      <div class="gacts"><button class="btn" type="button" data-a="wsRev" data-id="${id}">${r.status === 'reviewed' ? 'حفظ التعديل' : 'اعتمد وأرسل للطالب'}</button></div></div>`; };
+  v.innerHTML = (err || '') + `<h2 class="st"><span>✍️ كتابات الطلاب</span></h2><p class="cap">يرى كل طالب كتابته فقط، وتراها أنت هنا. الدرجة والملاحظة الرسميتان لك وحدك، ولا يعتمدهما الذكاء الاصطناعي.</p>
+    ${WSA.err ? `<div class="errbox">${esc(WSA.err)}</div>` : ''}<div class="gacts"><button class="btn ${WSA.f === 'sub' ? '' : 'sec'}" data-a="wsFilter" data-id="sub">بانتظار المراجعة (${sub.length})</button><button class="btn ${WSA.f === 'rev' ? '' : 'sec'}" data-a="wsFilter" data-id="rev">تمت مراجعتها (${rev.length})</button><button class="btn sec" data-a="wsReload">تحديث</button></div>
+    ${list.map(card).join('') || '<p class="cap">لا توجد كتابات هنا.</p>'}`;
+}
+const WSH = {
+  wrSubmit:async () => {
+    const les = lvFind(LJ.id); if(!les || !wrCan() || WRS.busy) return; const cur = WRC[les.id]; if(cur && cur.status === 'reviewed') return;
+    if(WRC[les.id] === undefined){ toast(lT('انتظر لحظة ثم أعد المحاولة.', 'Patiente un instant puis réessaie.', 'Wait a moment and try again.'), 'err'); return; }
+    const ta = document.getElementById('wrta'), body = ta ? ta.value : '', n = (body.trim().match(/\S+/g) || []).length, min = lvX(les).tk.n || 0;
+    if(body.trim().length < 15){ toast(lT('اكتب نصاً أطول قليلاً أولاً.', 'Écris d\'abord un texte un peu plus long.', 'Write a slightly longer text first.'), 'err'); return; }
+    if(min && n < min && !confirm(lT('نصك ' + n + ' كلمة وهو أقصر من الحد المطلوب (' + min + '). هل تريد إرساله رغم ذلك؟', 'Ton texte fait ' + n + ' mots, moins que le minimum (' + min + '). L\'envoyer quand même ?', 'Your text is ' + n + ' words, shorter than the minimum (' + min + '). Send it anyway?'))) return;
+    if(!confirm(lT('سيرى معلمك نصك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه. هل تريد الإرسال؟', 'Ton professeur verra ton texte. Tu peux le modifier et le renvoyer avant sa correction. Envoyer ?', 'Your teacher will see your text. You can edit and resend it before it is reviewed. Send it?'))) return;
+    WRS.busy = true;
+    try{ const ok = await wrCloudSave(les, 'submitted'); if(ok) toast(lT('أُرسلت كتابتك إلى معلمك ✓', 'Texte envoyé à ton professeur ✓', 'Your text was sent to your teacher ✓'), 'ok'); else toast(lT('تعذّر الإرسال.', 'Envoi impossible.', 'Could not send.'), 'err'); }
+    catch(e){ toast(lT('تعذّر الإرسال. حاول مرة أخرى.', 'Envoi impossible. Réessaie.', 'Could not send. Try again.'), 'err'); }
+    WRS.busy = false; render();
+  },
+  wsFilter:id => { WSA.f = id === 'rev' ? 'rev' : 'sub'; wsDraw(); },
+  wsReload:() => { renderWritings(document.getElementById('view'), ''); },
+  wsAiNote:id => { const r = WSA.rows.find(x => x.id === id), a = r && r.ai_check, ta = document.getElementById('wsn_' + id); if(!a || !ta) return; ta.value = [a.strengths, a.improve].filter(Boolean).join(' — ').slice(0, 1000); },
+  wsRev:async id => {
+    const ta = document.getElementById('wsn_' + id), g = document.getElementById('wsg_' + id); if(!ta || !g) return;
+    const gv = g.value.trim() === '' ? null : parseFloat(g.value);
+    if(gv !== null && (!(gv >= 0) || gv > 10)){ toast('الدرجة من 0 إلى 10', 'err'); return; }
+    if(!ta.value.trim() && gv === null){ toast('اكتب ملاحظة أو درجة', 'err'); return; }
+    const r = await sb.rpc('review_writing', { p_id:id, p_note:ta.value.trim(), p_grade:gv });
+    if(r.error){ toast('تعذّر الحفظ: ' + errMsg(r.error), 'err'); return; }
+    const row = WSA.rows.find(x => x.id === id); if(row){ row.status = 'reviewed'; row.teacher_note = ta.value.trim(); row.teacher_grade = gv; row.reviewed_at = new Date().toISOString(); }
+    toast('تم اعتماد الملاحظة والدرجة ✓', 'ok'); wsDraw();
+  }
+};
 /* ===== بحث موحّد: دروس + كلمات + قواعد + فيديوهات/ملفات + اختبارات (حسب صلاحية الحساب) ===== */
 const GS = { q:'', t:'all', L:'all' };
 const gsN = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[’‘`´]/g, "'").toLowerCase();
@@ -12664,13 +12756,13 @@ function uiDays(){ return UI_DAYS[UL] || DASH_DAYS; }
 LOC = UI_LOC[UL];
 try{ document.documentElement.setAttribute('dir', UL === 'ar' ? 'rtl' : 'ltr'); document.documentElement.setAttribute('lang', UL); }catch(e){}
 const UI_D = {
- fr: {'المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
+ fr: {'كتابات الطلاب':'Textes des élèves','المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
   'ألعاب تفاعلية':'Jeux interactifs','العب':'Jouer','لعبتها':'Déjà joué','متابعة التعلّم':'Continuer à apprendre','مستوياتي':'Mes niveaux','تقدّم دروس القواعد والمفردات':'Progression en grammaire et vocabulaire','آخر أنشطتي':'Mes dernières activités','إحصائياتي':'Mes statistiques','نشاط الأسبوع':'Activité de la semaine',
   'تابع الدرس':'Reprendre la leçon','ابدأ':'Commencer','تابع التعلّم':'Continuer','دروس قواعد أنهيتها':'Leçons de grammaire terminées','كلمات تعرفها':'Mots connus','ألعاب لعبتها':'Jeux joués','اختبارات حللتها':'Quiz réalisés','الدرس التالي المقترح':'Prochaine leçon conseillée','آخر درس فتحته':'Dernière leçon ouverte','لم تنهِ اختباره بعد':'Quiz non terminé','مستواك الحالي':'Ton niveau actuel','مبتدئ':'Débutant','أساسي':'Élémentaire','متوسط':'Intermédiaire','اختبارات':'Quiz','ألعاب':'Jeux','درس قواعد':'leçons de grammaire','كلمة':'mots',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'Aucune activité ces 7 derniers jours. Fais un quiz ou joue à un jeu.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك وواجباتك.':'Pas encore d’activité. Tes résultats apparaîtront ici.','جارٍ التحميل…':'Chargement…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'Tu as terminé tous les quiz de grammaire. Bravo !',
   'اختر الإجابة الصحيحة':'Choisis la bonne réponse','صح أم خطأ':'Vrai ou faux','رتّب الحروف':'Mots mélangés','طابِق الكلمات':'Associer','أكمل الفراغ':'Complète la phrase','الكلمة الدخيلة':'L’intrus','رتّب الجملة':'Remets la phrase en ordre','لعبة الذاكرة':'Memory','استمع واختر':'Écoute et choisis','المشنقة':'Le pendu',
   'سؤال وأربع إجابات، اختر الصحيحة.':'Une question, quatre réponses : choisis la bonne.','عبارة واحدة: هل هي صحيحة أم خاطئة؟':'Une phrase : vraie ou fausse ?','رتّب الحروف المبعثرة لتكوّن الكلمة.':'Remets les lettres dans l’ordre pour former le mot.','صِل الكلمة الفرنسية بمعناها العربي.':'Associe le mot français à son sens en arabe.','اكتب الكلمة الناقصة في الجملة.':'Écris le mot manquant dans la phrase.','أي كلمة لا تنتمي إلى المجموعة؟':'Quel mot n’appartient pas au groupe ?','رتّب الكلمات لتكوّن جملة صحيحة.':'Remets les mots dans l’ordre pour former une phrase.','اقلب البطاقات وطابِق الكلمة بمعناها.':'Retourne les cartes et associe chaque mot à son sens.','استمع للكلمة بالفرنسية ثم اختر ما سمعته.':'Écoute le mot en français puis choisis ce que tu as entendu.','خمّن الكلمة الفرنسية حرفاً حرفاً قبل نفاد المحاولات.':'Devine le mot lettre par lettre avant la fin des essais.'},
- en: {'المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
+ en: {'كتابات الطلاب':'Student writings','المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
   'ألعاب تفاعلية':'Interactive games','العب':'Play','لعبتها':'Played','متابعة التعلّم':'Continue learning','مستوياتي':'My levels','تقدّم دروس القواعد والمفردات':'Grammar and vocabulary progress','آخر أنشطتي':'Recent activity','إحصائياتي':'My statistics','نشاط الأسبوع':'This week’s activity',
   'تابع الدرس':'Resume lesson','ابدأ':'Start','تابع التعلّم':'Continue','دروس قواعد أنهيتها':'Grammar lessons completed','كلمات تعرفها':'Words you know','ألعاب لعبتها':'Games played','اختبارات حللتها':'Quizzes taken','الدرس التالي المقترح':'Suggested next lesson','آخر درس فتحته':'Last lesson opened','لم تنهِ اختباره بعد':'Quiz not finished yet','مستواك الحالي':'Your current level','مبتدئ':'Beginner','أساسي':'Elementary','متوسط':'Intermediate','اختبارات':'Quizzes','ألعاب':'Games','درس قواعد':'grammar lessons','كلمة':'words',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'No activity in the last 7 days. Take a quiz or play a game.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك وواجباتك.':'No activity yet. Your results will appear here.','جارٍ التحميل…':'Loading…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'You finished all grammar quizzes. Well done!','Prêt à continuer ton aventure en français ?':'Ready to continue your French adventure?'}
@@ -13060,10 +13152,10 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
-    if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
+    if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
