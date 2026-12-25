@@ -1,8 +1,8 @@
 /* French Online — service worker (PWA)
    - الصفحة نفسها: الشبكة أولاً (تصل التحديثات فوراً)، والنسخة المخزّنة عند انقطاع الإنترنت.
    - لا يتدخل في أي طلب خارج الموقع (Supabase، الخطوط، الفيديو) ولا في أي طلب غير GET. */
-const CACHE = 'fo-pwa-v1';
-const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'fo-pwa-v2-visual-extra-20261226';
+const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/sections/visual-v2.css', 'assets/sections/visual-v2.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

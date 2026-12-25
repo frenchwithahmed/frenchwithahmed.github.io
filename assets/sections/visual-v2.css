@@ -1,0 +1,34 @@
+
+/* French Online visual v2 — icons/no-image areas only; current identity preserved */
+:root{--fo-gold:#E5B84A;--fo-navy:#0B1F3A}
+.sec-ico{width:26px;height:26px;object-fit:contain;flex:0 0 auto;vertical-align:middle;transition:transform .25s ease}
+#nav button .sec-ico{width:24px;height:24px}#bnav button .sec-ico{width:30px;height:30px}.moregrid button .sec-ico{width:54px;height:54px}
+.tile .ib .sec-ico{width:100%;height:100%;max-width:64px;max-height:64px}.empty .eic .sec-ico{width:64px;height:64px}
+.tile,.card,.ctb,.moregrid button{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+@media(hover:hover){.tile:hover,.card:hover,.ctb:hover,.moregrid button:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(11,31,58,.16)} .tile:hover .sec-ico,#nav button:hover .sec-ico{transform:scale(1.08) rotate(-2deg)}}
+button:focus-visible,a:focus-visible,.tile:focus-visible{outline:3px solid var(--fo-gold);outline-offset:3px}
+.sec-banner{position:relative;overflow:hidden;border-radius:22px;margin:0 0 18px;box-shadow:0 12px 30px rgba(11,31,58,.16);background:var(--fo-navy)}
+.sec-banner img{display:block;width:100%;height:clamp(110px,22vw,210px);object-fit:cover}
+.sec-banner:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,#244a8a,#fff,#d84a4a,var(--fo-gold))}
+h2.st .sec-ico{width:34px;height:34px;margin-inline-end:6px}
+.empty .eic{overflow:hidden}.ctav img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+@media(prefers-reduced-motion:reduce){.sec-ico,.tile,.card,.ctb,.moregrid button{transition:none!important}.tile:hover,.card:hover,.ctb:hover,.moregrid button:hover{transform:none}}
+
+/* Extra approved: joyful loading skeleton + sticky mobile section bar */
+.skel .sk,.sk{background:linear-gradient(100deg,#e9e2d2 20%,#fff3cf 42%,#dbe7f7 58%,#e9e2d2 78%);background-size:220% 100%;border:1px solid rgba(229,184,74,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 8px 22px rgba(11,31,58,.07);animation:fo-shim 1.35s ease-in-out infinite}
+.skel .sk-hero{box-shadow:inset 0 -6px 0 var(--fo-gold),0 14px 34px rgba(11,31,58,.13)}
+.skel .sk-tile:nth-child(2n){animation-delay:.12s}.skel .sk-card:nth-child(2n){animation-delay:.18s}
+@keyframes fo-shim{0%{background-position:110% 0}100%{background-position:-110% 0}}
+.loading .spin{border-color:#e9e2d2;border-top-color:var(--fo-gold);border-inline-end-color:var(--fo-navy)}
+.fo-skel{max-width:520px;margin:18px auto 0;display:grid;gap:10px}
+.fo-skel span{display:block;height:16px;border-radius:999px;background:linear-gradient(100deg,#e9e2d2 20%,#fff3cf 45%,#dbe7f7 60%,#e9e2d2 80%);background-size:220% 100%;animation:fo-shim 1.35s ease-in-out infinite}
+.fo-skel span:nth-child(2){width:82%;margin-inline:auto;animation-delay:.12s}.fo-skel span:nth-child(3){width:58%;margin-inline:auto;animation-delay:.24s}
+.fo-secbar{display:none}
+@media(max-width:899px){
+ .fo-secbar{position:sticky;top:var(--fo-header-h,64px);z-index:39;display:flex;align-items:center;gap:9px;margin:10px 14px 0;padding:9px 14px;border-radius:999px;background:rgba(11,31,58,.96);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 26px rgba(11,31,58,.24);border:1px solid rgba(229,184,74,.65)}
+ .fo-secbar .sec-ico{width:26px;height:26px}
+ .fo-secbar .fo-secbar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .fo-secbar:after{content:"";margin-inline-start:auto;width:34px;height:4px;border-radius:99px;background:linear-gradient(90deg,#244a8a,#fff,#d84a4a,var(--fo-gold));flex:0 0 auto}
+ .fo-secbar-hidden{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){.skel .sk,.sk,.fo-skel span{animation:none!important}}
