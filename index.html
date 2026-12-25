@@ -1497,72 +1497,34 @@ function renderContact(){
     ${contactAny() ? '' : `<p class="note">${esc(lT('ستُضاف بيانات التواصل قريباً.', 'Les coordonnées seront ajoutées bientôt.', 'Contact details will be added soon.'))}</p>`}</section>${pwaCard()}`;
 }
 
-/* ---------- الحصة المباشرة (Jitsi Meet المجاني داخل الموقع) ---------- */
+/* ---------- الحصة المباشرة (Zoho Meeting — لينك مباشر للطلاب) ---------- */
 try{ const _z = +localStorage.getItem('fo_zoom'); if(_z >= .9 && _z <= 1.3 && _z !== 1) document.body.style.zoom = String(_z); }catch(e){}
-const LIVE = { key:null, ch:null, on:false, api:null, started:false, loading:false, err:'' };
-const liveGeneral = () => 'general-' + String(SUPABASE_URL).replace(/^https?:\/\//, '').split('.')[0];
-const liveRoom = key => 'FrenchOnline-' + String(key).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
-const liveUrl = key => 'https://meet.jit.si/' + liveRoom(key);
-const liveMyKey = () => { const st = state.me && state.me.student; return st && st.class_id ? st.class_id : liveGeneral(); };
+const LIVE = { on:false };
+const LIVE_ZOHO = { url:'https://meet.zoho.com/aorc-hto-ekn', id:'1026415945', pass:'ywDpBE' };
+const liveMsg = () => '🔴 الحصة المباشرة بدأت — French Online مع مسيو أحمد سَلَّام\nادخل من اللينك ده مباشرة:\n' + LIVE_ZOHO.url + '\nMeeting ID: ' + LIVE_ZOHO.id + '\nرمز الدخول (Passcode): ' + LIVE_ZOHO.pass + '\nاكتب اسمك واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول.';
 function liveDot(){ try{ const b = document.querySelector('#nav [data-id="live"]'); if(b) b.classList.toggle('livedot', !!LIVE.on && !state.teacher); }catch(e){} }
-function liveWatch(key){ // مراقبة هل المدرّس داخل الغرفة الآن (Supabase Realtime presence — لا جداول ولا تغيير في القاعدة)
-  try{
-    if(!sb || !sb.channel || !key) return;
-    if(LIVE.ch && LIVE.key === key) return;
-    if(LIVE.ch){ try{ sb.removeChannel(LIVE.ch); }catch(e){} LIVE.ch = null; }
-    LIVE.key = key; LIVE.on = false;
-    const ch = sb.channel('live-' + liveRoom(key).slice(-30), { config:{ presence:{ key:(state.uid || 'x') + ':' + Math.random().toString(36).slice(2, 7) } } });
-    ch.on('presence', { event:'sync' }, () => { try{ const st = ch.presenceState(); LIVE.on = Object.values(st).some(a => a.some(m => m && m.role === 'teacher')); }catch(e){ LIVE.on = false; } liveDot(); if(state.tab === 'live' && !LIVE.started) renderLiveStatus(); });
-    ch.subscribe(); LIVE.ch = ch;
-  }catch(e){}
-}
-function liveTrack(on){ try{ if(LIVE.ch){ on ? LIVE.ch.track({ role:'teacher', at:Date.now() }) : LIVE.ch.untrack(); } }catch(e){} }
-function renderLiveStatus(){ const el = document.getElementById('livestat'); if(!el) return; el.innerHTML = state.teacher ? '' : (LIVE.on ? `<span class="tag ok">🔴 ${lT('الحصة مباشرة الآن — ادخل!', 'Le cours est en direct — entre !', 'The class is live now — join!')}</span>` : `<span class="tag">${lT('لم تبدأ الحصة بعد. يمكنك الدخول والانتظار.', 'Le cours n’a pas commencé. Tu peux entrer et attendre.', 'The class has not started yet. You can enter and wait.')}</span>`); }
-function liveLoadApi(){ return new Promise((res, rej) => { if(window.JitsiMeetExternalAPI) return res(); const sc = document.createElement('script'); sc.src = 'https://meet.jit.si/external_api.js'; sc.async = true; sc.onload = () => window.JitsiMeetExternalAPI ? res() : rej(new Error('no api')); sc.onerror = () => rej(new Error('load')); document.head.appendChild(sc); }); }
-async function liveJoin(){
-  const key = LIVE.sel || liveMyKey(), box = document.getElementById('livebox'); if(!box || LIVE.loading) return;
-  LIVE.loading = true; LIVE.err = ''; box.innerHTML = `<p class="cap" style="padding:14px">${lT('جارٍ تحميل غرفة الحصة…', 'Chargement de la salle…', 'Loading the classroom…')}</p>`;
-  try{
-    await liveLoadApi();
-    if(LIVE.api){ try{ LIVE.api.dispose(); }catch(e){} LIVE.api = null; }
-    box.innerHTML = '';
-    const nm = (state.me && state.me.student && state.me.student.full_name) || (state.teacher ? 'Monsieur Ahmed Sallam' : 'Student'), lg = UL === 'fr' ? 'fr' : UL === 'en' ? 'en' : 'ar';
-    LIVE.api = new window.JitsiMeetExternalAPI('meet.jit.si', { roomName:liveRoom(key), width:'100%', height:Math.max(460, Math.min(window.innerHeight - 170, 760)), parentNode:box, lang:lg, userInfo:{ displayName:String(nm) },
-      configOverwrite:{ prejoinPageEnabled:true, disableDeepLinking:true, startWithAudioMuted:!state.teacher, startWithVideoMuted:!state.teacher, defaultLanguage:lg, subject:'French Online' },
-      interfaceConfigOverwrite:{ MOBILE_APP_PROMO:false } });
-    LIVE.started = true;
-    if(state.teacher){ liveWatch(key); LIVE.api.addListener('videoConferenceJoined', () => liveTrack(true)); }
-    LIVE.api.addListener('readyToClose', () => liveLeave());
-  }catch(e){ LIVE.err = lT('تعذّر تحميل الغرفة داخل الموقع. استخدم «فتح في نافذة جديدة».', 'Impossible de charger la salle ici. Utilise « Ouvrir dans un nouvel onglet ».', 'Could not load the room here. Use “Open in a new tab”.'); box.innerHTML = `<div class="errbox">${esc(LIVE.err)}</div>`; }
-  LIVE.loading = false;
-}
-function liveLeave(){ try{ if(state.teacher) liveTrack(false); if(LIVE.api) LIVE.api.dispose(); }catch(e){} LIVE.api = null; LIVE.started = false; if(state.tab === 'live') render(); }
 function renderLive(v){
-  v.dir = ''; const teacher = !!state.teacher, rooms = teacher ? [[liveGeneral(), lT('غرفة عامة (كل الطلاب)', 'Salle générale (tous les élèves)', 'General room (all students)')]].concat((typeof classes !== 'undefined' ? classes : []).map(c => [c.id, c.name])) : [];
-  if(!LIVE.sel || (teacher && !rooms.some(r => r[0] === LIVE.sel))) LIVE.sel = teacher ? rooms[0][0] : liveMyKey();
-  if(!teacher) liveWatch(LIVE.sel); else if(!LIVE.ch || LIVE.key !== LIVE.sel) liveWatch(LIVE.sel);
-  const url = liveUrl(LIVE.sel);
+  v.dir = ''; const teacher = !!state.teacher;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(liveMsg());
+  const linkBox = `<div style="background:var(--card2,#f6f1e3);border:1px dashed #c9a227;border-radius:12px;padding:12px;margin:10px 0">
+      <div class="cap" style="margin-bottom:4px">${lT('لينك دخول الطلاب', 'Lien des élèves', 'Student join link')}</div>
+      <div dir="ltr" style="font-weight:700;word-break:break-all;text-align:left">${esc(LIVE_ZOHO.url)}</div>
+      <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap"><span>Meeting ID: <b dir="ltr">${esc(LIVE_ZOHO.id)}</b></span><span>${lT('رمز الدخول', 'Code d’accès', 'Passcode')}: <b dir="ltr" style="font-size:18px;letter-spacing:1px">${esc(LIVE_ZOHO.pass)}</b></span></div>
+    </div>`;
   v.innerHTML = `<h2 class="st"><span>${I('video')} ${lT('الحصة المباشرة', 'Cours en direct', 'Live class')}</span></h2>
    <div class="card" style="padding:14px">
-    ${teacher ? `<label class="f">${lT('اختر الغرفة', 'Choisis la salle', 'Choose the room')}</label><select class="in" data-a="liveSel">${rooms.map(r => `<option value="${esc(r[0])}" ${LIVE.sel === r[0] ? 'selected' : ''}>${esc(r[1])}</option>`).join('')}</select>` : ''}
-    <div id="livestat" style="margin:8px 0"></div>
-    <div class="actions">${LIVE.started ? `<button class="btn del" data-a="liveLeave">${lT('خروج', 'Quitter', 'Leave')}</button>` : `<button class="btn lg" data-a="liveJoin">${teacher ? '🔴 ' + lT('ابدأ الحصة المباشرة', 'Démarrer le cours en direct', 'Start live class') : '🎥 ' + lT('ادخل الحصة', 'Entrer dans le cours', 'Join the class')}</button>`}
-      <a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${lT('فتح في نافذة جديدة / تطبيق Jitsi', 'Ouvrir dans un nouvel onglet / l’app Jitsi', 'Open in new tab / Jitsi app')}</a>
-      <button class="btn sec" data-a="liveCopy">${lT('نسخ الرابط', 'Copier le lien', 'Copy link')}</button></div>
-   </div>
-   <div id="livebox" class="card" style="padding:0;margin-top:12px;overflow:hidden;min-height:${LIVE.started ? 460 : 0}px"></div>
-   <details class="card" style="padding:14px;margin-top:12px" ${teacher ? 'open' : ''}><summary><b>${lT('تعليمات وحدود', 'Consignes et limites', 'Tips and limits')}</b></summary>
-    <ul class="cap" style="line-height:1.9;padding-inline-start:18px">
-     ${teacher ? `<li>${lT('اضغط «ابدأ الحصة المباشرة». سيطلب منك Jitsi تسجيل الدخول بحساب (Google مثلاً) مرة واحدة لتكون المدير. بعدها يدخل الطلاب وينتظرون حتى تبدأ.', 'Appuie sur « Démarrer ». Jitsi te demandera de te connecter (Google par exemple) pour être modérateur. Les élèves entrent ensuite.', 'Press “Start”. Jitsi will ask you to sign in (e.g. Google) once to be the moderator. Students then join.')}</li>
-     <li>${lT('عرض الشاشة والدردشة ورفع اليد وحجب الصوت كلها داخل شريط أدوات Jitsi.', 'Partage d’écran, chat, main levée et coupure du micro sont dans la barre d’outils de Jitsi.', 'Screen sharing, chat, raise hand and mute are all in the Jitsi toolbar.')}</li>
-     <li>${lT('عرض الشاشة لا يعمل من متصفح الأندرويد. إن أردت عرض شاشتك من الجهاز اللوحي فثبّت تطبيق Jitsi Meet وادخل الغرفة بالرابط المنسوخ.', 'Le partage d’écran ne marche pas dans le navigateur Android. Installe l’app Jitsi Meet et entre dans la salle avec le lien copié.', 'Screen sharing does not work in an Android browser. Install the Jitsi Meet app and join the room with the copied link.')}</li>
-     <li>${lT('التسجيل: غير مضمون في الخدمة المجانية. الأضمن أن تستعمل تسجيل الشاشة في جهازك أثناء الحصة.', 'Enregistrement : non garanti avec le service gratuit. Le plus sûr est d’utiliser l’enregistreur d’écran de ton appareil.', 'Recording: not guaranteed on the free service. The safest option is your device’s screen recorder.')}</li>
-     <li>${lT('الخدمة المجانية تنهي الحصة بعد نحو 95 دقيقة؛ أعد فتحها بعدها.', 'Le service gratuit termine la séance après environ 95 minutes ; rouvre-la ensuite.', 'The free service ends a session after about 95 minutes; just reopen it.')}</li>` : `<li>${lT('اسمح للمتصفح باستعمال الكاميرا والميكروفون عند طلبه.', 'Autorise le navigateur à utiliser la caméra et le micro quand il le demande.', 'Allow the browser to use the camera and microphone when asked.')}</li>
-     <li>${lT('ابدأ بالميكروفون مكتوماً، وارفع يدك قبل الكلام.', 'Entre avec le micro coupé et lève la main avant de parler.', 'Join with your mic muted and raise your hand before speaking.')}</li>
-     <li>${lT('إن لم يعمل الفيديو داخل الصفحة فاستعمل زر «فتح في نافذة جديدة».', 'Si la vidéo ne marche pas ici, utilise « Ouvrir dans un nouvel onglet ».', 'If the video does not work here, use “Open in new tab”.')}</li>`}
-    </ul></details>`;
-  renderLiveStatus();
-  if(LIVE.started && LIVE.api){ /* الإطار حيّ، أعد إلحاقه */ try{ const f = LIVE.api.getIFrame && LIVE.api.getIFrame(); const b = document.getElementById('livebox'); if(f && b) b.appendChild(f); }catch(e){} }
+    ${teacher ? `<p class="cap" style="line-height:1.9">${lT('اضغط «ابدأ الحصة» وسيفتح Zoho Meeting. بعدها انسخ لينك الطلاب أو ابعته واتساب، ويدخلوا مباشرة من اللينك.', 'Appuie sur « Démarrer » : Zoho Meeting s’ouvre. Copie ensuite le lien des élèves ou envoie-le sur WhatsApp.', 'Press “Start class” and Zoho Meeting opens. Then copy the student link or send it on WhatsApp and they join directly.')}</p>
+    ${linkBox}
+    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🔴 ${lT('ابدأ الحصة', 'Démarrer le cours', 'Start class')}</a>
+      <button class="btn sec" data-a="liveCopy">${I('copy','s')} ${lT('نسخ لينك الطلاب', 'Copier le lien des élèves', 'Copy student link')}</button>
+      <a class="btn sec" href="${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('ابعت واتساب للطلاب', 'Envoyer sur WhatsApp', 'Send on WhatsApp')}</a>
+    </div>
+    <p class="cap" style="margin-top:10px;line-height:1.9">${lT('النسخ والواتساب بيبعتوا رسالة جاهزة فيها اللينك ورقم الاجتماع ورمز الدخول. الحصة المجانية 60 دقيقة؛ لو خلصت، ابدأ من نفس اللينك تاني.', 'La copie et WhatsApp envoient un message prêt avec le lien, l’ID et le code. Séance gratuite : 60 minutes.', 'Copy and WhatsApp send a ready message with the link, meeting ID and passcode. Free class: 60 minutes; restart from the same link if it ends.')}</p>`
+    : `<p class="cap" style="line-height:1.9">${lT('اضغط الزر وادخل الحصة مباشرة. اكتب اسمك، واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول. لو Zoho طلب رمز الدخول اكتبه زي ما هو تحت.', 'Appuie sur le bouton pour entrer directement. Écris ton nom, autorise caméra et micro, et entre micro coupé. Si Zoho demande le code, écris celui ci-dessous.', 'Press the button to join directly. Enter your name, allow camera and microphone, and join muted. If Zoho asks for the passcode, use the one below.')}</p>
+    ${linkBox}
+    <div class="actions"><a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🎥 ${lT('ادخل الحصة المباشرة', 'Entrer dans le cours en direct', 'Join the live class')}</a></div>`}
+   </div>`;
 }
 const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد مستواك'],['delf','book','DELF'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','play','البودكاست'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['booking','user','احجز درساً']];
 
@@ -3943,7 +3905,7 @@ function trkOpen(id){
     <div class="actions"><button class="btn lg" data-a="close">إغلاق</button></div>`, true);
   if(!x.s.orphan) trkProgress(id);
 }
-document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'liveSel'){ if(LIVE.started) liveLeave(); LIVE.sel = el.value; liveWatch(LIVE.sel); if(state.tab === 'live') render(); return; } if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
+document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
 
 /* ---- صفحة نتائجي (للطالب) ---- */
 async function renderMine(v, err){
@@ -8642,9 +8604,7 @@ const RESH = {
   gamCert:id => gamCert(id),
   trkWeak:() => trkWeakLoad(), trkSrs:() => trkSrsLoad(),
   fsz:id => { const z = Math.max(.9, Math.min(1.3, +id === 0 ? 1 : Math.round(((+(localStorage.getItem('fo_zoom') || 1)) + (+id) * .1) * 10) / 10)); try{ localStorage.setItem('fo_zoom', String(z)); }catch(e){} document.body.style.zoom = z === 1 ? '' : String(z); },
-  liveJoin:() => liveJoin(),
-  liveLeave:() => liveLeave(),
-  liveCopy:() => { const u = liveUrl(LIVE.sel || liveMyKey()); try{ navigator.clipboard.writeText(u).then(() => toast(lT('تم نسخ الرابط', 'Lien copié', 'Link copied'), 'ok')); }catch(e){ toast(u); } },
+  liveCopy:() => { const m = liveMsg(); const done = () => toast(lT('تم نسخ لينك الحصة ورمز الدخول ✅ ابعته للطلاب', 'Lien et code copiés ✅', 'Class link and passcode copied ✅'), 'ok'); try{ navigator.clipboard.writeText(m).then(done, () => toast(m, 'ok')); }catch(e){ toast(m, 'ok'); } },
   resPrint:() => { const old = RES.limit; RES.limit = 1e9; resUpdate(); document.body.classList.add('resprint'); setTimeout(() => { try{ window.print(); }finally{ document.body.classList.remove('resprint'); RES.limit = old; resUpdate(); } }, 200); },
   resPer:id => { RES.per = id; RES.limit = 30; resUpdate(); },
   resBand:id => { RES.band = id; RES.limit = 30; resUpdate(); },
