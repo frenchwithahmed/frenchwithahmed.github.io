@@ -1,7 +1,7 @@
 
 /* French Online visual v2 — decorative enhancement only; no data/logic changes */
 (function(){
- const MAP={files:'lessons',videos:'videos',quizzes:'quizzes',assignments:'homework',links:'links',contact:'booking',games:'games',vocab:'vocabulary',grammar:'grammar',lvl:'placement',live:'videos',mine:'quizzes',results:'quizzes',track:'placement',people:'lessons'};
+ const MAP={files:'lessons',videos:'videos',quizzes:'quizzes',assignments:'homework',links:'links',contact:'booking',games:'games',vocab:'vocabulary',grammar:'grammar',lvl:'placement',live:'videos',mine:'quizzes',results:'quizzes',track:'placement',people:'lessons',placement:'placement',delf:'delf',podcast:'podcast',booking:'booking'};
  const WORDS=[['بودكاست','podcast'],['Podcast','podcast'],['DELF','delf'],['إملاء','dictee'],['Dictée','dictee'],['تحديد المستوى','placement'],['حجز','booking'],['Booking','booking'],['مفردات','vocabulary'],['قواعد','grammar'],['ألعاب','games'],['روابط','links'],['واجبات','homework'],['اختبارات','quizzes'],['فيديوهات','videos'],['دروس','lessons']];
  const icon=(key,cls='')=>{const img=document.createElement('img');img.className='sec-ico '+cls;img.src='assets/sections/icons/icon-'+key+'.svg';img.alt='';img.setAttribute('aria-hidden','true');img.loading='lazy';img.decoding='async';img.width=256;img.height=256;return img};
  function decorateButtons(root){root.querySelectorAll('#nav button[data-id],#bnav button[data-id],.moregrid button[data-id]').forEach(b=>{const key=MAP[b.dataset.id];if(!key||b.dataset.foVisual)return;b.dataset.foVisual='1';const svg=b.querySelector('svg');if(svg)svg.replaceWith(icon(key));else b.prepend(icon(key));});}
