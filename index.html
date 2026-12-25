@@ -13457,14 +13457,9 @@ function startHtml(){
 }
 function bookingPage(){
   const wa = 'https://wa.me/966574938151?text=' + encodeURIComponent(lT('مرحباً مسيو أحمد سلام، أريد حجز درس خصوصي في الفرنسية.','Bonjour Monsieur Ahmed Sallam, je voudrais réserver un cours particulier de français.','Hello Monsieur Ahmed Sallam, I would like to book a private French lesson.'));
-  const hr = lT('ساعة','heure','hour');
   return `<h2 class="st"><span>${I('user')} ${lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')}</span></h2>
    <div class="card bkhead"><span class="ctav bkav">A<img src="teacher.jpg" alt="" loading="lazy" onerror="this.remove()"></span><div><h3>Monsieur Ahmed Sallam</h3>
    <p class="note" style="margin:4px 0 0">${lT('حصص فرنسية فردية أونلاين على قدر مستواك وهدفك.','Cours de français particuliers en ligne, adaptés à ton niveau et à ton objectif.','One-to-one online French lessons tailored to your level and goal.')}</p></div></div>
-   <div class="bookp">
-    <div class="card bkpop"><span class="bkrb">${lT('الأكثر طلباً','Le plus demandé','Most popular')}</span><b>${lT('الخليج','Pays du Golfe','Gulf countries')}</b><div class="price"><bdi dir="ltr">$4–6</bdi> <small>/ ${hr}</small></div></div>
-    <div class="card"><b>${lT('مصر','Égypte','Egypt')}</b><div class="price"><bdi dir="ltr">$3–4</bdi> <small>/ ${hr}</small></div></div>
-   </div>
    <div class="card" style="padding:16px;margin:0 0 12px"><h4 class="lsh4" style="margin-top:0">${lT('ماذا ستحصل عليه','Ce que tu obtiens','What you get')}</h4>
     <ul class="lvul"><li>${lT('مدة الحصة: ساعة، فردية وأونلاين.','Durée : 1 heure, individuelle et en ligne.','Duration: 1 hour, one-to-one and online.')}</li><li>${lT('خطة تناسب مستواك وهدفك.','Un programme adapté à ton niveau et à ton objectif.','A plan matched to your level and goal.')}</li><li>${lT('تصحيح نطقك وأخطائك أثناء الحصة.','Correction de ta prononciation et de tes erreurs pendant le cours.','Correction of your pronunciation and mistakes during the lesson.')}</li></ul></div>
    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('احجز عبر واتساب','Réserver sur WhatsApp','Book on WhatsApp')}</a><a class="btn sec" href="https://www.apprentus.com/en/in/ahmedsallam" target="_blank" rel="noopener noreferrer">${I('ext','s')} Apprentus</a></div>`;
