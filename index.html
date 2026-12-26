@@ -1497,33 +1497,54 @@ function renderContact(){
     ${contactAny() ? '' : `<p class="note">${esc(lT('ستُضاف بيانات التواصل قريباً.', 'Les coordonnées seront ajoutées bientôt.', 'Contact details will be added soon.'))}</p>`}</section>${pwaCard()}`;
 }
 
-/* ---------- الحصة المباشرة (Zoho Meeting — لينك مباشر للطلاب) ---------- */
+/* ---------- الحصة المباشرة (Zoho عادية + BigBlueButton مسجلة — لينك مباشر للطلاب) ---------- */
 try{ const _z = +localStorage.getItem('fo_zoom'); if(_z >= .9 && _z <= 1.3 && _z !== 1) document.body.style.zoom = String(_z); }catch(e){}
 const LIVE = { on:false };
 const LIVE_ZOHO = { url:'https://meet.zoho.com/aorc-hto-ekn', id:'1026415945', pass:'ywDpBE' };
+const LIVE_BBB = { url:'https://biggerbluebutton.com/rooms/K3zV5IotMCf27mwBGwzdm7J3JeEbOS7Rde8TPCcFXS2pMibbBG' };
 const liveMsg = () => '🔴 الحصة المباشرة بدأت — French Online مع مسيو أحمد سَلَّام\nادخل من اللينك ده مباشرة:\n' + LIVE_ZOHO.url + '\nMeeting ID: ' + LIVE_ZOHO.id + '\nرمز الدخول (Passcode): ' + LIVE_ZOHO.pass + '\nاكتب اسمك واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول.';
+const liveMsgBBB = () => '🎬 الحصة المسجلة بدأت — French Online مع مسيو أحمد سَلَّام\nادخل من اللينك ده مباشرة:\n' + LIVE_BBB.url + '\nاكتب اسمك بس، من غير حساب، واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول. الحصة بتتسجل.';
 function liveDot(){ try{ const b = document.querySelector('#nav [data-id="live"]'); if(b) b.classList.toggle('livedot', !!LIVE.on && !state.teacher); }catch(e){} }
 function renderLive(v){
   v.dir = ''; const teacher = !!state.teacher;
   const wa = 'https://wa.me/?text=' + encodeURIComponent(liveMsg());
-  const linkBox = `<div style="background:var(--card2,#f6f1e3);border:1px dashed #c9a227;border-radius:12px;padding:12px;margin:10px 0">
-      <div class="cap" style="margin-bottom:4px">${lT('لينك دخول الطلاب', 'Lien des élèves', 'Student join link')}</div>
-      <div dir="ltr" style="font-weight:700;word-break:break-all;text-align:left">${esc(LIVE_ZOHO.url)}</div>
-      <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap"><span>Meeting ID: <b dir="ltr">${esc(LIVE_ZOHO.id)}</b></span><span>${lT('رمز الدخول', 'Code d’accès', 'Passcode')}: <b dir="ltr" style="font-size:18px;letter-spacing:1px">${esc(LIVE_ZOHO.pass)}</b></span></div>
+  const waBBB = 'https://wa.me/?text=' + encodeURIComponent(liveMsgBBB());
+  const box = (label, url, extra) => `<div style="background:var(--card2,#f6f1e3);border:1px dashed #c9a227;border-radius:12px;padding:12px;margin:10px 0">
+      <div class="cap" style="margin-bottom:4px">${label}</div>
+      <div dir="ltr" style="font-weight:700;word-break:break-all;text-align:left">${esc(url)}</div>${extra || ''}
     </div>`;
+  const zohoBox = box(lT('لينك دخول الطلاب — الحصة العادية', 'Lien des élèves — cours normal', 'Student join link — normal class'), LIVE_ZOHO.url,
+    `<div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap"><span>Meeting ID: <b dir="ltr">${esc(LIVE_ZOHO.id)}</b></span><span>${lT('رمز الدخول', 'Code d’accès', 'Passcode')}: <b dir="ltr" style="font-size:18px;letter-spacing:1px">${esc(LIVE_ZOHO.pass)}</b></span></div>`);
+  const bbbBox = box(lT('لينك دخول الطلاب — الحصة المسجلة', 'Lien des élèves — cours enregistré', 'Student join link — recorded class'), LIVE_BBB.url);
+  const head = (t) => `<h3 style="margin:0 0 6px;font-size:18px">${t}</h3>`;
   v.innerHTML = `<h2 class="st"><span>${I('video')} ${lT('الحصة المباشرة', 'Cours en direct', 'Live class')}</span></h2>
-   <div class="card" style="padding:14px">
-    ${teacher ? `<p class="cap" style="line-height:1.9">${lT('اضغط «ابدأ الحصة» وسيفتح Zoho Meeting. بعدها انسخ لينك الطلاب أو ابعته واتساب، ويدخلوا مباشرة من اللينك.', 'Appuie sur « Démarrer » : Zoho Meeting s’ouvre. Copie ensuite le lien des élèves ou envoie-le sur WhatsApp.', 'Press “Start class” and Zoho Meeting opens. Then copy the student link or send it on WhatsApp and they join directly.')}</p>
-    ${linkBox}
+   <div class="card" style="padding:14px;margin-bottom:14px">
+    ${head('🔴 ' + lT('حصة عادية — Zoho Meeting', 'Cours normal — Zoho Meeting', 'Normal class — Zoho Meeting'))}
+    ${teacher ? `<p class="cap" style="line-height:1.9">${lT('اضغط «ابدأ الحصة العادية» وسيفتح Zoho Meeting. بعدها انسخ لينك الطلاب أو ابعته واتساب، ويدخلوا مباشرة من اللينك.', 'Appuie sur « Démarrer le cours normal » : Zoho Meeting s’ouvre. Copie ensuite le lien des élèves ou envoie-le sur WhatsApp.', 'Press “Start normal class” and Zoho Meeting opens. Then copy the student link or send it on WhatsApp and they join directly.')}</p>
+    ${zohoBox}
     <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🔴 ${lT('ابدأ الحصة', 'Démarrer le cours', 'Start class')}</a>
+      <a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🔴 ${lT('ابدأ الحصة العادية', 'Démarrer le cours normal', 'Start normal class')}</a>
       <button class="btn sec" data-a="liveCopy">${I('copy','s')} ${lT('نسخ لينك الطلاب', 'Copier le lien des élèves', 'Copy student link')}</button>
       <a class="btn sec" href="${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('ابعت واتساب للطلاب', 'Envoyer sur WhatsApp', 'Send on WhatsApp')}</a>
     </div>
     <p class="cap" style="margin-top:10px;line-height:1.9">${lT('النسخ والواتساب بيبعتوا رسالة جاهزة فيها اللينك ورقم الاجتماع ورمز الدخول. الحصة المجانية 60 دقيقة؛ لو خلصت، ابدأ من نفس اللينك تاني.', 'La copie et WhatsApp envoient un message prêt avec le lien, l’ID et le code. Séance gratuite : 60 minutes.', 'Copy and WhatsApp send a ready message with the link, meeting ID and passcode. Free class: 60 minutes; restart from the same link if it ends.')}</p>`
-    : `<p class="cap" style="line-height:1.9">${lT('اضغط الزر وادخل الحصة مباشرة. اكتب اسمك، واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول. لو Zoho طلب رمز الدخول اكتبه زي ما هو تحت.', 'Appuie sur le bouton pour entrer directement. Écris ton nom, autorise caméra et micro, et entre micro coupé. Si Zoho demande le code, écris celui ci-dessous.', 'Press the button to join directly. Enter your name, allow camera and microphone, and join muted. If Zoho asks for the passcode, use the one below.')}</p>
-    ${linkBox}
-    <div class="actions"><a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🎥 ${lT('ادخل الحصة المباشرة', 'Entrer dans le cours en direct', 'Join the live class')}</a></div>`}
+    : `<p class="cap" style="line-height:1.9">${lT('اضغط الزر وادخل الحصة العادية مباشرة. اكتب اسمك، واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول. لو Zoho طلب رمز الدخول اكتبه زي ما هو تحت.', 'Appuie sur le bouton pour entrer directement. Écris ton nom, autorise caméra et micro, et entre micro coupé. Si Zoho demande le code, écris celui ci-dessous.', 'Press the button to join the normal class directly. Enter your name, allow camera and microphone, and join muted. If Zoho asks for the passcode, use the one below.')}</p>
+    ${zohoBox}
+    <div class="actions"><a class="btn lg" href="${esc(LIVE_ZOHO.url)}" target="_blank" rel="noopener noreferrer">🎥 ${lT('ادخل الحصة العادية', 'Entrer dans le cours normal', 'Join the normal class')}</a></div>`}
+   </div>
+   <div class="card" style="padding:14px">
+    ${head('🎬 ' + lT('حصة مسجلة — BigBlueButton', 'Cours enregistré — BigBlueButton', 'Recorded class — BigBlueButton'))}
+    ${teacher ? `<p class="cap" style="line-height:1.9">${lT('للحصص اللي عايز تسجلها: اضغط «ابدأ الحصة المسجلة» وسيفتح BigBlueButton، والتسجيل بيبدأ لوحده أول الحصة. انسخ لينك الطلاب أو ابعته واتساب، ويدخلوا باسمهم بس من غير حساب. الحصة المجانية 90 دقيقة ولحد 50 طالب.', 'Pour les cours à enregistrer : BigBlueButton s’ouvre et l’enregistrement démarre tout seul. Les élèves entrent avec leur nom, sans compte. Séance gratuite : 90 minutes, 50 élèves.', 'For classes you want recorded: BigBlueButton opens and recording starts automatically. Students join with their name only, no account. Free class: 90 minutes, up to 50 students.')}</p>
+    ${bbbBox}
+    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn lg" href="${esc(LIVE_BBB.url)}" target="_blank" rel="noopener noreferrer">🎬 ${lT('ابدأ الحصة المسجلة', 'Démarrer le cours enregistré', 'Start recorded class')}</a>
+      <button class="btn sec" data-a="liveCopyBBB">${I('copy','s')} ${lT('نسخ لينك الحصة المسجلة', 'Copier le lien du cours enregistré', 'Copy recorded class link')}</button>
+      <a class="btn sec" href="${waBBB}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('ابعت واتساب للطلاب', 'Envoyer sur WhatsApp', 'Send on WhatsApp')}</a>
+    </div>
+    <p class="cap" style="margin-top:10px;line-height:1.9">${lT('النسخ والواتساب بيبعتوا رسالة جاهزة فيها لينك الحصة المسجلة. التسجيلات مش عامة، وتقدر تشاهدها أو تنزلها بعد الحصة.', 'La copie et WhatsApp envoient un message prêt avec le lien. Les enregistrements ne sont pas publics.', 'Copy and WhatsApp send a ready message with the recorded class link. Recordings are not public; watch or download them after class.')}</p>`
+    : `<p class="cap" style="line-height:1.9">${lT('لو المسيو قال الحصة مسجلة، ادخل من هنا: اكتب اسمك بس، من غير حساب، واسمح للكاميرا والميكروفون، وادخل والميكروفون مقفول. الحصة دي بتتسجل.', 'Si le cours est enregistré, entre ici : ton nom seulement, sans compte, caméra et micro autorisés, micro coupé. Ce cours est enregistré.', 'If your teacher said the class is recorded, join here: name only, no account, allow camera and microphone, join muted. This class is recorded.')}</p>
+    ${bbbBox}
+    <div class="actions"><a class="btn lg" href="${esc(LIVE_BBB.url)}" target="_blank" rel="noopener noreferrer">🎬 ${lT('ادخل الحصة المسجلة', 'Entrer dans le cours enregistré', 'Join the recorded class')}</a></div>`}
    </div>`;
 }
 const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد مستواك'],['delf','book','DELF'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','play','البودكاست'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['booking','user','احجز درساً']];
@@ -8605,6 +8626,7 @@ const RESH = {
   trkWeak:() => trkWeakLoad(), trkSrs:() => trkSrsLoad(),
   fsz:id => { const z = Math.max(.9, Math.min(1.3, +id === 0 ? 1 : Math.round(((+(localStorage.getItem('fo_zoom') || 1)) + (+id) * .1) * 10) / 10)); try{ localStorage.setItem('fo_zoom', String(z)); }catch(e){} document.body.style.zoom = z === 1 ? '' : String(z); },
   liveCopy:() => { const m = liveMsg(); const done = () => toast(lT('تم نسخ لينك الحصة ورمز الدخول ✅ ابعته للطلاب', 'Lien et code copiés ✅', 'Class link and passcode copied ✅'), 'ok'); try{ navigator.clipboard.writeText(m).then(done, () => toast(m, 'ok')); }catch(e){ toast(m, 'ok'); } },
+  liveCopyBBB:() => { const m = liveMsgBBB(); const done = () => toast(lT('تم نسخ لينك الحصة المسجلة ✅ ابعته للطلاب', 'Lien du cours enregistré copié ✅', 'Recorded class link copied ✅'), 'ok'); try{ navigator.clipboard.writeText(m).then(done, () => toast(m, 'ok')); }catch(e){ toast(m, 'ok'); } },
   resPrint:() => { const old = RES.limit; RES.limit = 1e9; resUpdate(); document.body.classList.add('resprint'); setTimeout(() => { try{ window.print(); }finally{ document.body.classList.remove('resprint'); RES.limit = old; resUpdate(); } }, 200); },
   resPer:id => { RES.per = id; RES.limit = 30; resUpdate(); },
   resBand:id => { RES.band = id; RES.limit = 30; resUpdate(); },

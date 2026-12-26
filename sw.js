@@ -1,7 +1,7 @@
 /* French Online — service worker (PWA)
    - الصفحة نفسها: الشبكة أولاً (تصل التحديثات فوراً)، والنسخة المخزّنة عند انقطاع الإنترنت.
    - لا يتدخل في أي طلب خارج الموقع (Supabase، الخطوط، الفيديو) ولا في أي طلب غير GET. */
-const CACHE = 'fo-pwa-live-zoho-20261226';
+const CACHE = 'fo-pwa-live-bbb-20261226';
 const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/sections/visual-v2.css', 'assets/sections/visual-v2.js'];
 
 self.addEventListener('install', e => {
