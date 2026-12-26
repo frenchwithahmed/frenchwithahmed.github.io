@@ -24,13 +24,13 @@
 <meta property="og:locale:alternate" content="fr_FR">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://frenchwithahmed.github.io/">
-<meta property="og:image" content="https://frenchwithahmed.github.io/icon-512.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://frenchwithahmed.github.io/images/hero.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="400">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="مسيو أحمد سلام | Monsieur Ahmed Sallam — professeur de français">
 <meta name="twitter:description" content="دروس فرنساوي A1–C2 وامتحانات ثالثة ثانوي مع مسيو أحمد سلام. Cours de français en ligne, A1 à C2.">
-<meta name="twitter:image" content="https://frenchwithahmed.github.io/icon-512.png">
+<meta name="twitter:image" content="https://frenchwithahmed.github.io/images/hero.webp">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -1666,7 +1666,7 @@ function videoCard(it){
       ${state.teacher?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
     </div></div>`;
 }
-const mascotHtml = () => `<span class="mascot">${imgT('mascot', lT('تميمة الموقع','Mascotte du site','Site mascot'))}</span>`;
+const mascotHtml = () => `<span class="mascot"><img src="images/mascot.svg" alt="${esc(lT('تميمة الموقع','Mascotte du site','Site mascot'))}" width="480" height="480" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
 const exNo = z => { const m = String(z.title || '').match(/\d+/); return m ? +m[0] : 1e9; };
 const quizKind = z => (z && z.questions && z.questions[0] && z.questions[0].kd) || '';
 const QK_LBL = () => lT('إملاء وتسميع كلمات','Dictée et mots','Dictation & word recall');
@@ -13480,10 +13480,7 @@ function coverHook(){
   try{ if(state.tab === 'podcast'){ const f = document.querySelector('.podc'); if(f && !f.querySelector('.pnew')) f.insertAdjacentHTML('afterbegin', `<span class="pnew">${lT('جديد','Nouveau','New')}</span>`); } }catch(e){}
   try{ const sq = document.getElementById('seoIntro'); if(sq) sq.hidden = state.tab !== 'home'; }catch(e){}
   try{ podHook(); }catch(e){}
-  const v = document.getElementById('view'); if(!v || v.querySelector('.cvr') || state.loading) return;
-  const c = COVERS[state.tab]; if(!c) return;
-  if((state.tab === 'vocab' && V.view !== 'menu') || (state.tab === 'grammar' && GRS.view !== 'menu')) return;
-  v.insertAdjacentHTML('afterbegin', `<div class="cvr ${state.tab === 'vocab' || state.tab === 'grammar' ? 'sm' : ''}">${imgT(c[0], c[1]())}</div>`);
+  /* old COVERS banner removed: visual-v2 sec-banner is the single section header */
 }
 const isVisitor = () => !state.me && !state.teacher;
 function lockCard(inner){
