@@ -589,6 +589,17 @@ button,a,.chip,.tile{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .trk-weak div{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #eee3cb;border-radius:13px;padding:10px 12px}
 .trk-bar input,.trk-bar select{flex:1;min-width:150px}
 @media(max-width:820px){.trk-grid{grid-template-columns:1fr}}
+
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0 24px}
+.cls-card{text-align:right;font:inherit;cursor:pointer;position:relative;overflow:hidden;border:1px solid #E4D6B8;border-top:6px solid var(--gold);border-radius:22px;background:linear-gradient(180deg,#FFFDF8,#FAF3E2);padding:20px;box-shadow:0 10px 26px rgba(11,31,58,.08);transition:.2s}
+.cls-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(11,31,58,.14)}
+.cls-card.on{outline:3px solid var(--gold);background:linear-gradient(180deg,#fff,#F7ECD2)}
+.cls-card h3{color:#0B1F3A;font-size:20px;margin:0 0 4px}.cls-card .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.cls-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cls-metrics div{background:#fff;border:1px solid #eee3cb;border-radius:13px;padding:9px 11px;font-size:12.5px;color:var(--muted)}
+.cls-metrics b{display:block;color:#0B1F3A;font-size:18px}
+.cls-foot{margin-top:13px;font-size:13px;line-height:1.7;color:#374151}
+@media(max-width:640px){.cls-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2496,6 +2507,29 @@ function renderPeople(v, err){
     ${classes.length ? `<div class="grid">${classes.map(classCard).join('')}</div>`
       : emptyBox('class','c-teal','لا توجد صفوف بعد','أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط.', `<br><button class="btn" data-a="addClass">${I('plus','s')} إضافة صف</button>`)}
 
+    <h2 class="st"><span>${I('class')} لوحة كل صف</span><small>اضغط على صف لعرض تفاصيله كاملة</small></h2>
+    <div class="cls-grid">${[...classes.map(c=>({id:c.id,name:c.name})),{id:'none',name:'بدون صف'}].map(c=>{
+      const ids2 = new Set(students.filter(x=>c.id==='none'?!x.class_id:x.class_id===c.id).map(x=>x.id));
+      if(!ids2.size) return '';
+      const rs2=trk.data.results.filter(x=>ids2.has(x.student_id)), ss2=trk.data.subs.filter(x=>ids2.has(x.student_id)), gs2=trk.data.games.filter(x=>ids2.has(x.student_id)), pr2=(trk.data.progress||[]).filter(x=>ids2.has(x.student_id));
+      const avg2=rs2.length?Math.round(rs2.reduce((n,x)=>n+st.pct(x),0)/rs2.length):null;
+      const gavg2=gs2.length?Math.round(gs2.reduce((n,x)=>n+x.correct/x.total*100,0)/gs2.length):null;
+      const voc2=pr2.filter(x=>x.kind==='vocab'), gr2=pr2.filter(x=>x.kind==='grammar');
+      const grAvg=gr2.length?Math.round(gr2.reduce((n,x)=>n+(x.total?x.score/x.total*100:0),0)/gr2.length):null;
+      const act7=new Set([...rs2,...ss2,...gs2].filter(x=>(Date.now()-new Date(x.created_at))/86400000<=7).map(x=>x.student_id)).size;
+      const un2=ss2.filter(x=>!x.grade).length;
+      const weak2=quizzes.map(z=>{const a=rs2.filter(x=>x.quiz_id===z.id);return{z,n:a.length,avg:a.length?a.reduce((n,x)=>n+st.pct(x),0)/a.length:null};}).filter(x=>x.n).sort((x,y)=>x.avg-y.avg)[0];
+      return `<button class="cls-card ${trk.cls===c.id?'on':''}" data-a="trkClassCard" data-id="${c.id}"><h3>${esc(c.name)}</h3><div class="sub">${ids2.size} طالب · نشط آخر 7 أيام: ${act7}</div>
+        <div class="cls-metrics">
+          <div><b>${avg2==null?'—':avg2+'%'}</b>متوسط الامتحانات (${rs2.length})</div>
+          <div><b>${gavg2==null?'—':gavg2+'%'}</b>متوسط الألعاب (${gs2.length})</div>
+          <div><b>${voc2.length}</b>كلمة مفردات معروفة</div>
+          <div><b>${grAvg==null?'—':grAvg+'%'}</b>قواعد (${gr2.length} درس)</div>
+          <div><b>${ss2.length}</b>تسليم واجب</div>
+          <div><b>${un2}</b>بانتظار التصحيح</div>
+        </div><div class="cls-foot">🎯 أضعف اختبار: ${weak2?esc(weak2.z.title)+' — '+Math.round(weak2.avg)+'%':'لا توجد نتائج بعد'}</div></button>`;
+    }).join('')}</div>
+
     <h2 class="st"><span>${I('users')} الطلاب</span><small>${list.length} طالب</small></h2>
     <div class="tools">
       <div class="sbox">${I('search','s')}<input type="search" placeholder="ابحث بالاسم أو اسم الدخول..." value="${esc(state.q)}" data-a="search"></div>
@@ -2592,13 +2626,14 @@ async function bellDel(id){
 /* ---------- لوحة المتابعة (للمدرس) ---------- */
 let trk = { cls:'all', data:null, q:'', period:'all', sort:'weak', status:'all' };
 async function loadTrack(){
-  const [r, s, g] = await Promise.all([
+  const [r, s, g, pr] = await Promise.all([
     fetchAll((a, b) => sb.from('results').select('id,quiz_id,student,student_id,score,total,created_at').order('created_at',{ascending:false}).order('id').range(a, b)),
     fetchAll((a, b) => sb.from('submissions').select('id,assignment_id,student,student_id,grade,note,created_at').order('created_at',{ascending:false}).order('id').range(a, b)),
-    fetchAll((a, b) => sb.from('game_scores').select('id,student_id,game,level,correct,total,created_at').order('created_at',{ascending:false}).order('id').range(a, b), 5000)
+    fetchAll((a, b) => sb.from('game_scores').select('id,student_id,game,level,correct,total,created_at').order('created_at',{ascending:false}).order('id').range(a, b), 5000),
+    fetchAll((a, b) => sb.from('student_progress').select('student_id,kind,item,level,score,total,updated_at').order('updated_at',{ascending:false}).range(a, b), 10000)
   ]);
   const bad = r.error || s.error;
-  trk.data = bad ? null : { results:r.data||[], subs:s.data||[], games:g.error ? [] : (g.data||[]), gOk:!g.error };
+  trk.data = bad ? null : { results:r.data||[], subs:s.data||[], games:g.error ? [] : (g.data||[]), progress:pr.error ? [] : (pr.data||[]), gOk:!g.error };
   return bad ? errMsg(bad) : '';
 }
 async function renderTrack(v, err){
@@ -4412,7 +4447,7 @@ const H = {
   cat:id=>{ state.cat=id; render(); },
   login, doLogin, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); },
   addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'),
-  bellOpen, bellRead, bellDis, bellDel, trkOpen, trkCsv, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), rmq:(id,el)=>{ el.closest('.qb').remove(); numberQs(); }, saveQuiz,
+  bellOpen, bellRead, bellDis, bellDel, trkOpen, trkCsv, trkClassCard:id=>{ trk.cls = trk.cls===id ? 'all' : id; drawTrack($('#view'),''); window.scrollTo(0,0); }, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), rmq:(id,el)=>{ el.closest('.qb').remove(); numberQs(); }, saveQuiz,
   addAssign:assignForm, addLink:linkForm,
   delItem, delQuiz, delAssign, delLink, delSub,
   takeQuiz, startQuiz, submitQuiz, results:showResults, qrStudent, qrBack:() => { if(QR) drawResults(); }, qrCsv, quizPdf,
