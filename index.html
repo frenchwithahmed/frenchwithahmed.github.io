@@ -603,6 +603,13 @@ button,a,.chip,.tile{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .gfill{border-color:#E8D28A;background:#FFFDF6}.gfill:focus{outline:3px solid #FFD23F;border-color:#0B1F3A}
 .gcard2{background:#0B1F3A;color:#FFD23F;border:3px solid #FFD23F;box-shadow:0 8px 18px rgba(11,31,58,.16)}
 .gcard2.on{background:#FFF8E6;color:#0B1F3A;border-color:#FFD23F}
+/* Vocab & grammar cards: distinct icons in calm blue circles, yellow progress */
+.vic{background:linear-gradient(145deg,#2F6FBE,#1D4E9E);border:3px solid #0B1F3A;box-shadow:0 8px 18px rgba(29,78,158,.28)}
+.gric{position:relative}
+.gric i{position:absolute;bottom:-6px;inset-inline-end:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#FFD23F;color:#0B1F3A;border:2px solid #0B1F3A;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center}
+.vcat .vbar{background:#F3E5B8}.vcat .vbar i{background:linear-gradient(90deg,#FFD23F,#E3B51F)}
+.vcat:focus-visible{outline:3px solid #2F6FBE;outline-offset:3px}
+
 
 /* Grammar & Tracking refresh */
 .grnum{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1d4e9e,#0B1F3A);color:var(--gold-soft);border:2px solid var(--gold);font-weight:900;font-size:18px}
@@ -3810,7 +3817,8 @@ function vMean(w){
 const vFr = w => `<span class="vfr" dir="ltr" lang="fr">${esc(w[0])}</span>`;
 const vSay = w => speak(w[0].replace(/[…()]/g, '').replace(/\bpl\.[^)]*/, ''), .85);
 function vProg(c){ const k = c.w.filter(w => V.known.has(w[0])).length; return { k, n:c.w.length, p:Math.round(k / c.w.length * 100) }; }
-function vIcon(c){ const t = c.id + ' ' + c.ar + ' ' + c.fr; const m = [[/greet|salut|تحي/,'👋'],[/famil|عائل/,'👨‍👩‍👧'],[/food|nourr|طعام|أكل/,'🥐'],[/cloth|vêt|ملابس/,'👕'],[/city|ville|مدينة/,'🏙️'],[/weather|météo|طقس/,'☀️'],[/time|temps|وقت/,'🕐'],[/shop|achat|تسوق/,'🛍️'],[/adj|صفة|صفات/,'✨'],[/job|métier|مهن/,'💼'],[/travel|voyage|سفر/,'✈️'],[/health|santé|صحة|جسم/,'❤️'],[/verb|فعل|أفعال/,'🏃'],[/work|travail|عمل/,'💼'],[/emo|émotion|مشاعر/,'😊'],[/env|environ|بيئة/,'🌿'],[/tech|technolog|تكنولوجيا/,'💻'],[/link|connect|ربط/,'🔗'],[/soc|société|مجتمع/,'🤝'],[/edu|étude|دراسة|تعليم/,'🎓'],[/culture|loisir|ثقافة/,'🎭'],[/color|couleur|ألوان/,'🎨'],[/number|nombre|أرقام|عدد/,'🔢'],[/animal|حيوان/,'🐱'],[/home|maison|بيت|منزل/,'🏠'],[/school|école|مدرسة/,'🏫'],[/body|corps|جسم/,'🧍']]; const f = m.find(x=>x[0].test(t)); return f ? f[1] : '📚'; }
+const VICONS={'a1-greet':'👋','a1-pron':'👤','a1-q':'❓','a1-num':'🔢','a1-qty':'⚖️','a1-col':'🎨','a1-fam':'👨‍👩‍👧','a1-food':'🥐','a1-days':'📅','a1-months':'🗓️','a1-school':'🏫','a1-animals':'🐱','a1-home':'🏠','a1-verbs':'🏃','a2-clothes':'👕','a2-city':'🏙️','a2-weather':'☀️','a2-time':'⏰','a2-shop':'🛍️','a2-adj':'✨','a2-jobs':'🛠️','a2-travel':'✈️','a2-health':'🩺','a2-verbs':'🎬','b1-work':'🏢','b1-emo':'😊','b1-env':'🌿','b1-tech':'💻','b1-link':'🔗','b1-soc':'🤝','b1-edu':'🎓','b1-culture':'🎭','b1-verbs':'🎯'};
+function vIcon(c){ if(VICONS[c.id]) return VICONS[c.id]; const t = c.id + ' ' + c.ar + ' ' + c.fr; const m = [[/greet|salut|تحي/,'👋'],[/famil|عائل/,'👨‍👩‍👧'],[/food|nourr|طعام|أكل/,'🥐'],[/cloth|vêt|ملابس/,'👕'],[/city|ville|مدينة/,'🏙️'],[/weather|météo|طقس/,'☀️'],[/time|temps|وقت/,'⏰'],[/shop|achat|تسوق/,'🛍️'],[/adj|صفة|صفات/,'✨'],[/job|métier|مهن/,'🛠️'],[/travel|voyage|سفر/,'✈️'],[/health|santé|صحة/,'🩺'],[/verb|فعل|أفعال/,'🏃'],[/work|travail|عمل/,'🏢'],[/emo|émotion|مشاعر/,'😊'],[/env|environ|بيئة/,'🌿'],[/tech|technolog|تكنولوجيا/,'💻'],[/link|connect|ربط/,'🔗'],[/soc|société|مجتمع/,'🤝'],[/edu|étude|دراسة|تعليم/,'🎓'],[/culture|loisir|ثقافة/,'🎭'],[/color|couleur|ألوان/,'🎨'],[/number|nombre|أرقام|عدد/,'🔢'],[/animal|حيوان/,'🐱'],[/home|maison|بيت|منزل/,'🏠'],[/school|école|مدرسة/,'🏫'],[/body|corps|جسم/,'🧍'],[/pron|ضمير|ضمائر/,'👤'],[/interrog|استفهام/,'❓'],[/quant|كمية|ترتيب/,'⚖️'],[/jour|أيام/,'📅'],[/mois|شهور/,'🗓️']]; const f = m.find(x=>x[0].test(t)); return f ? f[1] : '📚'; }
 function vSearchHtml(){
   const q = V.q.trim().toLowerCase();
   if(!q){
@@ -4387,14 +4395,16 @@ function grQuizHtml(l){
   if(answered === l.quiz.length) h += `<div class="grres"><b>${right} / ${l.quiz.length}</b><span>${right === l.quiz.length ? 'ممتاز! Excellent!' : right >= l.quiz.length * .6 ? 'جيد Good' : 'راجع الدرس وأعد المحاولة · Review and try again'}</span><button class="btn sec" data-a="grRetry">أعد التمرين · Retry</button></div>`;
   return h;
 }
+const GRICONS={'a1-art':'🏷️','a1-etre':'🤲','a1-er':'🔤','a1-neg':'🚫','a1-poss':'🎒','a1-fp':'👥','a1-q':'❓','a1-prep':'📍','a1-ce':'🪄','a1-dem':'👉','a1-irr':'🌀','a1-contr':'🧩','a2-pc':'⏪','a2-etre':'🚶','a2-fp':'🔜','a2-pron':'🪞','a2-part':'🍰','a2-comp':'⚖️','a2-neg':'🙅','a2-coi':'📩','a2-yen':'🧭','a2-imp':'📣','a2-mod':'💪','a2-sup':'🏆','b1-imp':'🕰️','b1-fs':'🔮','b1-cod':'🎯','b1-cond':'💭','b1-rel':'🔗','b1-pqp':'⏮️','b1-subj':'🙏','b1-pass':'🔄','b1-ger':'🏊','b1-dont':'🗺️','b1-di':'💬'};
+const grIcon = l => GRICONS[l.id] || '📘';
 function renderGrammar(v){
   v.dir = '';
   if(GRS.view === 'lesson') return renderGrLesson(v);
   const pills = ['A1','A2','B1'].map(l => `<button class="vpill ${GRS.level === l ? 'on' : ''}" data-a="grLevel" data-id="${l}">${l}</button>`).join('');
   const ls = grLessons(), dn = ls.filter(l => grDone(l.id) !== undefined).length;
-  v.innerHTML = `<div class="fo-hero"><h2>${I('gram')} القواعد <small>Grammaire</small></h2><p>دروس قواعد مرتبة بالمستوى، شرح وأمثلة صوتية وتمرين فوري بعد كل درس.</p><div class="fo-chips"><span>${ls.length} درس في ${GRS.level}</span><span>أنهيت ${dn}</span><span>شرح + تمرين</span></div></div>
+  v.innerHTML = `<div class="fo-hero calm"><h2>${I('gram')} القواعد <small>Grammaire</small></h2><p>دروس قواعد مرتبة بالمستوى، شرح وأمثلة صوتية وتمرين فوري بعد كل درس.</p><div class="fo-chips"><span>${ls.length} درس في ${GRS.level}</span><span>أنهيت ${dn}</span><span>شرح + تمرين</span></div></div>
     <div class="vbar2"><div class="vpills">${pills}</div>${grLangBar()}</div>
-    <div class="vgrid">${ls.map((l, i) => { const d = grDone(l.id); return `<button class="vcat" data-a="grOpen" data-id="${l.id}"><span class="grnum">${i + 1}</span><b>${GRS.lang === 'en' ? esc(l.en) : esc(l.ar)}</b><span class="vf" dir="ltr">${esc(l.fr)}${GRS.lang === 'both' ? ' · ' + esc(l.en) : ''}</span><span class="vn" dir="ltr">${d !== undefined ? '✓ ' + d + ' / ' + l.quiz.length : 'لم يُحلّ بعد'}</span></button>`; }).join('')}</div>`;
+    <div class="vgrid">${ls.map((l, i) => { const d = grDone(l.id); return `<button class="vcat" data-a="grOpen" data-id="${l.id}"><span class="vic gric">${grIcon(l)}<i>${i + 1}</i></span><b>${GRS.lang === 'en' ? esc(l.en) : esc(l.ar)}</b><span class="vf" dir="ltr">${esc(l.fr)}${GRS.lang === 'both' ? ' · ' + esc(l.en) : ''}</span><span class="vn" dir="ltr">${d !== undefined ? '✓ ' + d + ' / ' + l.quiz.length : 'لم يُحلّ بعد'}</span><span class="vbar"><i style="width:${d !== undefined ? Math.round(d / l.quiz.length * 100) : 0}%"></i></span></button>`; }).join('')}</div>`;
 }
 function renderGrLesson(v){
   const l = grLesson(GRS.id); if(!l){ GRS.view = 'menu'; return renderGrammar(v); }
