@@ -798,7 +798,7 @@ header .ulang button:not(.on){background:transparent;color:#d6deea;border:0}head
 .qb.under{margin-inline-start:16px;border-inline-start:4px solid #0B1F3A}
 .pb .rm{background:#fde8ea;color:var(--bad);padding:4px 12px;border-radius:8px;font-size:12px;font-weight:700}
 .pb{border:1px solid #c9d8f2;border-radius:14px;padding:14px;margin-top:12px;background:#f3f7ff}
-.qb[data-type=mcq] .qptsw{display:none}.qb[data-type=essay] .opt,.qb[data-type=essay] p.note{display:none}.ans-essay{white-space:pre-wrap;border:1px solid #cfd6e0;border-radius:10px;padding:10px;margin:6px 0;background:#fff}textarea.essay{width:100%;min-height:140px;resize:vertical}
+.qb[data-type=essay] .opt,.qb[data-type=essay] p.note{display:none}.ans-essay{white-space:pre-wrap;border:1px solid #cfd6e0;border-radius:10px;padding:10px;margin:6px 0;background:#fff}textarea.essay{width:100%;min-height:140px;resize:vertical}
 .dwel p{direction:ltr;text-align:right}
 #view[dir=ltr] .dwel p{text-align:left}
 
@@ -2183,7 +2183,7 @@ function addQBlock(d){
   div.className = 'qb';
   div.dataset.type = 'mcq';
   div.innerHTML = `<div class="qb-h"><b>سؤال <span class="qn"></span></b><button type="button" class="rm" data-a="rmq">حذف</button></div>
-    <div class="row2"><div><label class="f" style="margin-top:4px">نوع السؤال</label><select class="in qtype"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي (يجيب الطالب كتابةً ويصحّحه المدرس)</option></select></div><div class="qptsw"><label class="f" style="margin-top:4px">درجة السؤال</label><input class="in qpts" type="number" min="1" max="100" value="5"></div></div>
+    <div class="row2"><div><label class="f" style="margin-top:4px">نوع السؤال</label><select class="in qtype"><option value="mcq">اختيار من متعدد</option><option value="essay">مقالي (يجيب الطالب كتابةً ويصحّحه المدرس)</option></select></div><div class="qptsw"><label class="f" style="margin-top:4px">درجة السؤال</label><input class="in qpts" type="number" min="1" max="100" value="1"></div></div>
     <label class="f" style="margin-top:4px">نص القراءة</label><select class="in qpass"><option value="">يتبع نص القراءة الذي فوقه (إن وُجد)</option><option value="none">بدون نص قراءة (ينهي النص السابق)</option></select>
     <input class="in qtxt" dir="auto" placeholder="نص السؤال (Question)">
     <div class="row2" style="margin-top:8px">
@@ -2197,7 +2197,8 @@ function addQBlock(d){
   if(d){
     div.querySelector('.qtxt').value = d.q;
     div.querySelectorAll('.otxt').forEach((el, i) => { el.value = d.options[i] || ''; });
-    if(d.type === 'essay'){ div.querySelector('.qtype').value = 'essay'; div.querySelector('.qpts').value = d.pts || 5; div.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; }); }
+    div.querySelector('.qpts').value = d.pts || (d.type === 'essay' ? 5 : 1);
+    if(d.type === 'essay'){ div.querySelector('.qtype').value = 'essay'; div.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; }); }
     else if(d.correct >= 0){ const r = div.querySelectorAll('input[type=radio]')[d.correct]; if(r) r.checked = true; }
     else{ div.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; }); const nt = div.querySelector('p.note'); if(nt){ nt.textContent = '⚠ لم تُحدَّد الإجابة الصحيحة لهذا السؤال — حدّد الدائرة بجانبها قبل الحفظ'; nt.classList.add('qwarn'); } }
     div.querySelector('.qexp').value = d.explain || '';
@@ -2364,7 +2365,7 @@ async function saveQuiz(editId){
       imgUrl = imgRaw.startsWith('data:image/') ? imgRaw : normUrl(imgRaw);
       if(!imgUrl){ toast('رابط الصورة غير صحيح في السؤال: '+q,'err'); return; }
     }
-    qsx.push({ q, options, correct: isEs ? -1 : map[correctRaw], explain, imgFile, imgUrl, type: isEs ? 'essay' : '', pts: isEs ? Math.min(100, Math.max(1, parseInt(b.querySelector('.qpts').value,10) || 5)) : 0, pk });
+    qsx.push({ q, options, correct: isEs ? -1 : map[correctRaw], explain, imgFile, imgUrl, type: isEs ? 'essay' : '', pts: Math.min(100, Math.max(1, parseInt(b.querySelector('.qpts').value,10) || (isEs ? 5 : 1))), pk });
   }
   if(!qsx.length){ toast('أضف سؤالاً واحداً على الأقل','err'); return; }
   { const force = QA.ok; QA.ok = false; const wa = force ? [] : qzAudit(qsx); if(wa.length){ qzAuditShow(wa, editId); return; } }
@@ -2392,7 +2393,7 @@ async function saveQuiz(editId){
       let img = x.imgUrl;
       if(x.imgFile) img = await up(x.imgFile, 'qimg');
       const o = { q:x.q, options:x.options }; if(img) o.img = img;
-      if(x.type === 'essay'){ o.type = 'essay'; o.pts = x.pts; }
+      if(x.type === 'essay') o.type = 'essay'; o.pts = x.pts || (x.type === 'essay' ? 5 : 1);
       if(x.pk){ o.pid = pidMap[x.pk]; if(!pdone[x.pk]){ const d = pdefs[x.pk-1]; o.passage = { id:o.pid, text:d.text }; if(d.title) o.passage.title = d.title; if(d.section) o.passage.section = d.section; pdone[x.pk] = 1; } }
       questions.push(o);
     }
