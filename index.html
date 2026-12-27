@@ -978,6 +978,25 @@ footer{background:#1C2E4A;border-top:3px solid #C9A45C}
   #bnav button.on::after{background:#C9A45C;height:3px}
 }
 
+
+/* AI assistant */
+#foAiBtn{position:fixed;bottom:22px;inset-inline-end:18px;z-index:60;display:flex;align-items:center;gap:8px;background:#1C2E4A;color:#fff;border:1px solid rgba(201,164,92,.6);border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 12px 30px rgba(28,46,74,.28);cursor:pointer}
+#foAiBtn:hover{background:#243A5C}
+#foAiPanel{position:fixed;bottom:84px;inset-inline-end:18px;z-index:61;width:min(390px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(28,46,74,.28);overflow:hidden}
+#foAiPanel[hidden]{display:none}
+#foAiPanel header{position:static;background:#1C2E4A;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border:none;box-shadow:none}
+#foAiPanel header button{background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer}
+#foAiMsgs{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#F7F8FA;min-height:220px}
+.foAiMsg{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;line-height:1.75;font-size:14.5px;max-width:92%}
+.foAiMsg.me{align-self:flex-end;background:#EDF2F8;border-color:#D8E3EF}
+.foAiNav{display:inline-block;margin:6px 2px 0;background:#35618E;color:#fff!important;border:none;border-radius:999px;padding:6px 13px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none}
+#foAiChips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+#foAiChips button{background:#F6EEDD;border:1px solid #E9DFC6;color:#5C4D2A;border-radius:999px;padding:6px 11px;font-weight:700;font-size:13px;cursor:pointer}
+#foAiForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+#foAiInput{flex:1;border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;font:inherit;min-width:0}
+#foAiForm button{background:#35618E;color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer}
+@media(max-width:820px){#foAiBtn{bottom:92px;padding:11px 15px}#foAiBtn span{display:none}#foAiPanel{bottom:152px}}
+
 </style>
 <link rel="stylesheet" href="assets/sections/visual-v2.css">
 </head>
@@ -1119,7 +1138,7 @@ const extOf = n => ((n||'').split('.').pop()||'bin').toLowerCase().replace(/[^a-
 
 const configured = !SUPABASE_URL.includes('PASTE') && !SUPABASE_KEY.includes('PASTE');
 let sb = null;
-const ROUTE_TABS = ['home','files','videos','podcast','quizzes','links','games','vocab','grammar','delf','placement','dictee','booking','live','track','people','mine'];
+const ROUTE_TABS = ['home','placement','delf','podcast','booking','files','quizzes','vocab','grammar','games','videos','dictee','live','links','track','people','mine'];
 const routeFromHash = () => { const m = location.hash.match(/^#\/?([a-z]+)$/); return m && ROUTE_TABS.includes(m[1]) ? m[1] : null; };
 const storedRoute = () => { try{ const t = localStorage.getItem('fo_tab'); return ROUTE_TABS.includes(t) ? t : null; }catch(e){ return null; } };
 let state = { tab:routeFromHash() || storedRoute() || 'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
@@ -1248,9 +1267,9 @@ async function loadAll(){
 setInterval(async () => { if(qs && qs.active) return; await resolveSigned(); if(!document.querySelector('#modal .ov')) render(); }, 90*60*1000);
 
 /* ============ الواجهة العامة ============ */
-const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','headphones','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['delf','award','DELF'],['placement','target','تحديد المستوى'],['dictee','pen','الإملاء'],['booking','calendar','الحجز'],['live','mic','حصة مباشرة']];
+const TABS = [['home','home','الرئيسية'],['placement','target','تحديد المستوى'],['delf','award','DELF'],['podcast','headphones','البودكاست'],['booking','calendar','الحجز'],['files','book','الدروس'],['quizzes','quiz','الاختبارات'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['games','sparkle','الألعاب'],['videos','video','الفيديوهات'],['dictee','pen','الإملاء'],['live','mic','حصة مباشرة'],['links','link','الروابط']];
 
-const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
+const BNAV_MAIN = ['home','placement','podcast','booking'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 function renderShell(){
   const tabs = TABS.slice();
   if(state.teacher){ tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); }
@@ -1450,12 +1469,12 @@ function render(){
       ${list.length?`<div class="grid">${list.map(x=>x.questions?quizCard(x):x.kind?fileCard(x):linkCard(x)).join('')}</div>`:emptyBox(icon,'c-blue',emptyTitle,'سيضيف المدرس المحتوى هنا قريباً.')}`;
   };
   if(state.tab==='delf') return sectionList('delf','award','DELF','Diplôme de français','تدريبات وملخصات DELF A1 وA2 بأسلوب الامتحان الرسمي.',/delf/i,'لا توجد عناصر DELF مطابقة');
-  if(state.tab==='placement') return sectionList('placement','target','تحديد المستوى','Test de niveau','اختبر مستواك واعرف من أين تبدأ رحلتك في الفرنسية.',/placement|تحديد المستوى|test de niveau|مستواك/i,'لا يوجد اختبار تحديد مستوى بعد');
+  if(state.tab==='placement') return renderPlacement(v, err);
   if(state.tab==='dictee') return sectionList('dictee','pen','الإملاء','Dictée','اسمع واكتب: تدريبات إملاء وتسميع كلمات لكل المستويات.',/dictée|dictee|إملاء|تسميع/i,'لا توجد تدريبات إملاء مطابقة');
   if(state.tab==='booking'){
     v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('calendar')} الحجز <small>Réservation</small></h2><p>احجز حصتك الخاصة مع مسيو أحمد. الاتفاق على عدد الحصص والمواعيد والدفع يتم على واتساب مباشرة.</p><div class="fo-chips"><span>حصص فردية أونلاين</span><span>الاتفاق واتساب</span></div></div>
-      <div class="grid"><div class="card"><div class="top"><div class="ico c-blue">${I('message')}</div><span class="lv">WhatsApp</span></div><h3>احجز على واتساب</h3><p>ابعت اسمك ومستواك والمواعيد المناسبة ليك، وهنرد عليك بالتأكيد.</p><div class="acts"><a class="btn ok" href="https://wa.me/966574938151" target="_blank" rel="noopener noreferrer">${I('send','s')} مراسلة واتساب</a></div></div>
-      <div class="card"><div class="top"><div class="ico c-blue">${I('target')}</div><span class="lv">A1–C2</span></div><h3>مش عارف مستواك؟</h3><p>ابدأ باختبار تحديد المستوى وبعدين احجز الحصة المناسبة ليك.</p><div class="acts"><button class="btn" data-a="tab" data-id="placement">${I('play','s')} تحديد المستوى</button></div></div></div>`;
+      <div class="grid">
+      </div>`;
     return;
   }
   if(state.tab==='live'){
@@ -1487,7 +1506,7 @@ function render(){
     const heroP = stu && nxt ? `أقرب موعد: <b dir="auto">${esc(nxt.title)}</b> — ${timeLeft(nxt.at)}` : 'دروس وفيديوهات واختبارات بوقت محدد وواجبات وروابط مختارة، كل ما تحتاجه في مكان واحد.';
     const heroCta = stu
       ? `<button class="cbtn" data-a="tab" data-id="${nxt?nxt.tab:'files'}">${I('play','s')} تابع التعلم</button><button class="cbtn ghost" data-a="tab" data-id="games">${I('sparkle','s')} العب وتدرّب</button>`
-      : `<button class="cbtn" data-a="tab" data-id="quizzes">${I('play','s')} ابدأ اختباراً</button><button class="cbtn ghost" data-a="tab" data-id="files">${I('book','s')} تصفّح الدروس</button>`;
+      : `<button class="cbtn" data-a="tab" data-id="placement">${I('target','s')} حدّد مستواك</button><button class="cbtn ghost" data-a="tab" data-id="files">${I('book','s')} تصفّح الدروس</button>`;
     v.innerHTML = err + `
     <section class="hero">
       <div>
@@ -4909,6 +4928,9 @@ async function trkProgress(id){
 }
 
 const H = {
+  plStart:()=>{ PL={i:0,ans:[],done:false}; render(); window.scrollTo(0,0); },
+  plListen:()=>plSpeak(PL_Q[PL.i][2]),
+  plAns:id=>{ PL.ans[PL.i]=+id; if(PL.i<PL_Q.length-1) PL.i++; else PL.done=true; render(); window.scrollTo(0,0); },
   ...GH, ...VH, ...GRH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
@@ -4959,7 +4981,30 @@ document.addEventListener('input', e=>{
 
 /* ===== تبديل اللغة عربي/English — زر ظاهر في الترويسة على كل الأجهزة ===== */
 const FO_DICT = {'الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','البودكاست':'Podcast','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','المتابعة':'Tracking','الصفوف والطلاب':'Classes & Students','نتائجي':'My results','المزيد':'More','خروج':'Sign out','تسجيل الدخول':'Sign in','الدروس والملفات':'Lessons & files','روابط مفيدة':'Useful links','المواعيد القادمة':'Upcoming','أحدث الدروس والفيديوهات':'Latest lessons & videos','أحدث الاختبارات':'Latest quizzes','عرض الكل':'View all','كل المستويات':'All levels','كل الصفوف':'All classes','عام فقط':'Public only','ابحث بالعنوان...':'Search by title...','رفع ملف':'Upload file','إضافة فيديو':'Add video','إنشاء اختبار':'Create quiz','إضافة واجب':'Add homework','إضافة رابط':'Add link','إضافة حلقة':'Add episode','عرض':'View','تحميل':'Download','حذف':'Delete','فتح الموقع':'Open site','فتح الرابط':'Open link','ابدأ الاختبار':'Start quiz','النتائج':'Results','تسليم الإجابة':'Submit answer','التسليمات':'Submissions','ملف ودرس':'lessons & files','فيديو':'videos','اختبار':'quizzes','واجب':'homework','رابط مفيد':'useful links','حلقة بودكاست':'podcast episodes','لعبة تفاعلية':'interactive games','قسم مفردات':'vocabulary sections','درس قواعد':'grammar lessons','تعلّم الفرنسية':'Learn French','خطوة بخطوة':'step by step','تصفّح الدروس':'Browse lessons','ابدأ اختباراً':'Start a quiz','الصفوف':'Classes','الطلاب':'Students','إضافة صف':'Add class','إضافة طالب':'Add student','عدة طلاب':'Bulk students','لوحة كل صف':'Class dashboards','متابعة الطلاب':'Student tracking','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Teacher mode on — add, delete and follow results & submissions','إضافة محتوى تجريبي':'Add sample content','تحديد المستوى':'Placement','الإملاء':'Dictation','الحجز':'Booking','حصة مباشرة':'Live class'};
-const FO_DICT_FR = {'الرئيسية':'Accueil','الدروس':'Leçons','الفيديوهات':'Vidéos','البودكاست':'Podcast','الاختبارات':'Quiz','الروابط':'Liens','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','تحديد المستوى':'Test de niveau','الإملاء':'Dictée','الحجز':'Réservation','حصة مباشرة':'Classe en direct','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','نتائجي':'Mes résultats','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion','كل المستويات':'Tous les niveaux','كل الصفوف':'Toutes les classes','عام فقط':'Public','ابحث بالعنوان...':'Rechercher...','إضافة حلقة':'Ajouter un épisode','إضافة محتوى تجريبي':'Contenu de démonstration','ابدأ الاختبار':'Commencer','النتائج':'Résultats','تحميل':'Télécharger','مراسلة واتساب':'WhatsApp','دخول الحصة':'Entrer en classe','دخول الغرفة المسجلة':'Salle enregistrée','احجز على واتساب':'Réserver sur WhatsApp','مش عارف مستواك؟':'Tu connais ton niveau ?'};
+const FO_DICT_FR = {'العربية':'العربية',
+'أسئلتي':'Mes questions','رتّب الجملة':'Remets la phrase en ordre','رتّب الجملة':'Remets la phrase en ordre','طابِق الكلمات':'Associe les mots','صِل الكلمة الفرنسية بمعناها العربي.':'Associe chaque mot français à son sens.','رتّب الحروف':'Remets les lettres en ordre','رتّب الحروف المبعثرة لتكوّن الكلمة.':'Remets les lettres mélangées en ordre pour former le mot.','سؤال وأربع إجابات، اختر الصحيحة.':'Une question, quatre réponses : choisis la bonne.','عبارة واحدة: هل هي صحيحة أم خاطئة؟':'Une affirmation : vraie ou fausse ?','اكتب الكلمة الناقصة في الجملة.':'Écris le mot manquant dans la phrase.','أي كلمة لا تنتمي إلى المجموعة؟':'Quel mot n’appartient pas au groupe ?','رتّب الكلمات لتكوّن جملة صحيحة.':'Remets les mots en ordre pour former une phrase correcte.','اقلب البطاقات وطابِق الكلمة بمعناها.':'Retourne les cartes et associe chaque mot à son sens.','استمع واختر':'Écoute et choisis','استمع للكلمة بالفرنسية ثم اختر ما سمعته.':'Écoute le mot en français puis choisis ce que tu as entendu.','المشنقة':'Le pendu','خمّن الكلمة الفرنسية حرفاً حرفاً قبل نفاد المحاولات.':'Devine le mot français lettre par lettre.','اختر المستوى:':'Choisis un niveau :','مبتدئ':'Débutant','أساسي':'Élémentaire','متوسط':'Intermédiaire','لم تلعب بعد':'Pas encore joué','كل الألعاب':'Tous les jeux','إنهاء اللعبة':'Terminer le jeu','تحقق':'Vérifier','مسح الكل':'Tout effacer','اكتب هنا…':'Écris ici…','عرض النتيجة':'Voir le résultat','ما الكلمة الدخيلة؟':'Quel est l’intrus ?','استمع ثم اختر الكلمة التي سمعتها':'Écoute puis choisis le mot entendu','استمع ثم اختر معنى الكلمة':'Écoute puis choisis le sens du mot','رتّب الحروف لتكوين الكلمة الفرنسية':'Remets les lettres en ordre','رتّب الكلمات لتكوين الجملة الفرنسية':'Remets les mots en ordre','ببطء':'Lentement','ممتاز! علامة كاملة':'Excellent ! Score parfait','جيد، حاول مرة أخرى':'Bien, réessaie','إجابات صحيحة':'Bonnes réponses','أطول سلسلة':'Plus longue série','أخطاء':'Erreurs','تغيير المستوى':'Changer de niveau','الصوت':'Son','بطاقة':'Carte','المحاولات المتبقية':'Essais restants',
+/* nav & shell */
+'الرئيسية':'Accueil','تحديد المستوى':'Test de niveau','البودكاست':'Podcast','الحجز':'Réservation','الدروس':'Leçons','الاختبارات':'Quiz','المفردات':'Vocabulaire','القواعد':'Grammaire','الألعاب':'Jeux','الفيديوهات':'Vidéos','الإملاء':'Dictée','حصة مباشرة':'Classe en direct','الروابط':'Liens','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','نتائجي':'Mes résultats','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Mode enseignant activé — ajout, suppression et suivi des résultats','إضافة محتوى تجريبي':'Contenu de démonstration','المساعد الذكي':'Assistant IA','مساعد French Online':'Assistant French Online','إرسال':'Envoyer','إغلاق':'Fermer',
+/* home */
+'منصة تعلّم اللغة الفرنسية':'Plateforme d’apprentissage du français','تعلّم الفرنسية':'Apprends le français','خطوة بخطوة':'pas à pas','دروس وفيديوهات واختبارات بوقت محدد وواجبات وروابط مختارة، كل ما تحتاجه في مكان واحد.':'Leçons, vidéos, quiz chronométrés et liens choisis : tout au même endroit.','حدّد مستواك':'Teste ton niveau','تصفّح الدروس':'Parcourir les leçons','تابع التعلم':'Continuer','العب وتدرّب':'Jouer et s’entraîner','ملف ودرس':'leçons et fichiers','فيديو':'vidéos','اختبار':'quiz','رابط مفيد':'liens utiles','حلقة بودكاست':'épisodes du podcast','لعبة تفاعلية':'jeux interactifs','قسم مفردات':'thèmes de vocabulaire','درس قواعد':'leçons de grammaire','المواعيد القادمة':'Prochaines échéances','لا توجد مواعيد قريبة':'Aucune échéance proche','ستظهر هنا مواعيد تسليم الواجبات وإغلاق الاختبارات.':'Les dates de remise et de fermeture apparaîtront ici.','أحدث الدروس والفيديوهات':'Dernières leçons et vidéos','أحدث الاختبارات':'Derniers quiz','عرض الكل':'Tout voir','أقرب موعد:':'Prochaine échéance :','مرحباً':'Bonjour','واصل رحلتك':'continue ton parcours',
+/* filters & generic buttons */
+'كل المستويات':'Tous les niveaux','كل الصفوف':'Toutes les classes','كل التصنيفات':'Toutes les catégories','عام فقط':'Public seulement','ابحث بالعنوان...':'Rechercher par titre...','بحث':'Rechercher','رفع ملف':'Téléverser un fichier','إضافة فيديو':'Ajouter une vidéo','إنشاء اختبار':'Créer un quiz','إضافة رابط':'Ajouter un lien','إضافة حلقة':'Ajouter un épisode','إضافة سؤال':'Ajouter une question','عرض':'Voir','تحميل':'Télécharger','حذف':'Supprimer','فتح الموقع':'Ouvrir le site','فتح الرابط':'Ouvrir le lien','ابدأ الاختبار':'Commencer le quiz','النتائج':'Résultats','مغلق':'Fermé','فتح الاختبار':'Ouvrir le quiz','إغلاق الاختبار':'Fermer le quiz','تعديل':'Modifier','حفظ':'Enregistrer','إلغاء':'Annuler','رجوع':'Retour','التالي':'Suivant','السابق':'Précédent','إنهاء':'Terminer','إعادة':'Recommencer','تأكيد':'Confirmer','نعم':'Oui','لا':'Non','جارٍ التحميل...':'Chargement...','لا توجد عناصر مطابقة':'Aucun élément correspondant','جرّب تغيير المستوى أو كلمة البحث.':'Essaie un autre niveau ou un autre mot-clé.','شرح ودرس':'Leçon','محاولة':'tentatives','سؤال':'questions','دقيقة':'minutes','بلا وقت محدد':'Sans limite de temps','ينتهي':'Se termine','يغلق الاختبار':'Fermeture du quiz','آخر موعد للتسليم':'Date limite',
+/* sections */
+'الدروس والملفات':'Leçons et fichiers','روابط مفيدة':'Liens utiles','ألعاب تفاعلية':'Jeux interactifs','العب وتدرّب على الكلمات والقواعد والنطق، واجمع النقاط في كل جولة.':'Joue et entraîne-toi au vocabulaire, à la grammaire et à la prononciation.','نقاط وسلاسل':'Points et séries','لعبة':'jeux','ابدأ اللعب':'Jouer','رفع ملف JSON':'Importer un JSON','كلمات مرتبة في أقسام، مع النطق والبطاقات وعلامة «عرفتها» لمتابعة تقدمك.':'Des mots classés par thèmes, avec prononciation et cartes de révision.','بطاقات مراجعة':'Cartes de révision','عرفت':'connus','كلمة في':'mots en','الاثنان':'Les deux','عربي':'Arabe','ابحث عن كلمة بالفرنسية أو العربية أو الإنجليزية':'Rechercher un mot en français, arabe ou anglais','عرفتها':'Je le connais','لم أعرفها':'À revoir','استمع':'Écouter','النطق':'Prononciation',
+'حلقات قصيرة بالفرنسية مع الشرح بالعربية — اسمع، كرر، وتكلم بثقة. حلقة جديدة كل أحد وأربعاء 8 مساءً.':'Des épisodes courts en français avec explications en arabe — écoute, répète et parle avec confiance. Nouvel épisode chaque dimanche et mercredi à 20 h.','حلقة':'épisodes','الأحد والأربعاء 20:00':'Dimanche et mercredi 20 h 00','استمع الآن':'Écouter','شاهد الحلقة':'Regarder l’épisode',
+'احجز حصتك الخاصة مع مسيو أحمد. الاتفاق على عدد الحصص والمواعيد والدفع يتم على واتساب مباشرة.':'Réserve ton cours privé avec Monsieur Ahmed. Le nombre de cours, les horaires et le paiement se conviennent directement sur WhatsApp.','حصص فردية أونلاين':'Cours individuels en ligne','الاتفاق واتساب':'Accord sur WhatsApp','احجز على واتساب':'Réserver sur WhatsApp','ابعت اسمك ومستواك والمواعيد المناسبة ليك، وهنرد عليك بالتأكيد.':'Envoie ton nom, ton niveau et tes disponibilités, nous te répondrons avec la confirmation.','مراسلة واتساب':'Écrire sur WhatsApp',
+'ادخل حصتك المباشرة مع مسيو أحمد من هنا. الطالب لا يحتاج حساباً، الاسم وكلمة المرور فقط.':'Entre dans ton cours en direct avec Monsieur Ahmed. Aucun compte requis : ton nom et le code suffisent.','الحصة المباشرة العادية':'Cours en direct','دخول الحصة':'Entrer en classe','الحصة المسجلة':'Cours enregistré','غرفة BigBlueButton بتسجيل تلقائي، ادخل باسمك فقط وانتظر قبول المدرس.':'Salle BigBlueButton avec enregistrement automatique : entre avec ton nom et attends l’acceptation de l’enseignant.','دخول الغرفة المسجلة':'Entrer dans la salle enregistrée','تسجيل':'Enregistrement',
+'تدريبات وملخصات DELF A1 وA2 بأسلوب الامتحان الرسمي.':'Entraînements et résumés DELF A1 et A2 dans le style de l’examen officiel.','لا توجد عناصر DELF مطابقة':'Aucun élément DELF correspondant','عنصر':'éléments','سيضيف المدرس المحتوى هنا قريباً.':'L’enseignant ajoutera du contenu ici bientôt.',
+'اسمع واكتب: تدريبات إملاء وتسميع كلمات لكل المستويات.':'Écoute et écris : dictées et révisions de vocabulaire pour tous les niveaux.','لا توجد تدريبات إملاء مطابقة':'Aucune dictée correspondante',
+/* placement */
+'اختبار مستقل بأسلوب DELF: 30 سؤالًا متنوعًا — استماع وقراءة وقواعد ومفردات ومواقف — يتدرج من A1 إلى C1. أجب بدون مساعدة لتحصل على تقدير دقيق لمستواك.':'Test indépendant dans le style DELF : 30 questions variées — écoute, lecture, grammaire, vocabulaire et situations — de A1 à C1. Réponds sans aide pour une estimation précise.','30 سؤالًا':'30 questions','استماع · قراءة · قواعد':'Écoute · Lecture · Grammaire','نتيجة فورية':'Résultat immédiat','ابدأ اختبار تحديد المستوى':'Commencer le test de niveau','الأسئلة تزداد صعوبة تدريجيًا. في أسئلة الاستماع اضغط زر التشغيل واسمع الجملة الفرنسية، ويمكنك إعادة السماع.':'Les questions deviennent progressivement plus difficiles. Pour l’écoute, appuie sur le bouton et écoute la phrase ; tu peux la réécouter.','ابدأ الاختبار':'Commencer le test','بعد النتيجة':'Après le résultat','ماذا بعد معرفة مستواك؟':'Et après ton résultat ?','ستحصل على مستواك التقديري وتحليل لمهاراتك وخطة بداية من أقسام الموقع المناسبة لك.':'Tu obtiendras ton niveau estimé, une analyse de tes compétences et un plan de départ.','قسم DELF':'Section DELF','استماع':'Écoute','قراءة':'Lecture','قواعد':'Grammaire','مفردات':'Vocabulaire','مواقف':'Situations','استمع إلى الجملة':'Écouter la phrase','نتيجتك':'Ton résultat','مستواك التقديري:':'Ton niveau estimé :','تحليل المهارات':'Analyse des compétences','خطوتك التالية':'Ta prochaine étape','تدريبات DELF':'Entraînements DELF','ابعت نتيجتي واتساب':'Envoyer mon résultat sur WhatsApp','إعادة الاختبار':'Refaire le test','مراجعة الإجابات':'Correction des réponses','إجابتك:':'Ta réponse :','الصحيحة:':'Bonne réponse :',
+/* tracking & people */
+'متابعة الطلاب':'Suivi des élèves','الصفوف':'Classes','الطلاب':'Élèves','إضافة صف':'Ajouter une classe','إضافة طالب':'Ajouter un élève','عدة طلاب':'Plusieurs élèves','لوحة كل صف':'Tableau de chaque classe','طالب':'élèves','صف':'classes','عنصر محتوى':'éléments','تحديث':'Actualiser','كل الوقت':'Toute la période','آخر 7 أيام':'7 derniers jours','آخر 30 يوم':'30 derniers jours','آخر 90 يوم':'90 derniers jours','ابحث باسم الطالب':'Rechercher un élève','الحالة':'Statut','الكل':'Tous','نشط':'Actif','يحتاج متابعة':'À suivre','غير نشط':'Inactif','الترتيب':'Tri','الأضعف أولًا':'Les plus faibles d’abord','الأقوى أولًا':'Les plus forts d’abord','الأحدث نشاطًا':'Activité récente','تصدير CSV':'Exporter CSV','متوسط الدرجات':'Moyenne','المحاولات':'Tentatives','الواجبات':'Devoirs','الألعاب':'Jeux','آخر نشاط':'Dernière activité','الأعلى أداءً':'Meilleure performance','من يحتاج دعم':'Besoin de soutien','النشطون آخر 7 أيام':'Actifs (7 jours)','أولوية المراجعة':'Priorité de révision','اتجاه النشاط آخر 14 يوم':'Activité des 14 derniers jours','توزيع مستويات الطلاب':'Répartition des niveaux','أضعف الاختبارات':'Quiz les plus difficiles','أضعف الألعاب':'Jeux les plus difficiles','واجب بانتظار التصحيح':'devoirs à corriger','جولة لعب':'parties jouées','لم يتفاعل منذ 14 يوماً':'inactifs depuis 14 jours','اضغط على طالب للتفاصيل':'Clique sur un élève pour les détails','الأضعف أولاً — اضغط على طالب للتفاصيل':'Les plus faibles d’abord — clique sur un élève',
+/* quiz taking / results */
+'ابدأ':'Commencer','تسليم':'Envoyer','تسليم الإجابة':'Envoyer la réponse','درجتك':'Ta note','النتيجة':'Résultat','صح':'Correct','خطأ':'Incorrect','الإجابة الصحيحة':'Bonne réponse','الشرح':'Explication','الوقت المتبقي':'Temps restant','انتهى الوقت':'Temps écoulé','محاولاتك':'Tes tentatives','أفضل نتيجة':'Meilleur résultat','اكتب إجابتك هنا...':'Écris ta réponse ici...','اختر الإجابة الصحيحة':'Choisis la bonne réponse','صح أم خطأ':'Vrai ou faux','أكمل الفراغ':'Complète','رتب الحروف':'Remets les lettres en ordre','طابق الكلمات':'Associe les mots','لعبة الذاكرة':'Memory','الكلمة الدخيلة':'L’intrus','رتب الجملة':'Remets la phrase en ordre','اختر الإجابة الصحيحة':'Choisis la bonne réponse','معنى الكلمة':'Le sens du mot','تحدي المعنى':'Défi du sens','الحرف الناقص':'La lettre manquante','اسمع وافهم':'Écoute et comprends','الكلمة من أي قسم؟':'De quel thème ?','جديد':'Nouveau','نقاط':'points','أحسنت':'Bravo','حاول مرة أخرى':'Réessaie','العب مرة أخرى':'Rejouer','السؤال التالي':'Question suivante',
+/* auth & misc */
+'اسم المستخدم':'Nom d’utilisateur','كلمة المرور':'Mot de passe','دخول':'Se connecter','نسيت كلمة المرور؟':'Mot de passe oublié ?','إنشاء حساب':'Créer un compte','الاسم الكامل':'Nom complet','الصف':'Classe','حفظ التغييرات':'Enregistrer','تغيير كلمة المرور':'Changer le mot de passe','التنبيهات':'Notifications','لا توجد تنبيهات':'Aucune notification','اليوم':'Aujourd’hui','أمس':'Hier','منذ':'il y a','دقائق':'minutes','ساعات':'heures','أيام':'jours','تم بنجاح':'Réussi','حدث خطأ':'Une erreur est survenue','حاول مجدداً':'Réessaie','تأكد من اتصالك بالإنترنت':'Vérifie ta connexion Internet','لا يوجد اتصال بالإنترنت':'Pas de connexion Internet','كل الحقوق محفوظة':'Tous droits réservés','روابط سريعة':'Liens rapides','تواصل معنا':'Contact','تابعنا':'Suis-nous'
+};
 let foLang = 'ar'; try{ foLang = ['en','fr'].includes(localStorage.getItem('fo_lang')) ? localStorage.getItem('fo_lang') : 'ar'; }catch(e){}
 function foApplyLang(){
   document.documentElement.lang = foLang;
@@ -4968,10 +5013,14 @@ function foApplyLang(){
   if(b) b.innerHTML = I('globe','s') + (foLang === 'ar' ? 'EN' : foLang === 'en' ? 'FR' : 'العربية');
   if(foLang === 'ar') return;
   const dict = foLang === 'fr' ? FO_DICT_FR : FO_DICT;
+  const keys = Object.keys(dict).sort((a,b)=>b.length-a.length);
+  const tr = txt => { const t = txt.trim(); if(foLang==='fr'){ const m=t.match(/^(\d+)\s+لعبة$/); if(m) return txt.replace(t, m[1]+' jeux'); const m2=t.match(/^أسئلتي\s*\((\d+)\)$/); if(m2) return txt.replace(t,'Mes questions ('+m2[1]+')'); const m3=t.match(/^(\d+)\s+حلقة$/); if(m3) return txt.replace(t, m3[1]+' épisodes'); const m4=t.match(/^(\d+)\s+عنصر$/); if(m4) return txt.replace(t, m4[1]+' éléments'); } if(dict[t]!==undefined) return txt.replace(t, dict[t]); let out = txt; for(const k of keys){ if(k.length>=7 && out.includes(k)) out = out.split(k).join(dict[k]); } return out; };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n => { const t = n.nodeValue.trim(); if(dict[t]) n.nodeValue = n.nodeValue.replace(t, dict[t]); });
-  document.querySelectorAll('input[placeholder]').forEach(i => { if(dict[i.placeholder]) i.placeholder = dict[i.placeholder]; });
+  nodes.forEach(n => { if(/[\u0600-\u06FF]/.test(n.nodeValue)) n.nodeValue = tr(n.nodeValue); });
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(i => { i.placeholder = tr(i.placeholder); });
+  document.querySelectorAll('[aria-label],[title]').forEach(el => { if(el.getAttribute('aria-label')) el.setAttribute('aria-label', tr(el.getAttribute('aria-label'))); if(el.title) el.title = tr(el.title); });
+  document.title = foLang === 'fr' ? 'French Online — Apprends le français avec Monsieur Ahmed' : document.title;
 }
 let foLangQueued = false;
 new MutationObserver(() => { if(foLang === 'ar' || foLangQueued) return; foLangQueued = true; requestAnimationFrame(() => { foLangQueued = false; foApplyLang(); }); }).observe(document.body, { childList:true, subtree:true });
@@ -4982,6 +5031,156 @@ document.addEventListener('click', e => {
   render(); foApplyLang();
 });
 foApplyLang();
+
+
+/* ===== Placement test (separate from booking) — DELF-style, varied & progressively harder ===== */
+const PL_Q = [
+['A1','استماع','Bonjour ! Je m’appelle Karim, j’ai vingt ans et j’habite au Caire.','Quel âge a Karim ?',['18 ans','20 ans','25 ans','30 ans'],1,'Karim dit : « j’ai vingt ans ».'],
+['A1','قراءة','« La bibliothèque est ouverte du lundi au samedi, de 9 h à 18 h. Elle est fermée le dimanche. »','Quand la bibliothèque est-elle fermée ?',['Le lundi','Le samedi','Le dimanche','À 18 h'],2,'Le texte dit : fermée le dimanche.'],
+['A1','قواعد','','Nous ___ étudiants et nous ___ un cours de français.',['sommes / avons','êtes / avez','sont / ont','suis / ai'],0,'Nous sommes / nous avons.'],
+['A1','مفردات','','Pour écrire, j’utilise un ___.',['cahier','stylo','sac','livre'],1,'On écrit avec un stylo.'],
+['A1','مواقف','','— Tu veux un café ? — Non merci, je ___ préfère un thé.',['le','la','en','y'],2,'« en » remplace « du café ».'],
+['A1','قواعد','','Il n’y a pas ___ pain sur la table.',['du','de','le','des'],1,'Après la négation : pas de.'],
+['A2','استماع','Attention ! Le train pour Lyon partira à quinze heures quarante-cinq, voie numéro six.','À quelle heure part le train ?',['15 h 15','15 h 45','16 h 45','14 h 45'],1,'Quinze heures quarante-cinq = 15 h 45.'],
+['A2','قراءة','« Salut Léa, je suis arrivée hier soir. Demain, je vais visiter le musée avec Paul. On se voit samedi ? — Emma »','Qu’est-ce qu’Emma va faire demain ?',['Arriver','Visiter un musée','Voir Léa','Écrire à Paul'],1,'« Demain, je vais visiter le musée. »'],
+['A2','قواعد','','Hier, nous ___ au marché et nous ___ des fruits.',['allons / achetons','sommes allés / avons acheté','irons / achèterons','allions / achetions'],1,'Passé composé pour des actions terminées hier.'],
+['A2','قواعد','','Ce film est ___ intéressant que le livre.',['plus','très','beaucoup','trop de'],0,'Comparatif : plus… que.'],
+['A2','مفردات','','Il pleut beaucoup, n’oublie pas ton ___.',['chapeau','parapluie','manteau de bain','sac à dos'],1,'Contre la pluie : un parapluie.'],
+['A2','مواقف','','— Vous désirez ? — Je voudrais ___ , s’il vous plaît.',['réserver une table','la table est réservée','vous réservez','réservé'],0,'« Je voudrais » + infinitif.'],
+['B1','استماع','Mesdames et messieurs, en raison des travaux, la ligne 4 du métro sera fermée dimanche prochain. Des bus de remplacement seront mis en place.','Pourquoi la ligne 4 sera-t-elle fermée ?',['À cause d’une grève','À cause de travaux','À cause de la pluie','Pour une fête'],1,'« En raison des travaux. »'],
+['B1','قراءة','« De plus en plus de jeunes lisent sur leur téléphone. Certains professeurs s’en inquiètent, mais d’autres pensent que l’important, c’est de lire, peu importe le support. »','Quelle est l’idée principale ?',['Les jeunes ne lisent plus','Le support de lecture divise les professeurs','Les téléphones sont interdits','Les professeurs lisent sur téléphone'],1,'Deux avis opposés chez les professeurs.'],
+['B1','قواعد','','Quand j’étais enfant, je ___ tous les étés chez ma grand-mère.',['suis allé','allais','irai','aille'],1,'Habitude dans le passé : imparfait.'],
+['B1','قواعد','','Il faut que tu ___ à l’heure demain.',['es','sois','seras','étais'],1,'« Il faut que » + subjonctif : que tu sois.'],
+['B1','قواعد','','C’est le projet ___ je suis le plus fier.',['que','qui','dont','où'],2,'Être fier de → dont.'],
+['B1','مواقف','','— Pourriez-vous répéter, s’il vous plaît ? — Bien sûr, je ___ .',['répète','répéterai hier','répétais','répètez'],0,'Réponse au présent : je répète.'],
+['B2','استماع','Selon une étude récente, le télétravail améliore la concentration, à condition toutefois de garder des horaires réguliers et un espace dédié.','Selon l’étude, le télétravail est efficace si…',['on travaille la nuit','on garde des horaires réguliers','on reste au lit','on évite les réunions'],1,'« À condition de garder des horaires réguliers. »'],
+['B2','قراءة','« Interdire les voitures en centre-ville ne suffit pas : encore faut-il offrir des transports publics fiables, faute de quoi les habitants se sentiront punis plutôt que convaincus. »','L’auteur pense que l’interdiction…',['est inutile','doit s’accompagner d’alternatives','est trop sévère','plaît aux habitants'],1,'Il faut aussi des transports fiables.'],
+['B2','قواعد','','Bien qu’il ___ fatigué, il a terminé son rapport.',['est','soit','sera','était'],1,'« Bien que » + subjonctif.'],
+['B2','قواعد','','Si tu m’avais prévenu, je ___ venu plus tôt.',['serais','étais','serai','sois'],0,'Si + plus-que-parfait → conditionnel passé.'],
+['B2','قواعد','','Les résultats ___ annoncés demain par le directeur.',['seront','sont été','avaient','soient'],0,'Voix passive au futur : seront annoncés.'],
+['B2','مفردات','','Son discours était clair et ___, sans détails inutiles.',['concis','bavard','confus','long'],0,'Concis = court et précis.'],
+['C1','استماع','La transition énergétique ne saurait se réduire à une question technique ; elle engage nos modes de vie, nos territoires et, en définitive, notre rapport au temps long.','Pour l’intervenant, la transition énergétique est avant tout…',['un problème technique','un choix de société','une question de budget','un sujet de recherche'],1,'Elle engage nos modes de vie : choix de société.'],
+['C1','قراءة','« À force de tout mesurer, on finit par ne valoriser que ce qui se compte — au risque d’oublier ce qui compte vraiment. »','Que dénonce l’auteur ?',['Le manque de chiffres','La réduction de la valeur à ce qui est mesurable','Les mathématiques','Le travail des statisticiens'],1,'Jeu de mots compter / ce qui compte.'],
+['C1','قواعد','','Il agit comme s’il ___ tout compris.',['a','avait','aurait','ait'],1,'Comme si + plus-que-parfait.'],
+['C1','مفردات','','Cette mesure, loin d’apaiser les tensions, les a au contraire ___.',['atténuées','exacerbées','résolues','ignorées'],1,'Exacerber = rendre plus intense.'],
+['C1','قواعد','','___ ses efforts, il n’a pas atteint son objectif.',['Grâce à','En dépit de','À cause de','En raison de'],1,'En dépit de = malgré.'],
+['C1','مواقف','','— Votre proposition me paraît séduisante, mais elle soulève une réserve de taille. — Laquelle ?','« Une réserve de taille » signifie…',['une grande salle','une objection importante','un compliment','un délai'],1,'De taille = important, considérable.']
+];
+let PL = null;
+function plSpeak(txt){ try{ const u=new SpeechSynthesisUtterance(txt); u.lang='fr-FR'; u.rate=.92; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){ toast('النطق غير متاح على هذا الجهاز','err'); } }
+function renderPlacement(v, err){
+  if(!PL){
+    v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('target')} تحديد المستوى <small>Test de niveau</small></h2>
+    <p>اختبار مستقل بأسلوب DELF: 30 سؤالًا متنوعًا — استماع وقراءة وقواعد ومفردات ومواقف — يتدرج من A1 إلى C1. أجب بدون مساعدة لتحصل على تقدير دقيق لمستواك.</p>
+    <div class="fo-chips"><span>30 سؤالًا</span><span>A1 → C1</span><span>استماع · قراءة · قواعد</span><span>نتيجة فورية</span></div></div>
+    <div class="grid"><div class="card"><div class="top"><div class="ico c-blue">${I('target')}</div><span class="lv">DELF-style</span></div>
+    <h3>ابدأ اختبار تحديد المستوى</h3><p>الأسئلة تزداد صعوبة تدريجيًا. في أسئلة الاستماع اضغط زر التشغيل واسمع الجملة الفرنسية، ويمكنك إعادة السماع.</p>
+    <div class="acts"><button class="btn ok" data-a="plStart">${I('play','s')} ابدأ الاختبار</button></div></div>
+    <div class="card"><div class="top"><div class="ico c-blue">${I('award')}</div><span class="lv">بعد النتيجة</span></div>
+    <h3>ماذا بعد معرفة مستواك؟</h3><p>ستحصل على مستواك التقديري وتحليل لمهاراتك وخطة بداية من أقسام الموقع المناسبة لك.</p>
+    <div class="acts"><button class="btn sec" data-a="tab" data-id="delf">${I('award','s')} قسم DELF</button></div></div></div>`;
+    return;
+  }
+  if(PL.done){
+    const pts={A1:1,A2:2,B1:3,B2:4,C1:5};
+    let score=0,max=0; const bySkill={}, byLevel={};
+    PL_Q.forEach((q,i)=>{ const p=pts[q[0]]; max+=p; const ok=PL.ans[i]===q[5]; if(ok)score+=p;
+      bySkill[q[1]]=bySkill[q[1]]||[0,0]; bySkill[q[1]][1]++; if(ok)bySkill[q[1]][0]++;
+      byLevel[q[0]]=byLevel[q[0]]||[0,0]; byLevel[q[0]][1]++; if(ok)byLevel[q[0]][0]++; });
+    const pct=Math.round(score/max*100);
+    const lvl = pct<18?'A1':pct<38?'A2':pct<58?'B1':pct<78?'B2':'C1';
+    const correct = PL_Q.filter((q,i)=>PL.ans[i]===q[5]).length;
+    const wa = encodeURIComponent(`Bonjour Monsieur Ahmed, j’ai fait le test de niveau sur French Online. Mon niveau estimé : ${lvl} (${correct}/30).`);
+    v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('target')} نتيجتك <small>Ton niveau estimé</small></h2>
+      <p>مستواك التقديري: <b dir="ltr">${lvl}</b> — أجبت صحيحًا عن ${correct} من 30 سؤالًا (${pct}%). هذا تقدير إرشادي بأسلوب DELF وليس شهادة رسمية.</p>
+      <div class="fo-chips">${Object.entries(byLevel).map(([k,[c,t]])=>`<span>${k}: ${c}/${t}</span>`).join('')}</div></div>
+      <div class="grid"><div class="card"><h3>تحليل المهارات</h3>${Object.entries(bySkill).map(([k,[c,t]])=>`<p>${k}: <b>${c}/${t}</b></p><div class="pbar"><i style="width:${Math.round(c/t*100)}%"></i></div>`).join('')}</div>
+      <div class="card"><h3>خطوتك التالية</h3><p>ابدأ من دروس ومفردات مستوى ${lvl}، وتدرّب في قسم DELF والألعاب، واستمع لحلقات البودكاست.</p>
+      <div class="acts"><button class="btn ok" data-a="tab" data-id="delf">${I('award','s')} تدريبات DELF</button>
+      <button class="btn sec" data-a="tab" data-id="files">${I('book','s')} الدروس</button>
+      <a class="btn sec" href="https://wa.me/966574938151?text=${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ابعت نتيجتي واتساب</a>
+      <button class="btn sec" data-a="plStart">${I('play','s')} إعادة الاختبار</button></div></div></div>
+      <h2 class="st"><span>${I('check')} مراجعة الإجابات</span></h2>
+      <div class="grid">${PL_Q.map((q,i)=>`<div class="card"><span class="lv">${q[0]} · ${q[1]}</span>
+        <p dir="ltr" style="text-align:left;margin-top:10px">${esc(q[3])}</p>
+        <p>إجابتك: <b dir="ltr">${esc(q[4][PL.ans[i]]??'—')}</b> ${PL.ans[i]===q[5]?'✅':'❌'}</p>
+        ${PL.ans[i]!==q[5]?`<p>الصحيحة: <b dir="ltr">${esc(q[4][q[5]])}</b></p>`:''}
+        <p dir="ltr" style="text-align:left;color:var(--muted)">${esc(q[6])}</p></div>`).join('')}</div>`;
+    return;
+  }
+  const i=PL.i, q=PL_Q[i];
+  const isListen=q[1]==='استماع';
+  v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('target')} تحديد المستوى <small>${i+1} / ${PL_Q.length}</small></h2>
+    <div class="pbar" style="margin-top:8px"><i style="width:${Math.round(i/PL_Q.length*100)}%"></i></div>
+    <div class="fo-chips" style="margin-top:12px"><span>${q[0]}</span><span>${q[1]}</span></div></div>
+    <div class="card" style="max-width:760px;margin:auto">
+    ${isListen?`<div class="acts"><button class="btn ok" data-a="plListen">${I('play','s')} استمع إلى الجملة</button></div>`
+      : q[2]?`<p dir="ltr" style="text-align:left;font-size:17px;line-height:1.8">${esc(q[2])}</p>`:''}
+    <h3 dir="ltr" style="text-align:left;margin:14px 0">${esc(q[3])}</h3>
+    <div style="display:grid;gap:10px">${q[4].map((o,j)=>`<button class="btn sec" dir="ltr" style="justify-content:flex-start;text-align:left" data-a="plAns" data-id="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>
+    </div>`;
+}
+
+/* ===== AI assistant linked to site content (no external key; answers from site data) ===== */
+function foAssistantInit(){
+  if(document.getElementById('foAiBtn')) return;
+  const wrap=document.createElement('div');
+  wrap.innerHTML = `<button id="foAiBtn" aria-label="مساعد French Online الذكي">🤖<span>المساعد الذكي</span></button>
+  <section id="foAiPanel" hidden aria-label="مساعد French Online">
+    <header><b>🤖 مساعد French Online</b><button id="foAiClose" aria-label="إغلاق">✕</button></header>
+    <div id="foAiMsgs"></div>
+    <div id="foAiChips">
+      <button data-q="عايز أعرف مستواي">🎯 أعرف مستواي</button>
+      <button data-q="إزاي أحجز حصة؟">📅 الحجز</button>
+      <button data-q="إيه البودكاست ومواعيده؟">🎧 البودكاست</button>
+      <button data-q="عايز أتدرب DELF">🏆 DELF</button>
+      <button data-q="اشرح le و la">🇫🇷 le ولا la؟</button>
+    </div>
+    <form id="foAiForm"><input id="foAiInput" placeholder="اسألني عن درس، كلمة، قاعدة، أو قسم في الموقع..." autocomplete="off"><button>إرسال</button></form>
+  </section>`;
+  document.body.appendChild(wrap);
+  const panel=document.getElementById('foAiPanel'), msgs=document.getElementById('foAiMsgs');
+  const add=(html,me)=>{ const d=document.createElement('div'); d.className='foAiMsg'+(me?' me':''); d.innerHTML=html; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; };
+  const navBtn=(tab,label)=>`<button class="foAiNav" data-a="tab" data-id="${tab}">${label}</button>`;
+  function answer(raw){
+    const q=(raw||'').trim(), s=q.toLowerCase();
+    if(!q) return;
+    add(esc(q),true);
+    let h='';
+    const searchSite=()=>{
+      const hits=[];
+      const push=(arr,tab,label)=>arr.forEach(x=>{ const t=((x.title||'')+' '+(x.description||'')+' '+(x.cat||'')).toLowerCase(); if(s.length>2&&t.includes(s)) hits.push({x,tab,label}); });
+      push(items||[],'files','درس/فيديو'); push(quizzes||[],'quizzes','اختبار'); push(links||[],'links','رابط');
+      return hits.slice(0,5);
+    };
+    if(/مستو|placement|niveau|test/.test(s)) h=`ابدأ باختبار تحديد المستوى المستقل: 30 سؤالًا بأسلوب DELF من A1 إلى C1، استماع وقراءة وقواعد ومواقف، ونتيجة فورية بتحليل مهاراتك.<br>${navBtn('placement','🎯 ابدأ تحديد المستوى')}`;
+    else if(/حجز|احجز|سعر|ثمن|booking|réserv/.test(s)) h=`الحجز من قسم الحجز، والاتفاق على عدد الحصص والمواعيد والدفع يتم على واتساب مباشرة مع مسيو أحمد — لا توجد أسعار معروضة في الموقع.<br>${navBtn('booking','📅 قسم الحجز')} <a class="foAiNav" href="https://wa.me/966574938151" target="_blank" rel="noopener noreferrer">واتساب</a>`;
+    else if(/بودكاست|podcast|حلقة/.test(s)) h=`حلقات البودكاست قصيرة بالفرنسية مع الشرح بالعربية، وحلقة جديدة كل أحد وأربعاء الساعة 8 مساءً بتوقيت السعودية.<br>${navBtn('podcast','🎧 افتح البودكاست')}`;
+    else if(/delf|دلف|شهادة/.test(s)) h=`قسم DELF فيه تدريبات وملخصات A1 وA2 بأسلوب الامتحان الرسمي. ولو مش عارف تبدأ منين، اعمل تحديد المستوى الأول.<br>${navBtn('delf','🏆 قسم DELF')} ${navBtn('placement','🎯 تحديد المستوى')}`;
+    else if(/مباشرة|zoho|zoom|live|حصة/.test(s)) h=`الحصة المباشرة العادية على Zoho Meeting، وفيه غرفة BigBlueButton للحصة المسجلة. الطالب يدخل باسمه فقط.<br>${navBtn('live','🎥 دخول الحصة المباشرة')}`;
+    else if(/تطبيق|app|أندرويد|android/.test(s)) h=`تطبيق French Online للأندرويد هو أول رابط في قسم الروابط، حمّله وثبّته فوق أي نسخة قديمة بدون حذف.<br>${navBtn('links','📱 قسم الروابط')}`;
+    else if(/\ble\b|\bla\b|أدوات التعريف/.test(s)) h=`<b dir="ltr">le</b> للمذكر: <span dir="ltr">le livre</span> · <b dir="ltr">la</b> للمؤنث: <span dir="ltr">la table</span> · <b dir="ltr">l’</b> قبل حرف متحرك: <span dir="ltr">l’école</span> · <b dir="ltr">les</b> للجمع: <span dir="ltr">les livres</span>.<br>${navBtn('grammar','📘 دروس القواعد')}`;
+    else if(/لعبة|ألعاب|game|jeu/.test(s)) h=`فيه ألعاب تفاعلية للمفردات والقواعد والنطق مع نقاط وسلاسل.<br>${navBtn('games','🎮 افتح الألعاب')}`;
+    else if(/إملاء|dictee|dictée|تسميع/.test(s)) h=`قسم الإملاء فيه تدريبات اسمع واكتب وتسميع كلمات لكل المستويات.<br>${navBtn('dictee','✍️ قسم الإملاء')}`;
+    else {
+      // vocabulary lookup
+      let vocHit=null;
+      try{ Object.values(VOC).flat().forEach(sec=>(sec.w||[]).forEach(w=>{ if(!vocHit && (w[0].toLowerCase()===s || w[1]===q)) vocHit={w,sec}; })); }catch(e){}
+      const hits=searchSite();
+      if(vocHit) h=`<b dir="ltr">${esc(vocHit.w[0])}</b> = ${esc(vocHit.w[1])} <span dir="ltr">(${esc(vocHit.w[2]||'')})</span> — من قسم «${esc(vocHit.sec.ar)}».<br>${navBtn('vocab','📚 المفردات')}`;
+      else if(hits.length) h=`لقيت في الموقع:<br>`+hits.map(({x,tab,label})=>`• ${esc(x.title||'')} <small>(${label})</small> ${navBtn(tab,'افتح')}`).join('<br>');
+      else h=`أقدر أساعدك في: تحديد المستوى، DELF، البودكاست، الحجز، الحصة المباشرة، أو البحث عن درس/كلمة/اختبار في الموقع. جرّب تكتب اسم الدرس أو كلمة فرنسية.<br>${navBtn('placement','🎯 تحديد المستوى')} ${navBtn('files','📘 الدروس')} ${navBtn('vocab','📚 المفردات')}`;
+    }
+    setTimeout(()=>add(h),250);
+  }
+  document.getElementById('foAiBtn').onclick=()=>{ panel.hidden=!panel.hidden; if(!panel.hidden && !msgs.children.length) add(`أهلًا بيك في French Online 👋 أنا مساعدك الذكي المرتبط بمحتوى الموقع. اسألني عن مستواك، درس، كلمة، DELF، البودكاست أو الحجز.`); };
+  document.getElementById('foAiClose').onclick=()=>panel.hidden=true;
+  document.getElementById('foAiForm').onsubmit=e=>{ e.preventDefault(); const inp=document.getElementById('foAiInput'); answer(inp.value); inp.value=''; };
+  document.querySelectorAll('#foAiChips button').forEach(b=>b.onclick=()=>answer(b.dataset.q));
+  msgs.addEventListener('click',e=>{ if(e.target.closest('[data-a="tab"]')) panel.hidden=true; });
+}
+document.addEventListener('DOMContentLoaded', foAssistantInit);
+if(document.readyState!=='loading') foAssistantInit();
 
 /* ============ البدء ============ */
 (async function init(){
