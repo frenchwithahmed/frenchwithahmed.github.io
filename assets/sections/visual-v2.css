@@ -9,7 +9,7 @@
 button:focus-visible,a:focus-visible,.tile:focus-visible{outline:3px solid var(--fo-gold);outline-offset:3px}
 .sec-banner{position:relative;overflow:hidden;border-radius:22px;margin:0 0 18px;box-shadow:0 12px 30px rgba(11,31,58,.16);background:var(--fo-navy)}
 .sec-banner img{display:block;width:100%;height:clamp(110px,22vw,210px);object-fit:cover}
-.sec-banner:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,#244a8a,#fff,#d84a4a,var(--fo-gold))}
+.sec-banner:after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,#0B1F3A,#2F6FBE 55%,#FFD23F)}
 h2.st .sec-ico{width:34px;height:34px;margin-inline-end:6px}
 .empty .eic{overflow:hidden}.ctav img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media(prefers-reduced-motion:reduce){.sec-ico,.tile,.card,.ctb,.moregrid button{transition:none!important}.tile:hover,.card:hover,.ctb:hover,.moregrid button:hover{transform:none}}
@@ -28,7 +28,19 @@ h2.st .sec-ico{width:34px;height:34px;margin-inline-end:6px}
  .fo-secbar{position:sticky;top:var(--fo-header-h,64px);z-index:39;display:flex;align-items:center;gap:9px;margin:10px 14px 0;padding:9px 14px;border-radius:999px;background:rgba(11,31,58,.96);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 26px rgba(11,31,58,.24);border:1px solid rgba(229,184,74,.65)}
  .fo-secbar .sec-ico{width:26px;height:26px}
  .fo-secbar .fo-secbar-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .fo-secbar:after{content:"";margin-inline-start:auto;width:34px;height:4px;border-radius:99px;background:linear-gradient(90deg,#244a8a,#fff,#d84a4a,var(--fo-gold));flex:0 0 auto}
+ .fo-secbar:after{content:"";margin-inline-start:auto;width:34px;height:4px;border-radius:99px;background:linear-gradient(90deg,#0B1F3A,#2F6FBE 55%,#FFD23F);flex:0 0 auto}
  .fo-secbar-hidden{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.skel .sk,.sk,.fo-skel span{animation:none!important}}
+
+/* calm navy/yellow/blue harmonisation */
+.sec-banner{border:1px solid rgba(255,210,63,.55);border-radius:26px}
+.sec-banner img{height:clamp(120px,20vw,200px)}
+.tile .ib{overflow:hidden}.tile .ib:has(.sec-ico){background:#FFF3C4!important}
+.tile .ib .sec-ico{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+h2.st .sec-ico{width:44px;height:44px;border-radius:50%;border:2px solid #0B1F3A;background:#FFF3C4;object-fit:cover;box-shadow:0 8px 18px rgba(29,78,158,.28)}
+#nav button .sec-ico{width:25px;height:25px;border-radius:50%}
+.moregrid button .sec-ico{width:58px;height:58px;border-radius:50%;border:2px solid #0B1F3A;object-fit:cover}
+.empty .eic:has(.sec-ico){background:#FFF3C4!important}
+.empty .eic .sec-ico{width:100%;height:100%;object-fit:cover}
+.fo-secbar{border-color:rgba(255,210,63,.7)}
