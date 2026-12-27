@@ -950,7 +950,7 @@ const extOf = n => ((n||'').split('.').pop()||'bin').toLowerCase().replace(/[^a-
 
 const configured = !SUPABASE_URL.includes('PASTE') && !SUPABASE_KEY.includes('PASTE');
 let sb = null;
-const ROUTE_TABS = ['home','files','videos','podcast','quizzes','assignments','links','games','vocab','grammar','track','people','mine'];
+const ROUTE_TABS = ['home','files','videos','podcast','quizzes','links','games','vocab','grammar','track','people','mine'];
 const routeFromHash = () => { const m = location.hash.match(/^#\/?([a-z]+)$/); return m && ROUTE_TABS.includes(m[1]) ? m[1] : null; };
 const storedRoute = () => { try{ const t = localStorage.getItem('fo_tab'); return ROUTE_TABS.includes(t) ? t : null; }catch(e){ return null; } };
 let state = { tab:routeFromHash() || storedRoute() || 'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
@@ -1079,7 +1079,7 @@ async function loadAll(){
 setInterval(async () => { if(qs && qs.active) return; await resolveSigned(); if(!document.querySelector('#modal .ov')) render(); }, 90*60*1000);
 
 /* ============ الواجهة العامة ============ */
-const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','headphones','البودكاست'],['quizzes','quiz','الاختبارات'],['assignments','assign','الواجبات'],['links','link','الروابط'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
+const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','headphones','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 function renderShell(){
@@ -1255,7 +1255,6 @@ function linkCard(l){
 /* ---------- الصفحات ---------- */
 function upcoming(){
   const now = new Date(), arr = [];
-  assignments.forEach(a => { if(a.due_at && new Date(a.due_at) > now) arr.push({ t:'assign', title:a.title, at:a.due_at, tab:'assignments' }); });
   quizzes.forEach(z => { if(z.closes_at && new Date(z.closes_at) > now) arr.push({ t:'quiz', title:z.title, at:z.closes_at, tab:'quizzes' }); });
   return arr.sort((a,b)=>new Date(a.at)-new Date(b.at)).slice(0,5);
 }
@@ -1283,8 +1282,7 @@ function render(){
     const up = upcoming();
     const tiles = [
       ['files','book','c-blue',files.length,'ملف ودرس'], ['videos','video','c-purple',vids.length,'فيديو'],
-      ['quizzes','quiz','c-green',quizzes.length,'اختبار'], ['assignments','assign','c-orange',assignments.length,'واجب'],
-      ['links','link','c-teal',links.length,'رابط مفيد'],
+      ['quizzes','quiz','c-green',quizzes.length,'اختبار'], ['links','link','c-teal',links.length,'رابط مفيد'],
       ['podcast','headphones','c-blue',links.filter(x=>/podcast|بودكاست|حلقة|episode/i.test((x.title||'')+' '+(x.cat||''))).length,'حلقة بودكاست'],['games','sparkle','c-blue',Object.keys(GAME_DATA).length,'لعبة تفاعلية'],
       ['vocab','vocab','c-blue',Object.values(VOC).reduce((n,a)=>n+a.length,0),'قسم مفردات'],
       ['grammar','gram','c-blue',Object.values(GR).reduce((n,a)=>n+a.length,0),'درس قواعد']
@@ -1348,12 +1346,6 @@ function render(){
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} الاختبارات</span><small>${list.length} اختبار</small></h2>
       ${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}
       ${list.length?`<div class="grid">${list.map(quizCard).join('')}</div>`:emptyBox('quiz','c-blue','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
-  }
-  if(state.tab==='assignments'){
-    const list = assignments.filter(match);
-    v.innerHTML = err + `<h2 class="st"><span>${I('assign')} الواجبات</span><small>${list.length} واجب</small></h2>
-      ${filterBar(`<button class="add" data-a="addAssign">${I('plus','s')} إضافة واجب</button>`)}
-      ${list.length?`<div class="grid">${list.map(assignCard).join('')}</div>`:emptyBox('assign','c-blue','لا توجد واجبات مطابقة','', addHint('إضافة واجب','addAssign'))}`;
   }
   if(state.tab==='links'){
     const list = links.filter(match).filter(l => state.cat==='all' || l.cat===state.cat);
