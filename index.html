@@ -1904,7 +1904,7 @@ const normQ = t => String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.in
 function passageHtml(z,i){
   let groups = null;
   if(z.passages && z.passages.length) groups = z.passages.map(p=>({s:p.section||'',t:p.title||'',x:p.text||'',i:Math.max(0,z.questions.findIndex(q=>q.passage_id===p.id))}));
-  else { const e = PASSAGE_BANK[normQ(z.questions[0]&&z.questions[0].q)] || PASSAGE_BANK['title:'+normQ(z.title)]; if(e) groups = e.g; }
+  else { const e = PASSAGE_BANK['title:'+normQ(z.title)] || PASSAGE_BANK[normQ(z.questions[0]&&z.questions[0].q)]; if(e) groups = e.g; }
   if(!groups) return '';
   return groups.filter(g=>g.i===i).map(g=>`<div class="passage" dir="ltr" lang="fr" style="background:#EDF2F8;border:1px solid #DCE6F0;border-inline-start:4px solid #C9A45C;border-radius:12px;padding:16px;margin:14px 0;text-align:left">
     ${g.s?`<div style="font-weight:700;color:#1C2E4A;margin-bottom:6px">${esc(g.s)}</div>`:''}
