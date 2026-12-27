@@ -3453,7 +3453,7 @@ const GIH = { giAdd:giForm, giImport:giImportForm, giSave, giSampleDl, giManage,
 /* ============ محرك الألعاب (منطق عام، البيانات في GAME_DATA) ============ */
 const G = { view:'menu', game:null, level:null, qs:[], i:0, ok:0, pts:0, streak:0, maxStreak:0, pick:null, t0:0, t:0, snd:true, tot:0 };
 try{ G.snd = localStorage.getItem('fo_snd') !== '0'; }catch(e){}
-G.lang = 'ar'; try{ G.lang = localStorage.getItem('fo_lang') === 'en' ? 'en' : 'ar'; }catch(e){}
+G.lang = 'ar'; try{ G.lang = ['en','fr'].includes(localStorage.getItem('fo_lang')) ? localStorage.getItem('fo_lang') : 'ar'; }catch(e){}
 const GAME_ROUND = 8;
 const shuf = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 let _ac = null;
@@ -4790,23 +4790,25 @@ document.addEventListener('input', e=>{
 
 /* ===== تبديل اللغة عربي/English — زر ظاهر في الترويسة على كل الأجهزة ===== */
 const FO_DICT = {'الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','البودكاست':'Podcast','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','المتابعة':'Tracking','الصفوف والطلاب':'Classes & Students','نتائجي':'My results','المزيد':'More','خروج':'Sign out','تسجيل الدخول':'Sign in','الدروس والملفات':'Lessons & files','روابط مفيدة':'Useful links','المواعيد القادمة':'Upcoming','أحدث الدروس والفيديوهات':'Latest lessons & videos','أحدث الاختبارات':'Latest quizzes','عرض الكل':'View all','كل المستويات':'All levels','كل الصفوف':'All classes','عام فقط':'Public only','ابحث بالعنوان...':'Search by title...','رفع ملف':'Upload file','إضافة فيديو':'Add video','إنشاء اختبار':'Create quiz','إضافة واجب':'Add homework','إضافة رابط':'Add link','إضافة حلقة':'Add episode','عرض':'View','تحميل':'Download','حذف':'Delete','فتح الموقع':'Open site','فتح الرابط':'Open link','ابدأ الاختبار':'Start quiz','النتائج':'Results','تسليم الإجابة':'Submit answer','التسليمات':'Submissions','ملف ودرس':'lessons & files','فيديو':'videos','اختبار':'quizzes','واجب':'homework','رابط مفيد':'useful links','حلقة بودكاست':'podcast episodes','لعبة تفاعلية':'interactive games','قسم مفردات':'vocabulary sections','درس قواعد':'grammar lessons','تعلّم الفرنسية':'Learn French','خطوة بخطوة':'step by step','تصفّح الدروس':'Browse lessons','ابدأ اختباراً':'Start a quiz','الصفوف':'Classes','الطلاب':'Students','إضافة صف':'Add class','إضافة طالب':'Add student','عدة طلاب':'Bulk students','لوحة كل صف':'Class dashboards','متابعة الطلاب':'Student tracking','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Teacher mode on — add, delete and follow results & submissions','إضافة محتوى تجريبي':'Add sample content','تحديد المستوى':'Placement','الإملاء':'Dictation','الحجز':'Booking','حصة مباشرة':'Live class'};
-let foLang = 'ar'; try{ foLang = localStorage.getItem('fo_lang') === 'en' ? 'en' : 'ar'; }catch(e){}
+const FO_DICT_FR = {'الرئيسية':'Accueil','الدروس':'Leçons','الفيديوهات':'Vidéos','البودكاست':'Podcast','الاختبارات':'Quiz','الروابط':'Liens','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','تحديد المستوى':'Test de niveau','الإملاء':'Dictée','الحجز':'Réservation','حصة مباشرة':'Classe en direct','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','نتائجي':'Mes résultats','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion','كل المستويات':'Tous les niveaux','كل الصفوف':'Toutes les classes','عام فقط':'Public','ابحث بالعنوان...':'Rechercher...','إضافة حلقة':'Ajouter un épisode','إضافة محتوى تجريبي':'Contenu de démonstration','ابدأ الاختبار':'Commencer','النتائج':'Résultats','تحميل':'Télécharger','مراسلة واتساب':'WhatsApp','دخول الحصة':'Entrer en classe','دخول الغرفة المسجلة':'Salle enregistrée','احجز على واتساب':'Réserver sur WhatsApp','مش عارف مستواك؟':'Tu connais ton niveau ?'};
+let foLang = 'ar'; try{ foLang = ['en','fr'].includes(localStorage.getItem('fo_lang')) ? localStorage.getItem('fo_lang') : 'ar'; }catch(e){}
 function foApplyLang(){
   document.documentElement.lang = foLang;
-  document.documentElement.dir = foLang === 'en' ? 'ltr' : 'rtl';
+  document.documentElement.dir = foLang === 'ar' ? 'rtl' : 'ltr';
   const b = document.getElementById('langBtn');
-  if(b) b.innerHTML = I('globe','s') + (foLang === 'en' ? 'العربية' : 'EN');
-  if(foLang !== 'en') return;
+  if(b) b.innerHTML = I('globe','s') + (foLang === 'ar' ? 'EN' : foLang === 'en' ? 'FR' : 'العربية');
+  if(foLang === 'ar') return;
+  const dict = foLang === 'fr' ? FO_DICT_FR : FO_DICT;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(n => { const t = n.nodeValue.trim(); if(FO_DICT[t]) n.nodeValue = n.nodeValue.replace(t, FO_DICT[t]); });
-  document.querySelectorAll('input[placeholder]').forEach(i => { if(FO_DICT[i.placeholder]) i.placeholder = FO_DICT[i.placeholder]; });
+  nodes.forEach(n => { const t = n.nodeValue.trim(); if(dict[t]) n.nodeValue = n.nodeValue.replace(t, dict[t]); });
+  document.querySelectorAll('input[placeholder]').forEach(i => { if(dict[i.placeholder]) i.placeholder = dict[i.placeholder]; });
 }
 let foLangQueued = false;
-new MutationObserver(() => { if(foLang !== 'en' || foLangQueued) return; foLangQueued = true; requestAnimationFrame(() => { foLangQueued = false; foApplyLang(); }); }).observe(document.body, { childList:true, subtree:true });
+new MutationObserver(() => { if(foLang === 'ar' || foLangQueued) return; foLangQueued = true; requestAnimationFrame(() => { foLangQueued = false; foApplyLang(); }); }).observe(document.body, { childList:true, subtree:true });
 document.addEventListener('click', e => {
   if(!e.target.closest('#langBtn')) return;
-  foLang = foLang === 'en' ? 'ar' : 'en';
+  foLang = foLang === 'ar' ? 'en' : foLang === 'en' ? 'fr' : 'ar';
   try{ localStorage.setItem('fo_lang', foLang); }catch(err){}
   render(); foApplyLang();
 });
