@@ -555,6 +555,22 @@ button,a,.chip,.tile{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .vcard{border:1px solid #E4D6B8;border-top:6px solid var(--gold);background:linear-gradient(180deg,#FFFDF8,#FAF3E2)}
 @media(max-width:640px){.fo-hero{padding:22px 18px 64px;border-radius:22px}.fo-hero h2{font-size:24px}.ggrid,.vgrid{grid-template-columns:1fr 1fr;gap:11px}.gcard,.vcat{padding:17px 14px 14px}.gcard h3,.vcat b{font-size:16px}.gcard p{font-size:12.5px}.gcard .ib,.vic{width:46px;height:46px}.vic{font-size:23px}}
 @media(max-width:380px){.ggrid,.vgrid{grid-template-columns:1fr}}
+
+/* Grammar & Tracking refresh */
+.grnum{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1d4e9e,#0B1F3A);color:var(--gold-soft);border:2px solid var(--gold);font-weight:900;font-size:18px}
+.grbox{border:1px solid #E4D6B8;border-top:5px solid var(--gold);border-radius:22px;background:linear-gradient(180deg,#FFFDF8,#FAF7F0)}
+.grtitle{background:linear-gradient(135deg,#0B1F3A,#13305A);border-bottom:4px solid var(--gold);border-radius:20px;padding:20px 24px;width:auto}
+.grfr{color:#fff}.grsub{color:var(--gold-soft)}
+.grh{color:var(--gold-text);font-size:16px}.grt th{background:linear-gradient(135deg,#0B1F3A,#1d4e9e)}
+.gro{border-radius:14px}.gro:hover{border-color:var(--gold);background:#FFF8E8}
+.tile{border-color:#E4D6B8;border-top:4px solid var(--gold);border-radius:20px;background:linear-gradient(180deg,#FFFDF8,#FAF3E2)}
+.tile .ib{border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d4e9e,#0B1F3A);color:var(--gold-soft);border:2px solid var(--gold)}
+.tile b{color:#0B1F3A}
+.trk-card{border:1px solid #E4D6B8;border-top:5px solid var(--gold);border-radius:20px;background:#FFFDF8;box-shadow:0 10px 26px rgba(11,31,58,.08)}
+.trk-card table th{background:#0B1F3A;color:#f7ecd2}
+.trk-card tr.rowopen:hover{background:#FFF8E8}
+.trk-bar{background:#FAF3E2;border:1px solid #E4D6B8;border-radius:16px;padding:12px}
+@media(max-width:640px){.grtitle{padding:16px}.tile{padding:14px}}
 </style>
 </head>
 <body>
@@ -2454,7 +2470,7 @@ function renderPeople(v, err){
       <button class="add" style="background:var(--blue2)" data-a="bulkStudents">${I('users','s')} إضافة عدة طلاب</button>
     </div>
     ${classes.length ? clsChips('بدون صف') : ''}
-    ${list.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table class="stu-table">
+    ${list.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table class="stu-table">
       <tr><th>الاسم</th><th>اسم الدخول</th><th>الصف</th><th></th></tr>
       ${list.map(s=>`<tr class="stu-row"><td data-label="الاسم" dir="auto"><b>${esc(s.full_name)}</b></td><td data-label="اسم الدخول" dir="ltr" style="text-align:right">${esc(s.login_id)}</td>
         <td data-label="الصف"><select class="in" data-a="moveStudent" data-id="${s.id}">${rowOpts(s.class_id)}</select></td>
@@ -2598,24 +2614,24 @@ function drawTrack(v, err){
   }).filter(x=>x.n);
   const opts = `<option value="all">كل الصفوف</option>` + classes.map(c=>`<option value="${c.id}" ${trk.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('') + `<option value="none" ${trk.cls==='none'?'selected':''}>بدون صف</option>`;
   v.innerHTML = err + `
-    <h2 class="st"><span>${I('chart')} متابعة الطلاب</span><small>${st.list.length}</small></h2>
+    <div class="fo-hero"><h2>${I('chart')} متابعة الطلاب <small>Suivi des élèves</small></h2><p>نتائج الاختبارات والواجبات والألعاب وآخر نشاط، مرتبة عشان تشوف مين محتاج دعم الأول.</p><div class="fo-chips"><span>${st.list.length} طالب</span><span>${st.rs.length} محاولة اختبار</span><span>${st.gs.length} جولة لعب</span></div></div>
     <div class="trk-bar"><select class="in" data-a="trkCls" aria-label="الصف">${opts}</select><button class="btn sec" data-a="trkRefresh">تحديث</button></div>
     <div class="tiles">${tiles.map(([ic,col,n,l])=>`<div class="tile static"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${l}</span></div></div>`).join('')}</div>
 
     <h2 class="st"><span>${I('users')} الطلاب</span><small>الأضعف أولاً — اضغط على طالب للتفاصيل</small></h2>
-    ${st.list.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الطالب</th><th>الصف</th><th>المحاولات</th><th>متوسط الدرجات</th><th>الواجبات</th><th>الألعاب</th><th>آخر نشاط</th></tr>
+    ${st.list.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الطالب</th><th>الصف</th><th>المحاولات</th><th>متوسط الدرجات</th><th>الواجبات</th><th>الألعاب</th><th>آخر نشاط</th></tr>
       ${rowsSorted.map(x=>`<tr class="rowopen" data-a="trkOpen" data-id="${x.s.id}"><td data-label="الطالب" dir="auto"><b>${esc(x.s.full_name)}</b></td><td data-label="الصف">${esc(cname(x.s.class_id))}</td><td data-label="المحاولات">${x.a.length}</td>
         <td data-label="المتوسط">${x.avg==null?'<span class="tag warn">لم يبدأ</span>':Math.round(x.avg)+'%'+bar(x.avg)}</td>
         <td data-label="الواجبات">${x.b.length}${x.ungraded?` <span class="tag warn">${x.ungraded} بلا تصحيح</span>`:''}</td><td data-label="الألعاب">${x.g.length ? x.g.length + ' · ' + Math.round(x.gavg) + '%' : '—'}</td><td data-label="آخر نشاط">${x.last?fmtDT(x.last):'—'}</td></tr>`).join('')}</table></div>`
       : emptyBox('users','c-blue','لا يوجد طلاب في هذا الاختيار','')}
 
     <h2 class="st"><span>${I('quiz')} الاختبارات</span><small>الأصعب أولاً</small></h2>
-    ${quizRows.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الاختبار</th><th>المحاولات</th><th>المتوسط</th></tr>
+    ${quizRows.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الاختبار</th><th>المحاولات</th><th>المتوسط</th></tr>
       ${quizRows.map(x=>`<tr><td data-label="الاختبار" dir="auto">${esc(x.z.title)}</td><td data-label="المحاولات">${x.n}</td><td data-label="المتوسط">${Math.round(x.avg)}%${bar(x.avg)}</td></tr>`).join('')}</table></div>`
       : emptyBox('quiz','c-green','لا توجد محاولات بعد','ستظهر هنا نتائج الطلاب عند حلّهم الاختبارات.')}
 
     <h2 class="st"><span>${I('assign')} الواجبات</span></h2>
-    ${asgRows.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الواجب</th><th>التسليمات</th><th>بانتظار التصحيح</th></tr>
+    ${asgRows.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الواجب</th><th>التسليمات</th><th>بانتظار التصحيح</th></tr>
       ${asgRows.map(x=>`<tr><td data-label="الواجب" dir="auto">${esc(x.a.title)}</td><td data-label="التسليمات">${x.n}</td><td data-label="بانتظار التصحيح">${x.un?`<span class="tag warn">${x.un}</span>`:'<span class="tag ok">لا شيء</span>'}</td></tr>`).join('')}</table></div>`
       : emptyBox('assign','c-orange','لا توجد تسليمات بعد','')}
     <div class="infobox" style="margin-top:18px">تعتمد اللوحة على نتائج الاختبارات وتسليمات الواجبات. ${trk.data.gOk ? 'تشمل اللوحة نتائج الألعاب التي يلعبها الطلاب بعد تفعيل هذه الميزة.' : 'نتائج الألعاب غير مفعّلة بعد: شغّل سكربت v8a في Supabase.'}</div>`;
@@ -2656,7 +2672,7 @@ async function renderMine(v, err){
       <button class="btn sec" data-a="myPw">${I('key','s')} تغيير كلمة المرور</button></div>
 
     <h2 class="st"><span>${I('quiz')} نتائج اختباراتي</span><small>${rs.length}</small></h2>
-    ${rs.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الاختبار</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr>
+    ${rs.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الاختبار</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr>
       ${rs.map(x=>`<tr><td dir="auto">${esc(qTitle(x.quiz_id))}</td><td>${x.score}/${x.total}</td><td><span class="tag ${x.score/x.total>=0.5?'ok':'bad'}">${Math.round(x.score/x.total*100)}%</span></td><td>${fmtDT(x.created_at)}</td></tr>`).join('')}</table></div>`
       : emptyBox('quiz','c-green','لم تحلّ أي اختبار بعد','ستظهر نتائجك هنا بعد حل الاختبارات.')}
 
@@ -4198,10 +4214,9 @@ function renderGrammar(v){
   if(GRS.view === 'lesson') return renderGrLesson(v);
   const pills = ['A1','A2','B1'].map(l => `<button class="vpill ${GRS.level === l ? 'on' : ''}" data-a="grLevel" data-id="${l}">${l}</button>`).join('');
   const ls = grLessons(), dn = ls.filter(l => grDone(l.id) !== undefined).length;
-  v.innerHTML = `<h2 class="st"><span>${I('gram')} القواعد <small>Grammaire</small></span></h2>
+  v.innerHTML = `<div class="fo-hero"><h2>${I('gram')} القواعد <small>Grammaire</small></h2><p>دروس قواعد مرتبة بالمستوى، شرح وأمثلة صوتية وتمرين فوري بعد كل درس.</p><div class="fo-chips"><span>${ls.length} درس في ${GRS.level}</span><span>أنهيت ${dn}</span><span>شرح + تمرين</span></div></div>
     <div class="vbar2"><div class="vpills">${pills}</div>${grLangBar()}</div>
-    <p class="cap" style="margin:8px 2px 14px">أنهيت ${dn} من ${ls.length} درساً في هذا المستوى.</p>
-    <div class="vgrid">${ls.map((l, i) => { const d = grDone(l.id); return `<button class="vcat" data-a="grOpen" data-id="${l.id}"><b>${i + 1}. ${GRS.lang === 'en' ? esc(l.en) : esc(l.ar)}</b><span class="vf" dir="ltr">${esc(l.fr)}${GRS.lang === 'both' ? ' · ' + esc(l.en) : ''}</span><span class="vn" dir="ltr">${d !== undefined ? '✓ ' + d + ' / ' + l.quiz.length : 'لم يُحلّ بعد'}</span></button>`; }).join('')}</div>`;
+    <div class="vgrid">${ls.map((l, i) => { const d = grDone(l.id); return `<button class="vcat" data-a="grOpen" data-id="${l.id}"><span class="grnum">${i + 1}</span><b>${GRS.lang === 'en' ? esc(l.en) : esc(l.ar)}</b><span class="vf" dir="ltr">${esc(l.fr)}${GRS.lang === 'both' ? ' · ' + esc(l.en) : ''}</span><span class="vn" dir="ltr">${d !== undefined ? '✓ ' + d + ' / ' + l.quiz.length : 'لم يُحلّ بعد'}</span></button>`; }).join('')}</div>`;
 }
 function renderGrLesson(v){
   const l = grLesson(GRS.id); if(!l){ GRS.view = 'menu'; return renderGrammar(v); }
