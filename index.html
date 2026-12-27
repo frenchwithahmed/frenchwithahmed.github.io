@@ -571,6 +571,24 @@ button,a,.chip,.tile{touch-action:manipulation;-webkit-tap-highlight-color:trans
 .trk-card tr.rowopen:hover{background:#FFF8E8}
 .trk-bar{background:#FAF3E2;border:1px solid #E4D6B8;border-radius:16px;padding:12px}
 @media(max-width:640px){.grtitle{padding:16px}.tile{padding:14px}}
+
+.trk-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin:18px 0}
+.trk-panel{border:1px solid #E4D6B8;border-top:5px solid var(--gold);border-radius:20px;background:linear-gradient(180deg,#FFFDF8,#FAF7F0);padding:18px;box-shadow:0 10px 26px rgba(11,31,58,.07)}
+.trk-panel h3{color:#0B1F3A;margin:0 0 4px}.trk-panel .cap{margin:0 0 12px}
+.trk-insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.trk-insight{background:#0B1F3A;color:#eef2fa;border:1px solid var(--gold);border-radius:18px;padding:16px}
+.trk-insight b{color:var(--gold-soft);display:block;margin-bottom:5px}.trk-insight span{line-height:1.7;font-size:14px}
+.trk-bars{display:flex;align-items:flex-end;gap:5px;height:130px;direction:ltr;padding-top:8px}
+.trk-bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.trk-bars i{display:block;width:100%;max-width:30px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,var(--gold),#0B1F3A);min-height:3px}
+.trk-bars small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.trk-dist{display:flex;flex-direction:column;gap:10px}
+.trk-dist div{display:grid;grid-template-columns:74px 1fr 34px;gap:9px;align-items:center;font-size:13px;font-weight:700}
+.trk-dist .vbar{height:12px}
+.trk-weak{display:flex;flex-direction:column;gap:9px}
+.trk-weak div{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #eee3cb;border-radius:13px;padding:10px 12px}
+.trk-bar input,.trk-bar select{flex:1;min-width:150px}
+@media(max-width:820px){.trk-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1468,6 +1486,21 @@ function drawResults(){
   const avg = bests.length ? Math.round(bests.reduce((a,b)=>a+b,0) / bests.length) : null;
   const hi = bests.length ? Math.round(Math.max(...bests)) : null, lo = bests.length ? Math.round(Math.min(...bests)) : null;
   const pass = bests.filter(p => p >= 50).length, attN = gs.reduce((n,g) => n + g.att.length, 0);
+  const q = (trk.q||'').trim().toLowerCase();
+  const statusOk = x => trk.status==='all' || (trk.status==='support' && (x.avg==null || x.avg<60)) || (trk.status==='inactive' && (!x.last || (Date.now()-new Date(x.last))/86400000>14)) || (trk.status==='top' && x.avg>=85);
+  let rowsView = rowsSorted.filter(x => (!q || x.s.full_name.toLowerCase().includes(q)) && statusOk(x));
+  if(trk.sort==='top') rowsView.sort((x,y)=>(y.avg||-1)-(x.avg||-1));
+  else if(trk.sort==='active') rowsView.sort((x,y)=>String(y.last||'').localeCompare(String(x.last||'')));
+  else if(trk.sort==='name') rowsView.sort((x,y)=>x.s.full_name.localeCompare(y.s.full_name,'ar'));
+  const days = Array.from({length:14},(_,i)=>{ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(13-i)); return d; });
+  const dayCounts = days.map(d=>{ const a=d.getTime(), b=a+86400000; const n=[...st.rs,...st.ss,...st.gs].filter(x=>{const t=new Date(x.created_at).getTime();return t>=a&&t<b;}).length; return {d,n}; });
+  const maxDay = Math.max(1,...dayCounts.map(x=>x.n));
+  const dist = [[0,49,'أقل من 50%'],[50,69,'50–69%'],[70,84,'70–84%'],[85,100,'85–100%']].map(([a,b,l])=>({l,n:st.rows.filter(x=>x.avg!=null&&x.avg>=a&&x.avg<=b).length}));
+  const gameRows = Object.keys(GAME_DATA).map(k=>{ const a=st.gs.filter(x=>x.game===k); return {k,n:a.length,avg:a.length?a.reduce((n,x)=>n+x.correct/x.total*100,0)/a.length:null}; }).filter(x=>x.n).sort((x,y)=>x.avg-y.avg);
+  const weakQuiz = quizRows.slice(0,3), weakGames = gameRows.slice(0,3);
+  const topStudent = st.rows.filter(x=>x.avg!=null).sort((x,y)=>y.avg-x.avg)[0];
+  const support = st.rows.filter(x=>x.avg==null||x.avg<60).length;
+  const active7 = new Set([...st.rs,...st.ss,...st.gs].filter(x=>(Date.now()-new Date(x.created_at))/86400000<=7).map(x=>x.student_id)).size;
   const opts = `<option value="all">كل الصفوف</option>` + classes.map(c => `<option value="${c.id}" ${QR.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('') + `<option value="none" ${QR.cls==='none'?'selected':''}>بدون صف</option>`;
   const bar = p => `<span class="pbar ${p<50?'low':''}"><i style="width:${Math.round(p)}%"></i></span>`;
   // تحليل الأسئلة: أحدث محاولة لكل طالب محفوظ فيها إجاباته
@@ -2557,7 +2590,7 @@ async function bellDel(id){
 }
 
 /* ---------- لوحة المتابعة (للمدرس) ---------- */
-let trk = { cls:'all', data:null };
+let trk = { cls:'all', data:null, q:'', period:'all', sort:'weak', status:'all' };
 async function loadTrack(){
   const [r, s, g] = await Promise.all([
     fetchAll((a, b) => sb.from('results').select('id,quiz_id,student,student_id,score,total,created_at').order('created_at',{ascending:false}).order('id').range(a, b)),
@@ -2576,7 +2609,9 @@ async function renderTrack(v, err){
   drawTrack(v, err);
 }
 function trkStats(){
-  const { results, subs, games } = trk.data;
+  const _cut = trk.period==='all' ? 0 : Date.now() - (+trk.period)*86400000;
+  const _in = x => !_cut || new Date(x.created_at).getTime() >= _cut;
+  const results = trk.data.results.filter(_in), subs = trk.data.subs.filter(_in), games = trk.data.games.filter(_in);
   const list = students.filter(s => trk.cls==='all' || (trk.cls==='none' ? !s.class_id : s.class_id===trk.cls));
   const ids = new Set(list.map(s=>s.id));
   const rs = results.filter(r => ids.has(r.student_id)), ss = subs.filter(x => ids.has(x.student_id)), gs = games.filter(x => ids.has(x.student_id));
@@ -2615,12 +2650,29 @@ function drawTrack(v, err){
   const opts = `<option value="all">كل الصفوف</option>` + classes.map(c=>`<option value="${c.id}" ${trk.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('') + `<option value="none" ${trk.cls==='none'?'selected':''}>بدون صف</option>`;
   v.innerHTML = err + `
     <div class="fo-hero"><h2>${I('chart')} متابعة الطلاب <small>Suivi des élèves</small></h2><p>نتائج الاختبارات والواجبات والألعاب وآخر نشاط، مرتبة عشان تشوف مين محتاج دعم الأول.</p><div class="fo-chips"><span>${st.list.length} طالب</span><span>${st.rs.length} محاولة اختبار</span><span>${st.gs.length} جولة لعب</span></div></div>
-    <div class="trk-bar"><select class="in" data-a="trkCls" aria-label="الصف">${opts}</select><button class="btn sec" data-a="trkRefresh">تحديث</button></div>
+    <div class="trk-bar"><select class="in" data-a="trkCls" aria-label="الصف">${opts}</select>
+      <select class="in" data-a="trkPeriod" aria-label="الفترة">${[['all','كل الوقت'],['7','آخر 7 أيام'],['30','آخر 30 يوم'],['90','آخر 90 يوم']].map(([v,l])=>`<option value="${v}" ${trk.period===v?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="in" id="trkQ" type="search" placeholder="ابحث باسم الطالب" value="${esc(trk.q)}">
+      <select class="in" data-a="trkStatus" aria-label="الحالة">${[['all','كل الطلاب'],['support','يحتاج دعم'],['inactive','غير نشط 14 يوم'],['top','متفوق 85%+']].map(([v,l])=>`<option value="${v}" ${trk.status===v?'selected':''}>${l}</option>`).join('')}</select>
+      <select class="in" data-a="trkSort" aria-label="الترتيب">${[['weak','الأضعف أولاً'],['top','الأعلى أولاً'],['active','الأحدث نشاطاً'],['name','الاسم']].map(([v,l])=>`<option value="${v}" ${trk.sort===v?'selected':''}>${l}</option>`).join('')}</select>
+      <button class="btn sec" data-a="trkCsv">${I('download','s')} تصدير CSV</button><button class="btn sec" data-a="trkRefresh">تحديث</button></div>
     <div class="tiles">${tiles.map(([ic,col,n,l])=>`<div class="tile static"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${l}</span></div></div>`).join('')}</div>
+    <div class="trk-insights">
+      <div class="trk-insight"><b>⭐ الأعلى أداءً</b><span>${topStudent?esc(topStudent.s.full_name)+' — '+Math.round(topStudent.avg)+'%':'لا توجد نتائج بعد'}</span></div>
+      <div class="trk-insight"><b>🆘 يحتاج دعم</b><span>${support} طالب متوسطه أقل من 60% أو لم يبدأ بعد.</span></div>
+      <div class="trk-insight"><b>🔥 نشاط آخر 7 أيام</b><span>${active7} طالب تفاعل في الاختبارات أو الواجبات أو الألعاب.</span></div>
+      <div class="trk-insight"><b>🎯 أولوية المراجعة</b><span>${weakQuiz.length?esc(weakQuiz[0].z.title)+' — متوسط '+Math.round(weakQuiz[0].avg)+'%':'لا توجد اختبارات كافية بعد'}</span></div>
+    </div>
+    <div class="trk-grid">
+      <div class="trk-panel"><h3>📈 اتجاه النشاط — آخر 14 يوم</h3><p class="cap">اختبارات + واجبات + ألعاب في كل يوم</p><div class="trk-bars">${dayCounts.map(x=>`<div title="${x.n}"><b>${x.n||''}</b><i style="height:${Math.max(3,x.n/maxDay*92)}px"></i><small>${x.d.getDate()}/${x.d.getMonth()+1}</small></div>`).join('')}</div></div>
+      <div class="trk-panel"><h3>📊 توزيع مستويات الطلاب</h3><p class="cap">حسب متوسط درجات الاختبارات</p><div class="trk-dist">${dist.map(x=>`<div><span>${x.l}</span><span class="vbar"><i style="width:${st.list.length?x.n/st.list.length*100:0}%"></i></span><b>${x.n}</b></div>`).join('')}</div></div>
+      <div class="trk-panel"><h3>🧩 أضعف الاختبارات</h3><p class="cap">مواضيع تحتاج إعادة شرح أو تدريب</p><div class="trk-weak">${weakQuiz.length?weakQuiz.map(x=>`<div><span dir="auto">${esc(x.z.title)}</span><b>${Math.round(x.avg)}% · ${x.n}</b></div>`).join(''):'<p class="cap">لا توجد بيانات بعد.</p>'}</div></div>
+      <div class="trk-panel"><h3>🎮 أضعف الألعاب</h3><p class="cap">مهارات اللعب الأقل نتيجة</p><div class="trk-weak">${weakGames.length?weakGames.map(x=>`<div><span>${esc((GAME_DATA[x.k]||{}).title||x.k)}</span><b>${Math.round(x.avg)}% · ${x.n}</b></div>`).join(''):'<p class="cap">لا توجد جولات لعب بعد.</p>'}</div></div>
+    </div>
 
     <h2 class="st"><span>${I('users')} الطلاب</span><small>الأضعف أولاً — اضغط على طالب للتفاصيل</small></h2>
     ${st.list.length ? `<div class="card trk-card" style="padding:6px 14px;overflow-x:auto"><table><tr><th>الطالب</th><th>الصف</th><th>المحاولات</th><th>متوسط الدرجات</th><th>الواجبات</th><th>الألعاب</th><th>آخر نشاط</th></tr>
-      ${rowsSorted.map(x=>`<tr class="rowopen" data-a="trkOpen" data-id="${x.s.id}"><td data-label="الطالب" dir="auto"><b>${esc(x.s.full_name)}</b></td><td data-label="الصف">${esc(cname(x.s.class_id))}</td><td data-label="المحاولات">${x.a.length}</td>
+      ${rowsView.map(x=>`<tr class="rowopen" data-a="trkOpen" data-id="${x.s.id}"><td data-label="الطالب" dir="auto"><b>${esc(x.s.full_name)}</b></td><td data-label="الصف">${esc(cname(x.s.class_id))}</td><td data-label="المحاولات">${x.a.length}</td>
         <td data-label="المتوسط">${x.avg==null?'<span class="tag warn">لم يبدأ</span>':Math.round(x.avg)+'%'+bar(x.avg)}</td>
         <td data-label="الواجبات">${x.b.length}${x.ungraded?` <span class="tag warn">${x.ungraded} بلا تصحيح</span>`:''}</td><td data-label="الألعاب">${x.g.length ? x.g.length + ' · ' + Math.round(x.gavg) + '%' : '—'}</td><td data-label="آخر نشاط">${x.last?fmtDT(x.last):'—'}</td></tr>`).join('')}</table></div>`
       : emptyBox('users','c-blue','لا يوجد طلاب في هذا الاختيار','')}
@@ -2651,7 +2703,20 @@ function trkOpen(id){
     <div class="actions"><button class="btn lg" data-a="close">إغلاق</button></div>`, true);
   trkProgress(id);
 }
-document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; drawTrack($('#view'), ''); } });
+function trkCsv(){
+  const st = trkStats(), cname = id => (classes.find(c=>c.id===id)||{}).name || '';
+  const cell = x => '"' + String(x==null?'':x).replace(/"/g,'""') + '"';
+  const rows = [['الطالب','الصف','محاولات الاختبارات','متوسط الدرجات %','الواجبات','بلا تصحيح','جولات الألعاب','متوسط الألعاب %','آخر نشاط']];
+  st.rows.forEach(x=>rows.push([x.s.full_name,cname(x.s.class_id),x.a.length,x.avg==null?'':Math.round(x.avg),x.b.length,x.ungraded,x.g.length,x.gavg==null?'':Math.round(x.gavg),x.last||'']));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'})); a.download='french-online-tracking.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener('change', e => { const el = e.target; if(!el || !el.dataset) return;
+  if(el.dataset.a === 'trkCls'){ trk.cls = el.value; drawTrack($('#view'), ''); }
+  if(el.dataset.a === 'trkPeriod'){ trk.period = el.value; drawTrack($('#view'), ''); }
+  if(el.dataset.a === 'trkStatus'){ trk.status = el.value; drawTrack($('#view'), ''); }
+  if(el.dataset.a === 'trkSort'){ trk.sort = el.value; drawTrack($('#view'), ''); }
+});
+document.addEventListener('input', e => { if(e.target && e.target.id==='trkQ'){ trk.q=e.target.value; const pos=e.target.selectionStart; drawTrack($('#view'),''); const el=document.getElementById('trkQ'); if(el){ el.focus(); el.setSelectionRange(pos,pos); } } });
 
 /* ---- صفحة نتائجي (للطالب) ---- */
 async function renderMine(v, err){
@@ -4347,7 +4412,7 @@ const H = {
   cat:id=>{ state.cat=id; render(); },
   login, doLogin, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); },
   addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'),
-  bellOpen, bellRead, bellDis, bellDel, trkOpen, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), rmq:(id,el)=>{ el.closest('.qb').remove(); numberQs(); }, saveQuiz,
+  bellOpen, bellRead, bellDis, bellDel, trkOpen, trkCsv, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), rmq:(id,el)=>{ el.closest('.qb').remove(); numberQs(); }, saveQuiz,
   addAssign:assignForm, addLink:linkForm,
   delItem, delQuiz, delAssign, delLink, delSub,
   takeQuiz, startQuiz, submitQuiz, results:showResults, qrStudent, qrBack:() => { if(QR) drawResults(); }, qrCsv, quizPdf,
