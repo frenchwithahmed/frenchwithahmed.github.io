@@ -726,7 +726,37 @@ const extOf = n => ((n||'').split('.').pop()||'bin').toLowerCase().replace(/[^a-
 
 const configured = !SUPABASE_URL.includes('PASTE') && !SUPABASE_KEY.includes('PASTE');
 let sb = null;
-let state = { tab:'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
+const ROUTE_TABS = ['home','files','videos','quizzes','assignments','links','games','vocab','grammar','track','people','mine'];
+const routeFromHash = () => { const m = location.hash.match(/^#\/?([a-z]+)$/); return m && ROUTE_TABS.includes(m[1]) ? m[1] : null; };
+const storedRoute = () => { try{ const t = localStorage.getItem('fo_tab'); return ROUTE_TABS.includes(t) ? t : null; }catch(e){ return null; } };
+let state = { tab:routeFromHash() || storedRoute() || 'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
+function syncRoute(tab, replace){
+  tab = ROUTE_TABS.includes(tab) ? tab : 'home';
+  try{ localStorage.setItem('fo_tab', tab); }catch(e){}
+  const hash = '#/' + tab;
+  if(location.hash !== hash){
+    try{ history[replace ? 'replaceState' : 'pushState']({ tab }, '', hash); }
+    catch(e){ location.hash = hash; }
+  }else{
+    try{ history.replaceState({ tab }, '', hash); }catch(e){}
+  }
+}
+function goTab(id, replace){
+  const tab = ROUTE_TABS.includes(id) ? id : 'home';
+  state.tab = tab; state.level = 'all'; state.cat = 'all'; state.cls = 'all'; state.q = '';
+  syncRoute(tab, replace);
+  render(); window.scrollTo(0, 0);
+}
+function routeChanged(){
+  const tab = routeFromHash() || 'home';
+  if(tab === state.tab){ syncRoute(tab, true); return; }
+  state.tab = tab; state.level = 'all'; state.cat = 'all'; state.cls = 'all'; state.q = '';
+  syncRoute(tab, true);
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', routeChanged);
+window.addEventListener('popstate', routeChanged);
+syncRoute(state.tab, true);
 let items = [], quizzes = [], assignments = [], links = [], classes = [], students = [], counts = { q:{}, a:{} };
 
 /* ---- ملفات المحتوى: عام (media) أو خاص بصف (media_class، مساره يبدأ برقم الصف) ---- */
@@ -996,7 +1026,7 @@ function render(){
   if(state.loading){ v.innerHTML = skel(); return; }
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}</div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>i.kind==='video');
-  if(((state.tab==='people' || state.tab==='track') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
+  if(((state.tab==='people' || state.tab==='track') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))){ state.tab = 'home'; syncRoute('home', true); }
   if(state.tab==='games') return renderGames(v);
   if(state.tab==='vocab') return renderVocab(v);
   if(state.tab==='grammar') return renderGrammar(v);
@@ -1834,7 +1864,7 @@ async function doLogin(){
 }
 async function logout(){
   try{ await sb.auth.signOut(); }catch(e){ logErr('signOut', e); }
-  state.me = null; state.teacher = false; state.uid = null; state.authErr = ''; state.tab = 'home';   // مسح الصلاحيات محلياً حتى لو فشل الاتصال
+  state.me = null; state.teacher = false; state.uid = null; state.authErr = ''; state.tab = 'home'; syncRoute('home', true);   // مسح الصلاحيات محلياً حتى لو فشل الاتصال
   await afterAuth();
 }
 
@@ -4440,8 +4470,8 @@ const H = {
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
-  moreGo:id=>{ closeModal(); state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; render(); window.scrollTo(0,0); },
-  tab:id=>{ state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; render(); window.scrollTo(0,0); },
+  moreGo:id=>{ closeModal(); goTab(id); },
+  tab:id=>goTab(id),
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
