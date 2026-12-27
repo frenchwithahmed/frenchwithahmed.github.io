@@ -950,7 +950,7 @@ const extOf = n => ((n||'').split('.').pop()||'bin').toLowerCase().replace(/[^a-
 
 const configured = !SUPABASE_URL.includes('PASTE') && !SUPABASE_KEY.includes('PASTE');
 let sb = null;
-const ROUTE_TABS = ['home','files','videos','podcast','quizzes','links','games','vocab','grammar','track','people','mine'];
+const ROUTE_TABS = ['home','files','videos','podcast','quizzes','links','games','vocab','grammar','delf','placement','dictee','booking','live','track','people','mine'];
 const routeFromHash = () => { const m = location.hash.match(/^#\/?([a-z]+)$/); return m && ROUTE_TABS.includes(m[1]) ? m[1] : null; };
 const storedRoute = () => { try{ const t = localStorage.getItem('fo_tab'); return ROUTE_TABS.includes(t) ? t : null; }catch(e){ return null; } };
 let state = { tab:routeFromHash() || storedRoute() || 'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
@@ -1079,7 +1079,7 @@ async function loadAll(){
 setInterval(async () => { if(qs && qs.active) return; await resolveSigned(); if(!document.querySelector('#modal .ov')) render(); }, 90*60*1000);
 
 /* ============ الواجهة العامة ============ */
-const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','headphones','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد']];
+const TABS = [['home','home','الرئيسية'],['files','book','الدروس'],['videos','video','الفيديوهات'],['podcast','headphones','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['delf','award','DELF'],['placement','target','تحديد المستوى'],['dictee','pen','الإملاء'],['booking','calendar','الحجز'],['live','mic','حصة مباشرة']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 function renderShell(){
@@ -1271,6 +1271,30 @@ function render(){
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}</div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>i.kind==='video');
   if(((state.tab==='people' || state.tab==='track') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))){ state.tab = 'home'; syncRoute('home', true); }
+
+  const sectionList = (key, icon, title, fr, desc, rx, emptyTitle) => {
+    const list = [...links.filter(x=>rx.test((x.title||'')+' '+(x.cat||'')+' '+(x.description||''))),
+                  ...quizzes.filter(x=>rx.test((x.title||'')+' '+(x.description||''))),
+                  ...files.filter(x=>rx.test((x.title||'')+' '+(x.cat||'')+' '+(x.description||'')))].filter(match);
+    v.innerHTML = err + `<div class="fo-hero calm"><h2>${I(icon)} ${title} <small>${fr}</small></h2><p>${desc}</p><div class="fo-chips"><span>${list.length} عنصر</span></div></div>
+      ${filterBar('')}
+      ${list.length?`<div class="grid">${list.map(x=>x.questions?quizCard(x):x.kind?fileCard(x):linkCard(x)).join('')}</div>`:emptyBox(icon,'c-blue',emptyTitle,'سيضيف المدرس المحتوى هنا قريباً.')}`;
+  };
+  if(state.tab==='delf') return sectionList('delf','award','DELF','Diplôme de français','تدريبات وملخصات DELF A1 وA2 بأسلوب الامتحان الرسمي.',/delf/i,'لا توجد عناصر DELF مطابقة');
+  if(state.tab==='placement') return sectionList('placement','target','تحديد المستوى','Test de niveau','اختبر مستواك واعرف من أين تبدأ رحلتك في الفرنسية.',/placement|تحديد المستوى|test de niveau|مستواك/i,'لا يوجد اختبار تحديد مستوى بعد');
+  if(state.tab==='dictee') return sectionList('dictee','pen','الإملاء','Dictée','اسمع واكتب: تدريبات إملاء وتسميع كلمات لكل المستويات.',/dictée|dictee|إملاء|تسميع/i,'لا توجد تدريبات إملاء مطابقة');
+  if(state.tab==='booking'){
+    v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('calendar')} الحجز <small>Réservation</small></h2><p>احجز حصتك الخاصة مع مسيو أحمد. الاتفاق على عدد الحصص والمواعيد والدفع يتم على واتساب مباشرة.</p><div class="fo-chips"><span>حصص فردية أونلاين</span><span>الاتفاق واتساب</span></div></div>
+      <div class="grid"><div class="card"><div class="top"><div class="ico c-blue">${I('message')}</div><span class="lv">WhatsApp</span></div><h3>احجز على واتساب</h3><p>ابعت اسمك ومستواك والمواعيد المناسبة ليك، وهنرد عليك بالتأكيد.</p><div class="acts"><a class="btn ok" href="https://wa.me/966574938151" target="_blank" rel="noopener noreferrer">${I('send','s')} مراسلة واتساب</a></div></div>
+      <div class="card"><div class="top"><div class="ico c-blue">${I('target')}</div><span class="lv">A1–C2</span></div><h3>مش عارف مستواك؟</h3><p>ابدأ باختبار تحديد المستوى وبعدين احجز الحصة المناسبة ليك.</p><div class="acts"><button class="btn" data-a="tab" data-id="placement">${I('play','s')} تحديد المستوى</button></div></div></div>`;
+    return;
+  }
+  if(state.tab==='live'){
+    v.innerHTML = err + `<div class="fo-hero calm"><h2>${I('mic')} حصة مباشرة <small>Classe en direct</small></h2><p>ادخل حصتك المباشرة مع مسيو أحمد من هنا. الطالب لا يحتاج حساباً، الاسم وكلمة المرور فقط.</p><div class="fo-chips"><span>Zoho Meeting</span><span>حصة مسجلة BigBlueButton</span></div></div>
+      <div class="grid"><div class="card"><div class="top"><div class="ico c-blue">${I('video')}</div><span class="lv">Zoho</span></div><h3>الحصة المباشرة العادية</h3><p>Meeting ID: 1026415945<br>Passcode: ywDpBE</p><div class="acts"><a class="btn ok" href="https://meet.zoho.com/aorc-hto-ekn" target="_blank" rel="noopener noreferrer">${I('play','s')} دخول الحصة</a></div></div>
+      <div class="card"><div class="top"><div class="ico c-blue">${I('headphones')}</div><span class="lv">تسجيل</span></div><h3>الحصة المسجلة</h3><p>غرفة BigBlueButton بتسجيل تلقائي، ادخل باسمك فقط وانتظر قبول المدرس.</p><div class="acts"><a class="btn" href="https://biggerbluebutton.com/rooms/K3zV5IotMCf27mwBGwzdm7J3JeEbOS7Rde8TPCcFXS2pMibbBG" target="_blank" rel="noopener noreferrer">${I('play','s')} دخول الغرفة المسجلة</a></div></div></div>`;
+    return;
+  }
   if(state.tab==='games') return renderGames(v);
   if(state.tab==='vocab') return renderVocab(v);
   if(state.tab==='grammar') return renderGrammar(v);
@@ -4765,7 +4789,7 @@ document.addEventListener('input', e=>{
 
 
 /* ===== تبديل اللغة عربي/English — زر ظاهر في الترويسة على كل الأجهزة ===== */
-const FO_DICT = {'الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','البودكاست':'Podcast','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','المتابعة':'Tracking','الصفوف والطلاب':'Classes & Students','نتائجي':'My results','المزيد':'More','خروج':'Sign out','تسجيل الدخول':'Sign in','الدروس والملفات':'Lessons & files','روابط مفيدة':'Useful links','المواعيد القادمة':'Upcoming','أحدث الدروس والفيديوهات':'Latest lessons & videos','أحدث الاختبارات':'Latest quizzes','عرض الكل':'View all','كل المستويات':'All levels','كل الصفوف':'All classes','عام فقط':'Public only','ابحث بالعنوان...':'Search by title...','رفع ملف':'Upload file','إضافة فيديو':'Add video','إنشاء اختبار':'Create quiz','إضافة واجب':'Add homework','إضافة رابط':'Add link','إضافة حلقة':'Add episode','عرض':'View','تحميل':'Download','حذف':'Delete','فتح الموقع':'Open site','فتح الرابط':'Open link','ابدأ الاختبار':'Start quiz','النتائج':'Results','تسليم الإجابة':'Submit answer','التسليمات':'Submissions','ملف ودرس':'lessons & files','فيديو':'videos','اختبار':'quizzes','واجب':'homework','رابط مفيد':'useful links','حلقة بودكاست':'podcast episodes','لعبة تفاعلية':'interactive games','قسم مفردات':'vocabulary sections','درس قواعد':'grammar lessons','تعلّم الفرنسية':'Learn French','خطوة بخطوة':'step by step','تصفّح الدروس':'Browse lessons','ابدأ اختباراً':'Start a quiz','الصفوف':'Classes','الطلاب':'Students','إضافة صف':'Add class','إضافة طالب':'Add student','عدة طلاب':'Bulk students','لوحة كل صف':'Class dashboards','متابعة الطلاب':'Student tracking','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Teacher mode on — add, delete and follow results & submissions','إضافة محتوى تجريبي':'Add sample content'};
+const FO_DICT = {'الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','البودكاست':'Podcast','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','المتابعة':'Tracking','الصفوف والطلاب':'Classes & Students','نتائجي':'My results','المزيد':'More','خروج':'Sign out','تسجيل الدخول':'Sign in','الدروس والملفات':'Lessons & files','روابط مفيدة':'Useful links','المواعيد القادمة':'Upcoming','أحدث الدروس والفيديوهات':'Latest lessons & videos','أحدث الاختبارات':'Latest quizzes','عرض الكل':'View all','كل المستويات':'All levels','كل الصفوف':'All classes','عام فقط':'Public only','ابحث بالعنوان...':'Search by title...','رفع ملف':'Upload file','إضافة فيديو':'Add video','إنشاء اختبار':'Create quiz','إضافة واجب':'Add homework','إضافة رابط':'Add link','إضافة حلقة':'Add episode','عرض':'View','تحميل':'Download','حذف':'Delete','فتح الموقع':'Open site','فتح الرابط':'Open link','ابدأ الاختبار':'Start quiz','النتائج':'Results','تسليم الإجابة':'Submit answer','التسليمات':'Submissions','ملف ودرس':'lessons & files','فيديو':'videos','اختبار':'quizzes','واجب':'homework','رابط مفيد':'useful links','حلقة بودكاست':'podcast episodes','لعبة تفاعلية':'interactive games','قسم مفردات':'vocabulary sections','درس قواعد':'grammar lessons','تعلّم الفرنسية':'Learn French','خطوة بخطوة':'step by step','تصفّح الدروس':'Browse lessons','ابدأ اختباراً':'Start a quiz','الصفوف':'Classes','الطلاب':'Students','إضافة صف':'Add class','إضافة طالب':'Add student','عدة طلاب':'Bulk students','لوحة كل صف':'Class dashboards','متابعة الطلاب':'Student tracking','وضع المدرس مفعّل — يمكنك الإضافة والحذف ومتابعة النتائج والتسليمات':'Teacher mode on — add, delete and follow results & submissions','إضافة محتوى تجريبي':'Add sample content','تحديد المستوى':'Placement','الإملاء':'Dictation','الحجز':'Booking','حصة مباشرة':'Live class'};
 let foLang = 'ar'; try{ foLang = localStorage.getItem('fo_lang') === 'en' ? 'en' : 'ar'; }catch(e){}
 function foApplyLang(){
   document.documentElement.lang = foLang;
