@@ -2451,7 +2451,14 @@ async function bellLoad(){
     bell.noRpc ? Promise.resolve({ data:[], error:null }) : sb.rpc('unknown_accounts')
   ]);
   if(u.error) bell.noRpc = true;
-  const nm = id => ((students.find(x=>x.id===id)||{}).full_name) || '';
+  // أسماء الطلاب: قائمة students قد لا تكون حُمّلت بعد عند بدء الجرس، فنجلب الأسماء الناقصة مباشرة
+  const nameMap = new Map(students.map(x => [x.id, x.full_name]));
+  const needIds = [...new Set([...(r.data||[]), ...(s.data||[]), ...(g.data||[])].map(x => x.student_id).filter(id => id && !nameMap.get(id)))];
+  if(needIds.length){
+    const p = await sb.from('profiles').select('id,full_name').in('id', needIds);
+    (p.data||[]).forEach(x => { if(x.full_name) nameMap.set(x.id, x.full_name); });
+  }
+  const nm = id => nameMap.get(id) || '';
   const items = [];
   const dis = new Set(bellDismissed());
   (Array.isArray(u.data) ? u.data : []).forEach(a => {
@@ -3099,7 +3106,7 @@ async function gSaveScore(){
   const total = G.qs.length, correct = Math.max(0, Math.min(G.ok, total)); if(!total) return;
   G.saved = true;   // يمنع الإرسال المزدوج أثناء الطلب
   try{
-    const r = await sb.from('game_scores').insert({ game:G.game, level:G.level, correct, total });
+    const r = await sb.from('game_scores').insert({ student_id: state.me.student.id, game:G.game, level:G.level, correct, total });
     if(r.error) throw r.error;
   }catch(e){
     G.saved = false;   // لم يُحفظ فعلاً
