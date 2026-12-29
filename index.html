@@ -1200,6 +1200,27 @@ h2.st>span:first-child>.foic{margin:0}
 .grtitle.withic{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;width:100%;border-bottom:0;padding-bottom:0}.grtitle.withic>.foic{grid-row:1 / span 2}
 .gli .foic{width:42px;height:42px;border-radius:13px}.gli .foic svg{width:23px;height:23px}
 @media(max-width:560px){.gli .foic{width:38px;height:38px}}
+
+.ta-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 0 6px;scrollbar-width:thin}
+.ta-tabs button{flex:0 0 auto;border:1px solid #e2dccb;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:#0B1F3A}
+.ta-tabs button.on{background:#0B1F3A;color:#fff;border-color:#0B1F3A}
+.ta-f{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;align-items:center}
+.ta-f .in{flex:1 1 150px;min-width:0}
+.ta-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.ta-two{grid-template-columns:1fr}}
+.talist{list-style:none;margin:0;padding:0}.talist li{padding:8px 0;border-bottom:1px solid #eee8da;cursor:pointer;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.talist li:last-child{border:0}
+.tbr{display:grid;grid-template-columns:minmax(80px,34%) 1fr 58px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.tbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbt{height:10px;border-radius:6px;background:#eee8da;overflow:hidden;display:block}
+.tbt i{display:block;height:100%;border-radius:6px;background:#1e9e5a}.tbt i.m{background:#e8890c}.tbt i.l{background:#d6334a}.tbt i.n{background:#0B1F3A}
+.tbr b{text-align:end;font-size:13px}
+.tcols{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px;border-bottom:1px solid #e2dccb}
+.tc{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.tcs{width:100%;max-width:26px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.tcs i,.tlg i{display:block}.tcs .s0,.tlg .s0{background:#0B1F3A}.tcs .s1,.tlg .s1{background:#B8893B}.tcs .s2,.tlg .s2{background:#4f9d8f}
+.tcx{display:flex;gap:3px;font-size:10px;color:#6b7280;margin-top:3px}.tcx span{flex:1 1 0;text-align:center;overflow:hidden;white-space:nowrap}
+#taBody td{white-space:nowrap}#taBody td:first-child{white-space:normal;min-width:130px}#taBody td .tag{white-space:nowrap}
+.tlg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0 2px}.tlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
 </style>
 </head>
 <body>
@@ -1253,7 +1274,7 @@ h2.st>span:first-child>.foic{margin:0}
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · v2026.12.29-p78</div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.29-p80</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1467,6 +1488,7 @@ async function loadAll0(){
   state.err = bad ? 'تعذر تحميل البيانات: ' + errMsg(bad.error) + (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? ' — تأكد من تشغيل سكربت التحديث (v2 ثم v3) في Supabase.' : '') : '';
   items = a.data||[]; quizzes = b.data||[]; assignments = c.data||[]; links = d.data||[];
   classes = e.data||[]; students = f.data||[];
+  normAllQuizzes();
   await refreshCounts();
   await resolveSigned();
   await loadGameItems();
@@ -2241,7 +2263,77 @@ function syncQType(div){
   const ex = div.querySelector('.qexp'); if(ex) ex.placeholder = ty === 'essay' ? 'الإجابة النموذجية أو معايير التصحيح (تظهر للطالب بعد التصحيح) — اختياري' : 'شرح الإجابة (يظهر للطالب بعد التسليم) — اختياري';
 }
 document.addEventListener('change', e => { if(e.target && e.target.classList && e.target.classList.contains('qtype')) syncQType(e.target.closest('.qb')); });
-function passDef(z, pid){ for(const q of z.questions){ if(q.passage && q.passage.id === pid) return q.passage; } return null; }
+
+/* ===== تطبيع قطع القراءة (عرض فقط — لا يغيّر قاعدة البيانات) ===== */
+const PASS_WARN = [];
+function _pS(v){ return (v === undefined || v === null || typeof v === 'object') ? '' : String(v).trim(); }
+function _pDef(o, idHint){
+  if(o === undefined || o === null) return null;
+  if(typeof o === 'string'){ const t = o.replace(/\r\n/g, '\n').trim(); return t ? { id:idHint || '', text:t } : null; }
+  if(typeof o !== 'object' || Array.isArray(o)) return null;
+  const tx = [o.text, o.texte, o.content, o.body, o.passage_text, o.passage, o.document, o.contenu].find(v => typeof v === 'string' && v.trim());
+  const id = _pS(o.id) || _pS(o.passage_id) || _pS(o.passageId) || _pS(o.document_id) || _pS(o.ref) || _pS(o.key) || _pS(idHint);
+  const d = { id, text: tx ? tx.replace(/\r\n/g, '\n').trim() : '' };
+  const ti = _pS(o.title) || _pS(o.titre), se = _pS(o.section);
+  if(ti) d.title = ti; if(se) d.section = se;
+  return d;
+}
+function _pList(v){
+  const out = [];
+  if(Array.isArray(v)) v.forEach(x => { const d = _pDef(x); if(d) out.push(d); });
+  else if(v && typeof v === 'object') Object.keys(v).forEach(k => { const d = _pDef(v[k], k); if(d){ if(!d.id) d.id = k; out.push(d); } });
+  return out;
+}
+function normQuiz(z){
+  if(!z || z._pn) return z;
+  try{
+    let qs = z.questions, extra = [];
+    if(typeof qs === 'string'){ try{ qs = JSON.parse(qs); }catch(e){ qs = []; } }
+    if(qs && !Array.isArray(qs) && typeof qs === 'object'){
+      ['passages','documents','texts'].forEach(k => { if(qs[k]) extra = extra.concat(_pList(qs[k])); });
+      qs = Array.isArray(qs.questions) ? qs.questions : [];
+    }
+    if(!Array.isArray(qs)) return z;
+    ['passages','documents','texts'].forEach(k => { if(z[k]) extra = extra.concat(_pList(z[k])); });
+    const defs = {};
+    extra.forEach(d => { if(d.id && d.text && !defs[d.id]) defs[d.id] = d; });
+    let auto = 0;
+    qs.forEach((q, i) => {
+      if(!q || typeof q !== 'object') return;
+      let ref = _pS(q.pid) || _pS(q.passage_id) || _pS(q.passageId) || _pS(q.document_id) || _pS(q.ref);
+      let d = null;
+      if(q.passage !== undefined && q.passage !== null && (typeof q.passage === 'object' || (typeof q.passage === 'string' && (ref || q.passage.length > 60)))) d = _pDef(q.passage, ref);
+      else if(ref){ const t = [q.passage_text, q.document].find(v => typeof v === 'string' && v.trim()); if(t) d = _pDef(t, ref); else if(q.text && q.q) d = _pDef(q.text, ref); }
+      else{ const t = [q.passage_text, q.document].find(v => typeof v === 'string' && v.trim()); if(t) d = _pDef(t, ''); }
+      if(d && !ref) ref = d.id || '';
+      if(d && !ref){
+        const same = Object.keys(defs).find(k => defs[k].text === d.text);
+        ref = same || ('auto' + (++auto));
+      }
+      if(d){ d.id = ref; if(d.text && !defs[ref]) defs[ref] = d; }
+      if(ref) q.pid = ref;
+      ['passage_id','passageId','document_id','ref','passage_text','document'].forEach(k => { if(k in q) delete q[k]; });
+      if(typeof q.passage === 'string') delete q.passage;
+    });
+    const seen = {};
+    qs.forEach(q => {
+      if(!q || !q.pid) return;
+      if(seen[q.pid]) return; seen[q.pid] = 1;
+      const own = (q.passage && typeof q.passage === 'object' && String(q.passage.text || '').trim()) ? q.passage : null;
+      const has = qs.some(x => x && x.passage && typeof x.passage === 'object' && _pS(x.passage.id) === q.pid && String(x.passage.text || '').trim());
+      if(has){ if(own) q.passage.id = q.pid; return; }
+      const d = defs[q.pid];
+      if(d && d.text){ const p = { id:q.pid, text:d.text }; if(d.title) p.title = d.title; if(d.section) p.section = d.section; q.passage = p; }
+      else{ PASS_WARN.push((z.title || z.id) + ' — ' + q.pid); }
+    });
+    qs.forEach(q => { if(q && q.passage && typeof q.passage === 'object' && q.passage.id !== undefined) q.passage.id = String(q.passage.id).trim(); if(q && q.pid !== undefined) q.pid = String(q.pid).trim(); });
+    z.questions = qs;
+  }catch(e){ try{ console.warn('normQuiz', e); }catch(_){} }
+  try{ Object.defineProperty(z, '_pn', { value:1, enumerable:false, writable:true }); }catch(e){ z._pn = 1; }
+  return z;
+}
+function normAllQuizzes(){ quizzes.forEach(normQuiz); if(state.teacher && PASS_WARN.length && !normAllQuizzes._w){ normAllQuizzes._w = 1; setTimeout(() => toast('تنبيه: ' + PASS_WARN.length + ' ربط قطعة بلا نص (راجع الامتحانات: ' + PASS_WARN.slice(0,3).join('، ') + ')', 'err'), 1200); } }
+function passDef(z, pid){ normQuiz(z); pid = String(pid); for(const q of z.questions){ if(q.passage && typeof q.passage === 'object' && String(q.passage.id) === pid && String(q.passage.text || '').trim()) return q.passage; } return null; }
 function passBox(p){
   if(!p) return '';
   const paras = String(p.text || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -2249,11 +2341,12 @@ function passBox(p){
   return `${p.section ? `<div class="psec" dir="auto">${esc(p.section)}</div>` : ''}<div class="pass"><h5 dir="ltr">${I('file','s')} <span>Lisez bien ce document</span>${p.title ? ` — <b dir="auto">${esc(p.title)}</b>` : ''}</h5><div class="pt" dir="auto" lang="fr">${body}</div></div>`;
 }
 function qGroupsHTML(z, one){
+  normQuiz(z);
   let out = '', open = false;
   z.questions.forEach((q, i) => {
     const prev = i ? z.questions[i-1].pid : undefined;
     if(open && q.pid !== prev){ out += '</div>'; open = false; }
-    if(q.pid && q.pid !== prev){ out += '<div class="pgrp">' + passBox(passDef(z, q.pid)); open = true; }
+    if(q.pid && q.pid !== prev){ const pd = passDef(z, q.pid); if(pd){ out += '<div class="pgrp">' + passBox(pd); open = true; } }
     out += one(q, i);
   });
   if(open) out += '</div>';
@@ -2334,7 +2427,7 @@ function quizForm(fresh, E){
       <button class="btn lg" id="savebtn" type="button" data-a="saveQuiz" ${E ? `data-id="${E.z.id}"` : ''}>${E ? 'حفظ التعديلات' : 'حفظ الاختبار'}</button>
     </div>`, true, true);
   if(E){
-    const z = E.z, k = E.keys || {};
+    const z = normQuiz(E.z), k = E.keys || {};
     $('#z_title').value = z.title || ''; $('#z_level').value = z.level || ''; $('#z_desc').value = z.description || '';
     if($('#z_cls')) $('#z_cls').value = z.class_id || '';
     $('#z_ext').value = z.ext_url || ''; $('#z_time').value = z.time_limit_min || '';
@@ -2346,6 +2439,7 @@ function quizForm(fresh, E){
       addQBlock({ nop: !q.pid && seenP, q:q.q, options:q.options || [], correct:(k.answers || [])[i] ?? 0, explain:(k.explanations || [])[i] || '', image:'', type:q.type || '', pts:q.pts });
       prevPid = q.pid || null;
       const b = document.querySelector('#qlist .qb:last-child');
+      if(q.type !== 'essay' && q.pts) b.dataset.keeppts = q.pts;
       if(q.img){ b.dataset.keepimg = q.img; const u = b.querySelector('.qimgurl'); u.placeholder = 'الصورة الحالية محفوظة — اكتب رابطاً جديداً لاستبدالها'; }
     });
   } else {
@@ -2392,7 +2486,7 @@ async function saveQuiz(editId){
       imgUrl = imgRaw.startsWith('data:image/') ? imgRaw : normUrl(imgRaw);
       if(!imgUrl){ toast('رابط الصورة غير صحيح في السؤال: '+q,'err'); return; }
     }
-    qsx.push({ q, options, correct: isEs ? -1 : map[correctRaw], explain, imgFile, imgUrl, type: isEs ? 'essay' : '', pts: isEs ? Math.min(100, Math.max(1, parseInt(b.querySelector('.qpts').value,10) || 5)) : 0, pk });
+    qsx.push({ q, options, correct: isEs ? -1 : map[correctRaw], explain, imgFile, imgUrl, keeppts: isEs ? 0 : (parseInt(b.dataset.keeppts, 10) || 0), type: isEs ? 'essay' : '', pts: isEs ? Math.min(100, Math.max(1, parseInt(b.querySelector('.qpts').value,10) || 5)) : 0, pk });
   }
   if(!qsx.length){ toast('أضف سؤالاً واحداً على الأقل','err'); return; }
   { const force = QA.ok; QA.ok = false; const wa = force ? [] : qzAudit(qsx); if(wa.length){ qzAuditShow(wa, editId); return; } }
@@ -2420,7 +2514,7 @@ async function saveQuiz(editId){
       let img = x.imgUrl;
       if(x.imgFile) img = await up(x.imgFile, 'qimg');
       const o = { q:x.q, options:x.options }; if(img) o.img = img;
-      if(x.type === 'essay'){ o.type = 'essay'; o.pts = x.pts; }
+      if(x.type === 'essay'){ o.type = 'essay'; o.pts = x.pts; } else if(x.keeppts){ o.pts = x.keeppts; }
       if(x.pk){ o.pid = pidMap[x.pk]; if(!pdone[x.pk]){ const d = pdefs[x.pk-1]; o.passage = { id:o.pid, text:d.text }; if(d.title) o.passage.title = d.title; if(d.section) o.passage.section = d.section; pdone[x.pk] = 1; } }
       questions.push(o);
     }
@@ -2437,14 +2531,14 @@ async function saveQuiz(editId){
       if(up1.error) throw up1.error;
       const up2 = await sb.from('quiz_keys').update({ answers: qsx.map(x=>x.correct), explanations: qsx.map(x=>x.explain || '') }).eq('quiz_id', editId);
       if(up2.error) throw new Error('حُفظ الاختبار لكن تعذر تحديث الإجابات الصحيحة، اضغط حفظ مرة أخرى: ' + errMsg(up2.error));
-      const ix = quizzes.findIndex(x=>x.id===editId); if(ix >= 0) quizzes[ix] = up1.data;
+      const ix = quizzes.findIndex(x=>x.id===editId); if(ix >= 0) quizzes[ix] = normQuiz(up1.data);
       closeModal(); render(); toast('تم حفظ التعديلات','ok'); return;
     }
     const ins = await sb.from('quizzes').insert(rowQ).select().single();
     if(ins.error) throw ins.error;
     const key = await sb.from('quiz_keys').insert({ quiz_id: ins.data.id, answers: qsx.map(x=>x.correct), explanations: qsx.map(x=>x.explain || '') });
     if(key.error){ await sb.from('quizzes').delete().eq('id', ins.data.id); throw key.error; }
-    quizzes.unshift(ins.data); closeModal(); render(); toast('تم حفظ الاختبار','ok');
+    quizzes.unshift(normQuiz(ins.data)); closeModal(); render(); toast('تم حفظ الاختبار','ok');
   }catch(err){
     if(uploaded.length) await rmMedia(uploaded);
     toast('تعذر حفظ الاختبار: ' + errMsg(err) + (/explanations|attach_path|ext_url/i.test(errMsg(err)) ? ' — شغّل سكربت التحديث v4 في Supabase' : (/max_attempts/i.test(errMsg(err)) ? ' — شغّل سكربت v13a في Supabase أولاً' : '')),'err');
@@ -3280,7 +3374,11 @@ function parseQuizJson(txt){
           pk = f + 1; pdefsIn[f].used = true;
         }else{
           const id = String(rf.v).trim();
-          if(pIdx[id] === undefined) perr.push('السؤال ' + i + ' يشير إلى النص «' + id + '» وهو غير موجود في قائمة passages');
+          if(pIdx[id] === undefined && id.length > 60 && /\s/.test(id)){
+            let f = pdefsIn.findIndex(p => p.text === id.replace(/\r\n/g, '\n'));
+            if(f < 0){ pdefsIn.push({ id:'inline_' + (pdefsIn.length+1), text:id.replace(/\r\n/g, '\n'), title:'', section:'', used:false }); f = pdefsIn.length - 1; }
+            pk = f + 1; pdefsIn[f].used = true;
+          } else if(pIdx[id] === undefined) perr.push('السؤال ' + i + ' يشير إلى النص «' + id + '» وهو غير موجود في قائمة passages');
           else{ pk = pIdx[id] + 1; pdefsIn[pIdx[id]].used = true; }
         }
       } }
@@ -3810,7 +3908,7 @@ async function loadTrack(){
 }
 async function renderTrack(v, err){
   v.innerHTML = err + skel();
-  const e = await loadTrack();
+  const e = await loadTrack(); await trkProgLoad();
   if(state.tab !== 'track') return;
   if(e){ v.innerHTML = err + `<div class="errbox">تعذر تحميل بيانات المتابعة: ${esc(e)}</div>`; return; }
   drawTrack(v, err);
@@ -3892,7 +3990,7 @@ function trkSrsHtml(){
   return head + `<div class="card" style="padding:6px 14px;overflow-x:auto">${note}<table><tr><th>${lT('الكلمة', 'Mot', 'Word')}</th><th>${lT('المعنى', 'Sens', 'Meaning')}</th><th>${lT('المستوى', 'Niveau', 'Level')}</th><th>${lT('عدد الطلاب', 'Élèves', 'Students')}</th></tr>
     ${w.map(o => `<tr><td data-label="${esc(lT('الكلمة', 'Mot', 'Word'))}" lang="fr" dir="ltr">${esc(o.fr)}</td><td data-label="${esc(lT('المعنى', 'Sens', 'Meaning'))}" dir="auto">${esc(o.ar || '')}</td><td data-label="${esc(lT('المستوى', 'Niveau', 'Level'))}">${esc(o.level || '')}</td><td data-label="${esc(lT('عدد الطلاب', 'Élèves', 'Students'))}">${o.students}</td></tr>`).join('')}</table></div>` + btn;
 }
-function drawTrack(v, err){
+function drawTrackLegacy(v, err){
   if(state.tab !== 'track') return;
   const st = trkStats(), cname = id => (classes.find(c=>c.id===id)||{}).name || '—';
   const avgAll = st.rs.length ? Math.round(st.rs.reduce((n,r)=>n+st.pct(r),0)/st.rs.length) : null;
@@ -3946,8 +4044,6 @@ function trkOpen(id){
     <div class="tags"><span class="tag cls">${I('class','s')} ${esc((classes.find(c=>c.id===x.s.class_id)||{}).name||'بدون صف')}</span><span class="tag">${esc(x.s.login_id)}</span></div>
     <h2 class="st"><span>نتائج الاختبارات</span><small>${x.a.length}</small></h2>
     ${x.a.length ? `<div style="overflow-x:auto"><table><tr><th>الاختبار</th><th>الدرجة</th><th>النسبة</th><th>التاريخ</th></tr>${x.a.map(r=>`<tr><td dir="auto">${esc(qT(r.quiz_id))}</td><td>${r.score}/${r.total}</td><td><span class="tag ${r.total && r.score/r.total>=0.5?'ok':'bad'}">${r.total?Math.round(r.score/r.total*100):0}%</span></td><td>${fmtDT(r.created_at)}</td></tr>`).join('')}</table></div>` : '<p class="cap">لم يحلّ أي اختبار بعد.</p>'}
-    <h2 class="st"><span>الواجبات</span><small>${x.b.length}</small></h2>
-    ${x.b.length ? `<div style="overflow-x:auto"><table><tr><th>الواجب</th><th>التاريخ</th><th>الحالة</th></tr>${x.b.map(r=>`<tr><td dir="auto">${esc(aT(r.assignment_id))}</td><td>${fmtDT(r.created_at)}</td><td>${r.grade?`<span class="tag ok">${esc(r.grade)}</span>`:'<span class="tag warn">بانتظار التصحيح</span>'}</td></tr>`).join('')}</table></div>` : '<p class="cap">لم يسلّم أي واجب بعد.</p>'}
     <h2 class="st"><span>الألعاب</span><small>${x.g.length}</small></h2>
     ${x.g.length ? `<div style="overflow-x:auto"><table><tr><th>اللعبة</th><th>المستوى</th><th>النتيجة</th><th>التاريخ</th></tr>${x.g.slice(0,30).map(r=>`<tr><td>${esc((GAME_DATA[r.game]||{}).title||r.game)}</td><td>${esc(r.level)}</td><td>${r.correct}/${r.total}</td><td>${fmtDT(r.created_at)}</td></tr>`).join('')}</table></div>` : '<p class="cap">لم يلعب بعد.</p>'}
     <div id="trkprog"></div>
@@ -3955,6 +4051,245 @@ function trkOpen(id){
   if(!x.s.orphan) trkProgress(id);
 }
 document.addEventListener('change', e => { const el = e.target; if(el && el.dataset && el.dataset.a === 'trkCls'){ trk.cls = el.value; trk.wk = null; drawTrack($('#view'), ''); } });
+
+/* ===== المتابعة المتقدمة: صف واحد في المرة — قراءة فقط، لا تغيّر أي بيانات ===== */
+const TA = { tab:'over', per:'30', q:'', st:'all', sort:'avg', lv:'all', init:false };
+const TA_TABS = [['over','chart',['نظرة عامة','Vue d’ensemble','Overview']],['stu','users',['الطلاب','Élèves','Students']],['exam','quiz',['الامتحانات','Examens','Exams']],['game','sparkle',['الألعاب','Jeux','Games']],['voc','vocab',['المفردات','Vocabulaire','Vocabulary']],['gram','gram',['القواعد','Grammaire','Grammar']],['act','clock',['النشاط','Activité','Activity']]];
+const TA_ST = { none:['لم يبدأ','Pas commencé','Not started','warn'], inactive:['خامل أكثر من 14 يوماً','Inactif +14 j','Inactive 14d+','warn'], support:['يحتاج دعم','À soutenir','Needs support','bad'], top:['متفوّق','Excellent','Top','ok'], ok:['منتظم','Régulier','On track','ok'] };
+const taL = a => lT(a[0], a[1], a[2]);
+const taPct = n => n == null ? '—' : Math.round(n) + '%';
+const taCls = p => p == null ? 'n' : p < 50 ? 'l' : p < 70 ? 'm' : '';
+const taBar = (label, p, txt) => `<div class="tbr"><span class="tbl" dir="auto" title="${esc(label)}">${esc(label)}</span><span class="tbt"><i class="${taCls(p)}" style="width:${Math.max(0, Math.min(100, p || 0))}%"></i></span><b>${txt == null ? taPct(p) : txt}</b></div>`;
+const taCut = () => TA.per === 'all' ? 0 : Date.now() - Number(TA.per) * 864e5;
+const taGName = g => { const d = GAME_DATA[g]; return d ? lT(d.title, d.fr || d.title, d.fr || d.title) : g; };
+async function trkProgLoad(){
+  try{
+    let all = [], from = 0;
+    for(let i = 0; i < 20; i++){
+      const r = await sb.from('student_progress').select('student_id,kind,item,level,score,total,updated_at').order('updated_at', { ascending:false }).range(from, from + 999);
+      if(r.error) throw r.error; all = all.concat(r.data || []); if(!r.data || r.data.length < 1000) break; from += 1000;
+    }
+    trk.prog = all; trk.progOk = true;
+  }catch(e){ trk.prog = []; trk.progOk = false; }
+}
+function taModel(){
+  const st = trkStats(), cut = taCut(), inP = t => !cut || new Date(t).getTime() >= cut;
+  const ids = new Set(st.list.map(s => s.id)), pr = (trk.prog || []).filter(p => ids.has(p.student_id));
+  const rows = st.rows.map(r => {
+    const a = r.a.filter(x => inP(x.created_at)), g = r.g.filter(x => inP(x.created_at));
+    const p = pr.filter(x => x.student_id === r.s.id);
+    const voc = p.filter(x => x.kind === 'vocab' && progWordLevel(x.item)), gr = p.filter(x => x.kind === 'grammar' && progLesson(x.item));
+    const vc = { A1:0, A2:0, B1:0 }; voc.forEach(x => { vc[progWordLevel(x.item)]++; });
+    const pa = p.filter(x => inP(x.updated_at));
+    const avg = a.length ? a.reduce((n, x) => n + st.pct(x), 0) / a.length : null;
+    const gavg = g.length ? g.reduce((n, x) => n + (x.total ? x.correct / x.total * 100 : 0), 0) / g.length : null;
+    const gravg = gr.length ? gr.reduce((n, x) => n + (x.total ? x.score / x.total * 100 : 0), 0) / gr.length : null;
+    const last = [...r.a.map(x => x.created_at), ...r.g.map(x => x.created_at), ...p.map(x => x.updated_at)].filter(Boolean).sort().pop() || null;
+    const days = last ? (Date.now() - new Date(last).getTime()) / 864e5 : null;
+    const status = !last ? 'none' : days > 14 ? 'inactive' : (avg != null && avg < 50) ? 'support' : (avg != null && avg >= 85) ? 'top' : 'ok';
+    return { s:r.s, a, g, p, pa, voc, gr, vc, avg, gavg, gravg, last, days, status, actN:a.length + g.length + pa.length };
+  });
+  return { st, rows, pr, cut, inP, n:rows.length };
+}
+function taFiltered(m){
+  const q = TA.q.trim().toLowerCase();
+  let r = m.rows.filter(x => (!q || String(x.s.full_name).toLowerCase().includes(q)) && (TA.st === 'all' || x.status === TA.st));
+  const by = { avg:(x, y) => (x.avg == null) - (y.avg == null) || (x.avg || 0) - (y.avg || 0), name:(x, y) => String(x.s.full_name).localeCompare(String(y.s.full_name)), last:(x, y) => String(y.last || '').localeCompare(String(x.last || '')), act:(x, y) => y.actN - x.actN };
+  return r.sort(by[TA.sort] || by.avg);
+}
+const taStTag = s => { const t = TA_ST[s]; return `<span class="tag ${t[3]}">${esc(taL(t))}</span>`; };
+const taTile = (ic, col, n, l) => `<div class="tile static"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${esc(l)}</span></div></div>`;
+const taEmpty = t => `<div class="card" style="padding:14px"><p class="cap">${esc(t)}</p></div>`;
+const taTh = (...a) => '<tr>' + a.map(x => `<th>${esc(x)}</th>`).join('') + '</tr>';
+function taBuckets(m){
+  const per = TA.per, week = per === '90' || per === 'all', n = per === '7' ? 7 : per === '30' ? 30 : per === '90' ? 13 : 26, step = week ? 7 : 1;
+  const end = new Date(); end.setHours(0, 0, 0, 0); if(week) end.setDate(end.getDate() - ((end.getDay() + 6) % 7));
+  const arr = [];
+  for(let i = n - 1; i >= 0; i--){ const s = new Date(end); s.setDate(s.getDate() - i * step); const e = new Date(s); e.setDate(e.getDate() + step); arr.push({ st:s.getTime(), en:e.getTime(), v:[0, 0, 0], l:s.toLocaleDateString(LOC, { day:'numeric', month:'short' }), sl:(n <= 14 || i % Math.ceil(n / 7) === 0) ? (s.getDate() + '/' + (s.getMonth() + 1)) : '' }); }
+  const wd = [0, 0, 0, 0, 0, 0, 0];
+  const add = (t, k) => { const x = new Date(t).getTime(); const b = arr.find(b => x >= b.st && x < b.en); if(b) b.v[k]++; if(m.inP(t)) wd[new Date(t).getDay()]++; };
+  m.rows.forEach(r => { r.a.forEach(x => add(x.created_at, 0)); r.g.forEach(x => add(x.created_at, 1)); r.pa.forEach(x => add(x.updated_at, 2)); });
+  return { arr, wd };
+}
+function taCols(b){
+  const mx = Math.max(1, ...b.arr.map(x => x.v[0] + x.v[1] + x.v[2]));
+  const nm = [lT('اختبارات', 'Quiz', 'Quizzes'), lT('ألعاب', 'Jeux', 'Games'), lT('مفردات وقواعد', 'Vocabulaire et grammaire', 'Vocab & grammar')];
+  return `<div class="tcols" dir="ltr">${b.arr.map(x => { const t = x.v[0] + x.v[1] + x.v[2]; return `<div class="tc" title="${esc(x.l)}: ${t}"><div class="tcs" style="height:${t / mx * 100}%">${x.v.map((n, i) => n ? `<i class="s${i}" style="flex:${n}"></i>` : '').join('')}</div></div>`; }).join('')}</div>
+    <div class="tcx" dir="ltr">${b.arr.map(x => `<span>${x.sl}</span>`).join('')}</div>
+    <div class="tlg">${nm.map((t, i) => `<span><i class="s${i}"></i>${esc(t)}: ${b.arr.reduce((a, x) => a + x.v[i], 0)}</span>`).join('')}</div>`;
+}
+function taHead(){
+  const opts = classes.map(c => `<option value="${c.id}" ${trk.cls === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('') + `<option value="all" ${trk.cls === 'all' ? 'selected' : ''}>${esc(lT('كل الصفوف', 'Toutes les classes', 'All classes'))}</option><option value="none" ${trk.cls === 'none' ? 'selected' : ''}>${esc(lT('بدون صف', 'Sans classe', 'No class'))}</option>`;
+  const pers = [['7', ['آخر 7 أيام', '7 derniers jours', 'Last 7 days']], ['30', ['آخر 30 يوماً', '30 derniers jours', 'Last 30 days']], ['90', ['آخر 90 يوماً', '90 derniers jours', 'Last 90 days']], ['all', ['كل الفترة', 'Toute la période', 'All time']]];
+  return `<h2 class="st"><span>${I('chart')} ${esc(lT('متابعة الطلاب', 'Suivi des élèves', 'Student tracking'))}</span><small id="taCount"></small></h2>
+    <div class="ta-f"><select class="in" data-ta="cls" aria-label="${esc(lT('الصف', 'Classe', 'Class'))}">${opts}</select>
+      <select class="in" data-ta="per" aria-label="${esc(lT('الفترة', 'Période', 'Period'))}">${pers.map(p => `<option value="${p[0]}" ${TA.per === p[0] ? 'selected' : ''}>${esc(taL(p[1]))}</option>`).join('')}</select>
+      <button class="btn sec" data-a="trkRefresh">${esc(lT('تحديث', 'Actualiser', 'Refresh'))}</button>
+      <button class="btn" data-a="taExport">${I('download', 's')} ${esc(lT('تصدير CSV', 'Exporter CSV', 'Export CSV'))}</button></div>
+    <div class="ta-tabs" role="tablist">${TA_TABS.map(t => `<button type="button" role="tab" class="${TA.tab === t[0] ? 'on' : ''}" data-a="taTab" data-id="${t[0]}">${I(t[1], 's')} ${esc(taL(t[2]))}</button>`).join('')}</div>
+    <div id="taBody"></div>`;
+}
+function drawTrack(v, err){
+  if(state.tab !== 'track') return;
+  if(!TA.init){ TA.init = true; if(trk.cls === 'all' && classes.length) trk.cls = classes[0].id; }
+  v.innerHTML = (err || '') + taHead();
+  taBody();
+}
+function taBody(){
+  const box = document.getElementById('taBody'); if(!box || !trk.data) return;
+  const m = taModel(); TA.m = m;
+  const cn = document.getElementById('taCount'); if(cn) cn.textContent = m.n;
+  const f = { over:taOver, stu:taStu, exam:taExam, game:taGame, voc:taVoc, gram:taGram, act:taAct }[TA.tab] || taOver;
+  box.innerHTML = f(m) + `<div class="infobox" style="margin-top:18px">${esc(lT('المتابعة للقراءة فقط ولا تغيّر أي بيانات. تُحسب من نتائج الاختبارات والألعاب وتقدّم المفردات والقواعد. الأرقام تتبع الصف والفترة المحددين.', 'Le suivi est en lecture seule et ne modifie aucune donnée. Il est calculé à partir des quiz, des jeux et de la progression en vocabulaire et grammaire, selon la classe et la période choisies.', 'Tracking is read-only and changes no data. It is computed from quizzes, games and vocabulary/grammar progress for the selected class and period.'))}${trk.progOk === false ? ' ' + esc(lT('تعذّر تحميل تقدّم المفردات والقواعد.', 'Impossible de charger la progression.', 'Could not load vocabulary/grammar progress.')) : ''}</div>`;
+}
+function taRowsTable(rows, cols){ // cols: [labelArr, fn]
+  return `<div class="card" style="padding:6px 14px;overflow-x:auto"><table>${taTh(...cols.map(c => taL(c[0])))}${rows.map(r => `<tr class="rowopen" data-a="trkOpen" data-id="${r.s.id}">${cols.map(c => `<td data-label="${esc(taL(c[0]))}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function taOver(m){
+  const R = m.rows, act7 = R.filter(x => x.days != null && x.days <= 7).length, inact = R.filter(x => x.status === 'inactive' || x.status === 'none').length;
+  const att = R.reduce((n, x) => n + x.a.length, 0), gr = R.reduce((n, x) => n + x.g.length, 0);
+  const all = R.flatMap(x => x.a), avg = all.length ? all.reduce((n, x) => n + m.st.pct(x), 0) / all.length : null;
+  const tv = Object.values(VOC).reduce((n, L) => n + L.reduce((k, c) => k + c.w.length, 0), 0), tg = Object.values(GR).reduce((n, L) => n + L.length, 0);
+  const vk = R.length ? R.reduce((n, x) => n + x.voc.length, 0) / R.length : 0, gk = R.length ? R.reduce((n, x) => n + x.gr.length, 0) / R.length : 0;
+  const tiles = [['users', 'c-blue', R.length, lT('طالب', 'élèves', 'students')], ['clock', 'c-teal', act7, lT('نشطون آخر 7 أيام', 'actifs sur 7 jours', 'active in 7 days')], ['quiz', 'c-green', att, lT('محاولة اختبار', 'tentatives de quiz', 'quiz attempts')], ['chart', 'c-purple', taPct(avg), lT('متوسط الدرجات', 'moyenne', 'average score')], ['sparkle', 'c-orange', gr, lT('جولة لعب', 'parties de jeu', 'game rounds')], ['vocab', 'c-blue', Math.round(vk), lT('كلمة معروفة للطالب (متوسط)', 'mots connus par élève (moy.)', 'known words per student (avg)')], ['gram', 'c-green', Math.round(gk) + '/' + tg, lT('دروس قواعد منجزة (متوسط)', 'leçons de grammaire (moy.)', 'grammar lessons (avg)')], ['clock', 'c-orange', inact, lT('خامل أو لم يبدأ', 'inactifs ou non commencés', 'inactive or not started')]];
+  const bands = [[lT('متفوّق 85%+', 'Excellent 85%+', 'Top 85%+'), x => x.avg != null && x.avg >= 85, ''], [lT('جيد 60–84%', 'Bien 60–84 %', 'Good 60–84%'), x => x.avg != null && x.avg >= 60 && x.avg < 85, 'm'], [lT('يحتاج دعم أقل من 60%', 'À soutenir < 60 %', 'Needs support <60%'), x => x.avg != null && x.avg < 60, 'l'], [lT('بلا اختبار', 'Sans quiz', 'No quiz'), x => x.avg == null, 'n']];
+  const need = R.filter(x => x.status === 'support' || x.status === 'inactive' || x.status === 'none').sort((a, b) => (a.avg == null) - (b.avg == null) || (a.avg || 0) - (b.avg || 0)).slice(0, 6);
+  const top = R.filter(x => x.avg != null).sort((a, b) => b.avg - a.avg).slice(0, 5);
+  const li = (x, extra) => `<li class="rowopen" data-a="trkOpen" data-id="${x.s.id}"><b dir="auto">${esc(x.s.full_name)}</b> ${extra}</li>`;
+  if(!R.length) return taEmpty(lT('لا يوجد طلاب في هذا الاختيار', 'Aucun élève dans cette sélection', 'No students in this selection'));
+  return `<div class="tiles">${tiles.map(t => taTile(...t)).join('')}</div>
+    <h2 class="st"><span>${I('clock')} ${esc(lT('النشاط عبر الزمن', 'Activité dans le temps', 'Activity over time'))}</span></h2><div class="card" style="padding:12px 14px">${taCols(taBuckets(m))}</div>
+    <h2 class="st"><span>${I('chart')} ${esc(lT('توزيع مستوى الطلاب (اختبارات)', 'Répartition des niveaux (quiz)', 'Student level distribution (quizzes)'))}</span></h2>
+    <div class="card" style="padding:10px 14px">${bands.map(b => { const n = R.filter(b[1]).length; return `<div class="tbr"><span class="tbl">${esc(b[0])}</span><span class="tbt"><i class="${b[2] === '' ? '' : b[2]}" style="width:${n / R.length * 100}%"></i></span><b>${n}</b></div>`; }).join('')}</div>
+    <div class="ta-two"><div><h2 class="st"><span>${esc(lT('يحتاجون متابعة', 'À suivre', 'Need attention'))}</span></h2><div class="card" style="padding:8px 14px">${need.length ? `<ul class="talist">${need.map(x => li(x, taStTag(x.status) + (x.avg != null ? ' ' + taPct(x.avg) : ''))).join('')}</ul>` : `<p class="cap">${esc(lT('لا أحد 👍', 'Personne', 'No one'))}</p>`}</div></div>
+    <div><h2 class="st"><span>${esc(lT('الأعلى درجات', 'Meilleurs résultats', 'Top scorers'))}</span></h2><div class="card" style="padding:8px 14px">${top.length ? `<ul class="talist">${top.map(x => li(x, `<span class="tag ok">${taPct(x.avg)}</span>`)).join('')}</ul>` : `<p class="cap">${esc(lT('لا نتائج بعد', 'Pas encore de résultats', 'No results yet'))}</p>`}</div></div></div>`;
+}
+function taStu(m){
+  const rows = taFiltered(m);
+  const stOpts = [['all', ['كل الحالات', 'Tous les statuts', 'All statuses']], ...Object.keys(TA_ST).map(k => [k, TA_ST[k]])].map(o => `<option value="${o[0]}" ${TA.st === o[0] ? 'selected' : ''}>${esc(taL(o[1]))}</option>`).join('');
+  const sorts = [['avg', ['الأضعف أولاً', 'Plus faibles d’abord', 'Weakest first']], ['name', ['الاسم', 'Nom', 'Name']], ['last', ['آخر نشاط', 'Dernière activité', 'Last activity']], ['act', ['الأكثر نشاطاً', 'Plus actifs', 'Most active']]].map(o => `<option value="${o[0]}" ${TA.sort === o[0] ? 'selected' : ''}>${esc(taL(o[1]))}</option>`).join('');
+  const filt = `<div class="ta-f"><input class="in" type="search" data-ta="q" value="${esc(TA.q)}" placeholder="${esc(lT('بحث باسم الطالب', 'Rechercher un élève', 'Search student'))}"><select class="in" data-ta="st">${stOpts}</select><select class="in" data-ta="sort">${sorts}</select></div>`;
+  const tbl = rows.length ? taRowsTable(rows, [
+    [['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`],
+    [['الحالة', 'Statut', 'Status'], r => taStTag(r.status)],
+    [['الاختبارات', 'Quiz', 'Quizzes'], r => r.a.length + (r.avg != null ? ' · ' + taPct(r.avg) + `<span class="pbar ${r.avg < 50 ? 'low' : ''}"><i style="width:${Math.round(r.avg)}%"></i></span>` : '')],
+    [['الألعاب', 'Jeux', 'Games'], r => r.g.length ? r.g.length + ' · ' + taPct(r.gavg) : '—'],
+    [['المفردات', 'Vocabulaire', 'Vocabulary'], r => r.voc.length],
+    [['القواعد', 'Grammaire', 'Grammar'], r => r.gr.length],
+    [['آخر نشاط', 'Dernière activité', 'Last activity'], r => r.last ? esc(fmtDT(r.last)) : '—']
+  ]) : taEmpty(lT('لا يوجد طلاب بهذه الفلاتر', 'Aucun élève avec ces filtres', 'No students match these filters'));
+  return `<div id="taStuBox">${filt}<div id="taStuTbl">${tbl}</div></div>`;
+}
+function taQuizRows(m){
+  const cid = trk.cls, size = m.n, byQ = {};
+  m.rows.forEach(r => r.a.forEach(x => { (byQ[x.quiz_id] = byQ[x.quiz_id] || []).push({ r, x }); }));
+  let zs = quizzes.filter(z => cid === 'all' || (cid === 'none' ? !z.class_id : z.class_id === cid) || byQ[z.id]);
+  if(TA.lv !== 'all') zs = zs.filter(z => z.level === TA.lv);
+  return zs.map(z => { const a = byQ[z.id] || [], p = a.map(o => m.st.pct(o.x)), who = new Set(a.map(o => o.r.s.id));
+    return { z, n:a.length, who:who.size, avg:p.length ? p.reduce((x, y) => x + y, 0) / p.length : null, max:p.length ? Math.max(...p) : null, min:p.length ? Math.min(...p) : null, size }; });
+}
+function taExam(m){
+  const rows = taQuizRows(m), lvs = [...new Set(quizzes.map(z => z.level).filter(Boolean))].sort();
+  const lvSel = `<div class="ta-f"><select class="in" data-ta="lv"><option value="all">${esc(lT('كل المستويات', 'Tous les niveaux', 'All levels'))}</option>${lvs.map(l => `<option ${TA.lv === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const withData = rows.filter(r => r.n).sort((a, b) => a.avg - b.avg);
+  const chart = withData.length ? `<div class="card" style="padding:10px 14px">${withData.slice(0, 12).map(r => taBar(r.z.title, r.avg)).join('')}</div>` : '';
+  const tbl = rows.length ? `<div class="card" style="padding:6px 14px;overflow-x:auto"><table>${taTh(lT('الامتحان', 'Examen', 'Exam'), lT('المستوى', 'Niveau', 'Level'), lT('حلّه', 'Ont passé', 'Took it'), lT('المحاولات', 'Tentatives', 'Attempts'), lT('المتوسط', 'Moyenne', 'Average'), lT('الأعلى / الأدنى', 'Max / Min', 'Best / Lowest'))}${rows.sort((a, b) => b.n - a.n).map(r => `<tr class="rowopen" data-a="taQuiz" data-id="${r.z.id}"><td data-label="${esc(lT('الامتحان', 'Examen', 'Exam'))}" dir="auto"><b>${esc(r.z.title)}</b></td><td data-label="${esc(lT('المستوى', 'Niveau', 'Level'))}">${esc(r.z.level || '')}</td><td data-label="${esc(lT('حلّه', 'Ont passé', 'Took it'))}">${r.who}/${r.size}</td><td data-label="${esc(lT('المحاولات', 'Tentatives', 'Attempts'))}">${r.n}</td><td data-label="${esc(lT('المتوسط', 'Moyenne', 'Average'))}">${taPct(r.avg)}</td><td data-label="${esc(lT('الأعلى / الأدنى', 'Max / Min', 'Best / Lowest'))}">${r.max == null ? '—' : taPct(r.max) + ' / ' + taPct(r.min)}</td></tr>`).join('')}</table></div>` : taEmpty(lT('لا توجد امتحانات لهذا الصف', 'Aucun examen pour cette classe', 'No exams for this class'));
+  return lvSel + `<h2 class="st"><span>${I('chart')} ${esc(lT('متوسط الدرجات (الأصعب أولاً)', 'Moyennes (les plus difficiles d’abord)', 'Average scores (hardest first)'))}</span></h2>${chart || taEmpty(lT('لا توجد محاولات في هذه الفترة', 'Aucune tentative sur cette période', 'No attempts in this period'))}
+    <h2 class="st"><span>${I('quiz')} ${esc(lT('الامتحانات', 'Examens', 'Exams'))}</span><small>${esc(lT('اضغط على امتحان لمعرفة من لم يحلّه', 'Touchez un examen pour voir qui ne l’a pas passé', 'Tap an exam to see who has not taken it'))}</small></h2>${tbl}${trkWeakHtml()}`;
+}
+function taQuiz(id){
+  const m = TA.m || taModel(), z = quizzes.find(x => x.id === id); if(!z) return;
+  const took = [], not = [];
+  m.rows.forEach(r => { const a = r.a.filter(x => x.quiz_id === id); if(a.length){ const b = Math.max(...a.map(x => m.st.pct(x))); took.push({ r, n:a.length, best:b, last:a.map(x => x.created_at).sort().pop() }); } else not.push(r); });
+  took.sort((a, b) => a.best - b.best);
+  openModal(`<h3 dir="auto">${esc(z.title)}</h3><div class="tags"><span class="tag">${esc(z.level || '')}</span></div>
+    <h2 class="st"><span>${esc(lT('حلّوه', 'Ont passé', 'Took it'))}</span><small>${took.length}</small></h2>
+    ${took.length ? `<div style="overflow-x:auto"><table>${taTh(lT('الطالب', 'Élève', 'Student'), lT('أفضل نتيجة', 'Meilleur score', 'Best score'), lT('المحاولات', 'Tentatives', 'Attempts'), lT('آخر محاولة', 'Dernière', 'Last'))}${took.map(o => `<tr><td dir="auto">${esc(o.r.s.full_name)}</td><td><span class="tag ${o.best >= 50 ? 'ok' : 'bad'}">${taPct(o.best)}</span></td><td>${o.n}</td><td>${esc(fmtDT(o.last))}</td></tr>`).join('')}</table></div>` : `<p class="cap">—</p>`}
+    <h2 class="st"><span>${esc(lT('لم يحلّوه', 'Ne l’ont pas passé', 'Not taken'))}</span><small>${not.length}</small></h2>
+    ${not.length ? `<div class="tags">${not.map(r => `<span class="tag" dir="auto">${esc(r.s.full_name)}</span>`).join('')}</div>` : `<p class="cap">${esc(lT('الجميع حلّه', 'Tous l’ont passé', 'Everyone took it'))}</p>`}
+    <div class="actions"><button class="btn lg" data-a="close">${esc(lT('إغلاق', 'Fermer', 'Close'))}</button></div>`, true);
+}
+function taGameRows(m){
+  const by = {};
+  m.rows.forEach(r => r.g.forEach(x => { const o = by[x.game] || (by[x.game] = { game:x.game, n:0, who:new Set(), p:[], lv:{} }); o.n++; o.who.add(r.s.id); const p = x.total ? x.correct / x.total * 100 : 0; o.p.push(p); (o.lv[x.level] = o.lv[x.level] || []).push(p); }));
+  return Object.values(by).map(o => ({ ...o, avg:o.p.reduce((a, b) => a + b, 0) / o.p.length, best:Math.max(...o.p) })).sort((a, b) => b.n - a.n);
+}
+function taGame(m){
+  const rows = taGameRows(m), avgL = o => ['A1', 'A2', 'B1'].map(L => o.lv[L] ? taPct(o.lv[L].reduce((a, b) => a + b, 0) / o.lv[L].length) : '—');
+  const stud = m.rows.filter(r => r.g.length).sort((a, b) => b.g.length - a.g.length);
+  const fav = r => { const c = {}; r.g.forEach(x => { c[x.game] = (c[x.game] || 0) + 1; }); const k = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return k ? taGName(k) : '—'; };
+  if(!rows.length) return taEmpty(lT('لا توجد جولات لعب في هذه الفترة', 'Aucune partie sur cette période', 'No game rounds in this period'));
+  return `<h2 class="st"><span>${I('chart')} ${esc(lT('متوسط النتيجة حسب اللعبة', 'Score moyen par jeu', 'Average score by game'))}</span></h2><div class="card" style="padding:10px 14px">${rows.map(o => taBar(taGName(o.game), o.avg)).join('')}</div>
+    <h2 class="st"><span>${I('sparkle')} ${esc(lT('الألعاب', 'Jeux', 'Games'))}</span></h2>
+    <div class="card" style="padding:6px 14px;overflow-x:auto"><table>${taTh(lT('اللعبة', 'Jeu', 'Game'), lT('الجولات', 'Parties', 'Rounds'), lT('اللاعبون', 'Joueurs', 'Players'), lT('المتوسط', 'Moyenne', 'Average'), 'A1', 'A2', 'B1')}${rows.map(o => { const l = avgL(o); return `<tr><td data-label="${esc(lT('اللعبة', 'Jeu', 'Game'))}" dir="auto"><b>${esc(taGName(o.game))}</b></td><td data-label="${esc(lT('الجولات', 'Parties', 'Rounds'))}">${o.n}</td><td data-label="${esc(lT('اللاعبون', 'Joueurs', 'Players'))}">${o.who.size}/${m.n}</td><td data-label="${esc(lT('المتوسط', 'Moyenne', 'Average'))}">${taPct(o.avg)}</td><td data-label="A1">${l[0]}</td><td data-label="A2">${l[1]}</td><td data-label="B1">${l[2]}</td></tr>`; }).join('')}</table></div>
+    <h2 class="st"><span>${I('users')} ${esc(lT('اللاعبون', 'Joueurs', 'Players'))}</span></h2>${taRowsTable(stud, [[['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`], [['الجولات', 'Parties', 'Rounds'], r => r.g.length], [['المتوسط', 'Moyenne', 'Average'], r => taPct(r.gavg)], [['اللعبة المفضلة', 'Jeu préféré', 'Favourite'], r => esc(fav(r))]])}`;
+}
+function taVocTot(){ const t = {}; for(const L in VOC) t[L] = VOC[L].reduce((n, c) => n + c.w.length, 0); return t; }
+function taVoc(m){
+  const tot = taVocTot(), R = m.rows, all = tot.A1 + tot.A2 + tot.B1;
+  if(!R.length) return taEmpty(lT('لا يوجد طلاب في هذا الاختيار', 'Aucun élève dans cette sélection', 'No students in this selection'));
+  const avgL = L => R.reduce((n, x) => n + x.vc[L], 0) / R.length;
+  const rows = R.slice().sort((a, b) => a.voc.length - b.voc.length);
+  return `<h2 class="st"><span>${I('vocab')} ${esc(lT('متوسط الكلمات المعروفة في الصف', 'Mots connus (moyenne de la classe)', 'Known words (class average)'))}</span></h2>
+    <div class="card" style="padding:10px 14px">${['A1', 'A2', 'B1'].map(L => taBar(L, avgL(L) / tot[L] * 100, Math.round(avgL(L)) + '/' + tot[L])).join('')}</div>
+    <h2 class="st"><span>${I('users')} ${esc(lT('كل طالب', 'Par élève', 'By student'))}</span><small>${esc(lT('الأقل أولاً', 'les moins avancés d’abord', 'lowest first'))}</small></h2>
+    ${taRowsTable(rows, [[['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`], [['A1', 'A1', 'A1'], r => r.vc.A1 + '/' + tot.A1], [['A2', 'A2', 'A2'], r => r.vc.A2 + '/' + tot.A2], [['B1', 'B1', 'B1'], r => r.vc.B1 + '/' + tot.B1], [['الإجمالي', 'Total', 'Total'], r => r.voc.length + '/' + all + `<span class="pbar ${r.voc.length / all < .1 ? 'low' : ''}"><i style="width:${Math.round(r.voc.length / all * 100)}%"></i></span>`]])}
+    ${trkSrsHtml()}`;
+}
+function taGramRows(m){
+  const out = [];
+  for(const L in GR) GR[L].forEach(l => { const d = m.pr.filter(p => p.kind === 'grammar' && p.item === l.id); const sc = d.filter(x => x.total).map(x => x.score / x.total * 100);
+    out.push({ l, L, done:new Set(d.map(x => x.student_id)).size, avg:sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null }); });
+  return out;
+}
+function taGram(m){
+  if(!m.rows.length) return taEmpty(lT('لا يوجد طلاب في هذا الاختيار', 'Aucun élève dans cette sélection', 'No students in this selection'));
+  let rows = taGramRows(m); const lvs = Object.keys(GR);
+  if(TA.lv !== 'all') rows = rows.filter(r => r.L === TA.lv);
+  const tg = Object.values(GR).reduce((n, L) => n + L.length, 0);
+  const lvSel = `<div class="ta-f"><select class="in" data-ta="lv"><option value="all">${esc(lT('كل المستويات', 'Tous les niveaux', 'All levels'))}</option>${lvs.map(l => `<option ${TA.lv === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const stu = m.rows.slice().sort((a, b) => a.gr.length - b.gr.length);
+  const lessonName = l => lT(l.ar, l.fr, l.fr);
+  return lvSel + `<h2 class="st"><span>${I('gram')} ${esc(lT('إنجاز الدروس في الصف', 'Leçons terminées par la classe', 'Lesson completion in class'))}</span><small>${esc(lT('عدد الطلاب الذين أنجزوا الدرس', 'élèves ayant terminé la leçon', 'students who completed the lesson'))}</small></h2>
+    <div class="card" style="padding:6px 14px;overflow-x:auto"><table>${taTh(lT('الدرس', 'Leçon', 'Lesson'), lT('المستوى', 'Niveau', 'Level'), lT('أنجزه', 'Terminé', 'Completed'), lT('متوسط أفضل نتيجة', 'Moy. meilleur score', 'Avg best score'))}${rows.map(r => `<tr><td data-label="${esc(lT('الدرس', 'Leçon', 'Lesson'))}" dir="auto">${esc(lessonName(r.l))}</td><td data-label="${esc(lT('المستوى', 'Niveau', 'Level'))}">${esc(r.L)}</td><td data-label="${esc(lT('أنجزه', 'Terminé', 'Completed'))}">${r.done}/${m.n}<span class="pbar ${m.n && r.done / m.n < .3 ? 'low' : ''}"><i style="width:${m.n ? Math.round(r.done / m.n * 100) : 0}%"></i></span></td><td data-label="${esc(lT('متوسط أفضل نتيجة', 'Moy. meilleur score', 'Avg best score'))}">${taPct(r.avg)}</td></tr>`).join('')}</table></div>
+    <h2 class="st"><span>${I('users')} ${esc(lT('كل طالب', 'Par élève', 'By student'))}</span></h2>
+    ${taRowsTable(stu, [[['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`], [['الدروس المنجزة', 'Leçons terminées', 'Lessons done'], r => r.gr.length + '/' + tg], [['متوسط الدرجات', 'Moyenne', 'Average'], r => taPct(r.gravg)]])}`;
+}
+function taAct(m){
+  const R = m.rows; if(!R.length) return taEmpty(lT('لا يوجد طلاب في هذا الاختيار', 'Aucun élève dans cette sélection', 'No students in this selection'));
+  const b = taBuckets(m), days = lT('الأحد_الاثنين_الثلاثاء_الأربعاء_الخميس_الجمعة_السبت', 'dim._lun._mar._mer._jeu._ven._sam.', 'Sun_Mon_Tue_Wed_Thu_Fri_Sat').split('_'), mx = Math.max(1, ...b.wd);
+  const a7 = R.filter(x => x.days != null && x.days <= 7).length, a30 = R.filter(x => x.days != null && x.days <= 30).length;
+  const ord = R.slice().sort((x, y) => String(x.last || '').localeCompare(String(y.last || '')));
+  return `<div class="tiles">${taTile('users', 'c-blue', a7 + '/' + R.length, lT('نشطون آخر 7 أيام', 'actifs sur 7 jours', 'active in 7 days'))}${taTile('users', 'c-green', a30 + '/' + R.length, lT('نشطون آخر 30 يوماً', 'actifs sur 30 jours', 'active in 30 days'))}${taTile('clock', 'c-orange', R.filter(x => x.status === 'inactive').length, lT('خامل أكثر من 14 يوماً', 'inactifs +14 j', 'inactive 14d+'))}${taTile('clock', 'c-purple', R.filter(x => x.status === 'none').length, lT('لم يبدأ', 'pas commencé', 'not started'))}</div>
+    <h2 class="st"><span>${I('chart')} ${esc(lT('النشاط عبر الزمن', 'Activité dans le temps', 'Activity over time'))}</span></h2><div class="card" style="padding:12px 14px">${taCols(b)}</div>
+    <h2 class="st"><span>${esc(lT('النشاط حسب أيام الأسبوع', 'Activité par jour de la semaine', 'Activity by weekday'))}</span></h2><div class="card" style="padding:10px 14px">${b.wd.map((n, i) => `<div class="tbr"><span class="tbl">${esc(days[i])}</span><span class="tbt"><i class="n" style="width:${n / mx * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>
+    <h2 class="st"><span>${I('users')} ${esc(lT('آخر ظهور (الأقدم أولاً)', 'Dernière activité (plus anciens d’abord)', 'Last seen (oldest first)'))}</span></h2>
+    ${taRowsTable(ord, [[['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`], [['الحالة', 'Statut', 'Status'], r => taStTag(r.status)], [['آخر نشاط', 'Dernière activité', 'Last activity'], r => r.last ? esc(fmtDT(r.last)) : '—'], [['منذ (يوم)', 'Il y a (j)', 'Days ago'], r => r.days == null ? '—' : Math.floor(r.days)]])}`;
+}
+function taExport(){
+  const m = TA.m || taModel(), cn = (classes.find(c => c.id === trk.cls) || {}).name || trk.cls, tot = taVocTot();
+  const csvC = v => { let t = v == null ? '' : String(v); if(/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  let name = TA.tab, head, rows;
+  const stuRows = () => taFiltered(m);
+  if(TA.tab === 'exam'){ head = ['Exam', 'Level', 'Took', 'Class size', 'Attempts', 'Avg %', 'Best %', 'Lowest %']; rows = taQuizRows(m).map(r => [r.z.title, r.z.level || '', r.who, r.size, r.n, r.avg == null ? '' : Math.round(r.avg), r.max == null ? '' : Math.round(r.max), r.min == null ? '' : Math.round(r.min)]); }
+  else if(TA.tab === 'game'){ head = ['Game', 'Rounds', 'Players', 'Avg %', 'Best %']; rows = taGameRows(m).map(o => [taGName(o.game), o.n, o.who.size, Math.round(o.avg), Math.round(o.best)]); }
+  else if(TA.tab === 'gram'){ head = ['Lesson', 'Level', 'Completed', 'Class size', 'Avg best %']; rows = taGramRows(m).map(r => [r.l.fr, r.L, r.done, m.n, r.avg == null ? '' : Math.round(r.avg)]); }
+  else{ head = ['Student', 'Class', 'Status', 'Quiz attempts', 'Quiz avg %', 'Game rounds', 'Game avg %', 'Vocab A1', 'Vocab A2', 'Vocab B1', 'Vocab total', 'Grammar lessons', 'Grammar avg %', 'Last activity'];
+    rows = (TA.tab === 'stu' ? stuRows() : m.rows).map(r => [r.s.full_name, cn, r.status, r.a.length, r.avg == null ? '' : Math.round(r.avg), r.g.length, r.gavg == null ? '' : Math.round(r.gavg), r.vc.A1, r.vc.A2, r.vc.B1, r.voc.length, r.gr.length, r.gravg == null ? '' : Math.round(r.gravg), r.last || '']); name = 'students'; }
+  if(!rows.length){ toast(lT('لا توجد بيانات للتصدير', 'Rien à exporter', 'Nothing to export'), 'err'); return; }
+  const d = new Date().toISOString().slice(0, 10);
+  bkSave('tracking-' + name + '-' + d + '.csv', '\ufeff' + [head, ...rows].map(r => r.map(csvC).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  toast(lT('تم تجهيز الملف', 'Fichier prêt', 'File ready'), 'ok');
+}
+document.addEventListener('change', e => {
+  const el = e.target; if(!el || !el.dataset || !el.dataset.ta || state.tab !== 'track') return;
+  const k = el.dataset.ta;
+  if(k === 'cls'){ trk.cls = el.value; trk.wk = null; trk.srs = null; drawTrack($('#view'), ''); return; }
+  if(k === 'per'){ TA.per = el.value; } else if(k === 'st'){ TA.st = el.value; } else if(k === 'sort'){ TA.sort = el.value; } else if(k === 'lv'){ TA.lv = el.value; }
+  taBody();
+});
+document.addEventListener('input', e => { const el = e.target; if(el && el.dataset && el.dataset.ta === 'q' && state.tab === 'track'){ TA.q = el.value; const m = TA.m || taModel(); const box = document.getElementById('taStuTbl'); if(box){ const rows = taFiltered(m); box.innerHTML = rows.length ? taRowsTable(rows, [[['الطالب', 'Élève', 'Student'], r => `<b dir="auto">${esc(r.s.full_name)}</b>`], [['الحالة', 'Statut', 'Status'], r => taStTag(r.status)], [['الاختبارات', 'Quiz', 'Quizzes'], r => r.a.length + (r.avg != null ? ' · ' + taPct(r.avg) : '')], [['الألعاب', 'Jeux', 'Games'], r => r.g.length ? r.g.length + ' · ' + taPct(r.gavg) : '—'], [['المفردات', 'Vocabulaire', 'Vocabulary'], r => r.voc.length], [['القواعد', 'Grammaire', 'Grammar'], r => r.gr.length], [['آخر نشاط', 'Dernière activité', 'Last activity'], r => r.last ? esc(fmtDT(r.last)) : '—']]) : taEmpty(lT('لا يوجد طلاب بهذه الفلاتر', 'Aucun élève avec ces filtres', 'No students match these filters')); } } });
+const TAH = { taTab:id => { TA.tab = id; TA.lv = 'all'; drawTrack($('#view'), ''); }, taQuiz, taExport };
 
 /* ---- صفحة نتائجي (للطالب) ---- */
 async function renderMine(v, err){
@@ -12049,6 +12384,26 @@ let PWA_EV = null;
 const pwaStandalone = () => { try{ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }catch(e){ return false; } };
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV = e; try{ if(state.tab === 'contact') render(); }catch(_){} });
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
+
+/* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
+const APP_VER = 'v2026.12.29-p80';
+let _updT = 0;
+async function checkNewVersion(){
+  try{
+    if(!/^https?:$/.test(location.protocol) || Date.now() - _updT < 120000) return; _updT = Date.now();
+    const r = await fetch(location.pathname + '?_u=' + Date.now(), { cache:'no-store' }); if(!r.ok) return;
+    const t = await r.text(); const m = t.match(/id="fvn">(v\d{4}\.\d{2}\.\d{2}-p\d+)</); if(!m || m[1] === APP_VER) return;
+    if(m[1] <= APP_VER) return;
+    let done = ''; try{ done = sessionStorage.getItem('fo_upd') || ''; }catch(e){}
+    if(done === m[1]) return;
+    if((typeof qs !== 'undefined' && qs && qs.active) || document.querySelector('#modal .ov')) { _updT = Date.now() - 90000; return; }
+    try{ sessionStorage.setItem('fo_upd', m[1]); }catch(e){}
+    try{ const rg = await navigator.serviceWorker.getRegistration(); if(rg) await rg.update(); }catch(e){}
+    location.reload();
+  }catch(e){}
+}
+window.addEventListener('load', () => setTimeout(checkNewVersion, 3000));
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkNewVersion(); });
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 function pwaCard(){
   if(pwaStandalone()) return `<section class="card" style="padding:16px;margin-top:14px"><p class="note" style="margin:0">${esc(lT('أنت تستخدم التطبيق المثبّت ✓', 'Vous utilisez l\'application installée ✓', 'You are using the installed app ✓'))}</p></section>`;
@@ -14050,7 +14405,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH, ...DLFH, ...LIVEH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH, ...DLFH, ...TAH, ...LIVEH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
