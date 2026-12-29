@@ -1054,6 +1054,12 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .podsh{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
 .pshort{flex:0 0 150px;aspect-ratio:9/16;border-radius:16px;scroll-snap-align:start}
 .pshort b{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:12px;line-height:1.35;text-align:center}
+.reelgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.reelc{display:flex;flex-direction:column;gap:6px}
+.reelbtn{width:100%;flex:none}
+.reelc b{font-size:13px;line-height:1.45}
+.reelc small{color:var(--muted);font-size:12px}
+@media(max-width:560px){.reelgrid{grid-template-columns:repeat(2,1fr);gap:10px}}
 .vshort{aspect-ratio:9/16;max-height:78vh;margin:0 auto;background:#000;border-radius:14px;overflow:hidden}
 .vshort iframe{width:100%;height:100%;border:0;display:block}
 .seo-intro{max-width:880px;margin:8px auto 28px;padding:0 16px;text-align:center;color:var(--muted);font-size:13.5px}
@@ -1591,12 +1597,23 @@ const LIVEH = {
 const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد مستواك'],['delf','book','DELF'],['files','book','الدروس'],['videos','video','الفيديوهات'],['reels','play','ريلز'],['podcast','play','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['booking','user','احجز درساً']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
-const isVid = i => !!i && i.kind === 'video' && i.cat !== 'ريلز' && (i.cat !== 'بودكاست' || i.ep_kind === 'long' || i.ep_kind === 'clip');   // الفيديوهات = الدروس + الحلقات الطويلة والمقتطفات
+const ytIdOf = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
+const isShortU = u => /youtube\.com\/shorts\//.test(String(u || ''));
+const isVid = i => !!i && i.kind === 'video' && i.cat !== 'ريلز' && !isShortU(i.url);   // الفيديوهات = الدروس الطويلة + حلقات البودكاست الكاملة، من غير شورتس
+const isReel = i => !!i && i.kind === 'video' && (i.cat === 'ريلز' || isShortU(i.url));   // الريلز = كل الفيديوهات القصيرة
+/* كتالوج موحّد للفيديوهات/الريلز: من items ومن الروابط، بلا تكرار (نفس فيديو يوتيوب مرة واحدة)، الأحدث أولاً */
+function mediaList(reels){
+  const seen = new Map(), key = (id, fb) => id ? 'yt:' + id : 'id:' + fb;
+  items.filter(i => reels ? isReel(i) : isVid(i)).forEach(i => { const k = key(ytIdOf(i.url), i.id); if(!seen.has(k)) seen.set(k, i); });
+  links.forEach(l => { const id = ytIdOf(l.url); if(!id) return; if(isShortU(l.url) !== !!reels) return;
+    const k = key(id, l.id); if(!seen.has(k)) seen.set(k, { id:'link-' + l.id, _src:'link', kind:'video', title:l.title, url:l.url, description:l.description || '', level:l.level || 'A1', cat:reels ? 'ريلز' : (l.cat || ''), created_at:l.created_at, class_id:l.class_id || null }); });
+  return [...seen.values()].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+}
 function renderShell(){ renderShell0(); uiShell(); liveDot(); }
 function renderShell0(){
   let tabs = TABS.slice();
   if(!state.teacher && !state.me){   /* الزائر لا يرى أقساماً فارغة */
-    const emp = { videos:() => !items.some(isVid), reels:() => !items.some(i => i.kind === 'video' && i.cat === 'ريلز'), links:() => !links.length };
+    const emp = { videos:() => !mediaList(false).length, reels:() => !mediaList(true).length, links:() => !links.length };
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
   if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
@@ -1705,8 +1722,15 @@ function videoCard(it){
       <p dir="auto" style="font-size:13.5px;color:var(--muted)">${esc(it.description||'')}</p>
       ${state.teacher ? '' : `<button class="btn ${wd ? 'ok' : 'sec'}" data-a="vWatched" data-id="${it.id}" style="margin:0 0 8px">${wd ? '✓ ' + lT('شاهدته','Vu','Watched') : lT('علّمه كمشاهَد','Marquer comme vu','Mark as watched')}</button>`}
       <div class="tags">${clsTag(it)}${legacyTag(it.class_id, it.file_path)}<span class="tag">${fmtDate(it.created_at)}</span>${it.size?`<span class="tag">${fmtSize(it.size)}</span>`:''}</div>
-      ${state.teacher?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
+      ${state.teacher && it._src !== 'link'?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
     </div></div>`;
+}
+function reelCard(it){
+  const id = ytIdOf(it.url);
+  const cover = id ? `<img src="https://i.ytimg.com/vi/${id}/oardefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">` : '';
+  return `<div class="reelc"><button class="pshort reelbtn" data-a="podShort" data-id="${esc(id || '')}" aria-label="${esc(it.title)}">${cover}<span class="pplay">${I('play')}</span></button>
+    <b dir="auto">${esc(it.title)}</b><small>${esc(it.level || 'A1')} · ${fmtDate(it.created_at)}</small>
+    ${state.teacher && it._src !== 'link' ? `<button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button>` : ''}</div>`;
 }
 const mascotHtml = () => `<span class="mascot">${imgT('mascot', lT('تميمة الموقع','Mascotte du site','Site mascot'))}</span>`;
 const exNo = z => { const m = String(z.title || '').match(/\d+/); return m ? +m[0] : 1e9; };
@@ -1807,7 +1831,7 @@ function render0(){
   const v = $('#view');
   if(state.loading){ v.innerHTML = skel(); return; }
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
-  const files = items.filter(i=>i.kind==='file'), vids = items.filter(i=>isVid(i));
+  const files = items.filter(i=>i.kind==='file'), vids = mediaList(false);
   if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
   if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
@@ -1882,10 +1906,10 @@ function render0(){
       ${list.length?`<div class="grid">${list.map(videoCard).join('')}</div>`:emptyBox('video','c-purple','لا توجد فيديوهات مطابقة','', addHint('إضافة فيديو','addVideo'))}`;
   }
   if(state.tab==='reels'){
-    const rl = items.filter(i => i.kind === 'video' && i.cat === 'ريلز').filter(match);
+    const rl = mediaList(true).filter(match);
     v.innerHTML = err + `<h2 class="st"><span>${I('play')} ريلز</span><small>${rl.length} ${lT('ريل','reel','reel')}</small></h2>
       ${filterBar(`<button class="add" data-a="addReel">${I('plus','s')} إضافة ريل</button>`)}
-      ${rl.length?`<div class="grid">${rl.map(videoCard).join('')}</div>`:emptyBox('video','c-purple','لا توجد ريلز بعد','', addHint('إضافة ريل','addReel'))}`; return;
+      ${rl.length?`<div class="reelgrid">${rl.map(reelCard).join('')}</div>`:emptyBox('video','c-purple','لا توجد ريلز بعد','', addHint('إضافة ريل','addReel'))}`; return;
   }
   if(state.tab==='booking'){ v.innerHTML = err + bookingPage(); return; }
   if(state.tab==='placement'){ v.innerHTML = err + placementPage(); return; }
@@ -14103,9 +14127,7 @@ function podPage(){
   const eps = podEps();
   return `<h2 class="st"><span>${I('play')} ${lT('البودكاست','Podcast','Podcast')}</span><small>${eps.length} ${lT(eps.length >= 3 && eps.length <= 10 ? 'حلقات' : 'حلقة','épisodes','episodes')}</small></h2>
    <div class="fbar" style="margin:0 0 14px">${state.teacher ? `<button class="add" data-a="addPod">${I('plus','s')} ${lT('إضافة حلقة','Ajouter un épisode','Add an episode')}</button>` : ''}<a class="btn sec" href="${POD_CH}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('القناة على يوتيوب','Chaîne YouTube','YouTube channel')}</a></div>
-   <div class="grid">${eps.map(podCard).join('')}</div>
-   <h2 class="st"><span>${I('sparkle')} ${lT('شورتس سريعة','Shorts rapides','Quick shorts')}</span></h2>
-   <div class="podsh">${POD_SH.map(x => `<button class="pshort" data-a="podShort" data-id="${x.id}" aria-label="${esc(x.t)}"><img src="${podThumb(x.id)}" alt="" loading="lazy"><span class="pplay">${I('play')}</span><b dir="auto">${esc(x.t)}</b></button>`).join('')}</div>`;
+   <div class="grid">${eps.map(podCard).join('')}</div>`;
 }
 function podHome(){
   const eps = podEps(); if(!eps.length) return '';
