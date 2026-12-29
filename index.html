@@ -1359,6 +1359,39 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 .cont1 .ccard .btn{margin-top:6px;justify-self:start;background:#E5B84A;color:#0B1F3A}
 .cont1 .ccard .btn:hover{background:#eec25e}
 @media (prefers-reduced-motion:reduce){.gpath,.landw .cta .cbtn.primary{transition:none}.gpath:hover,.landw .cta .cbtn.primary:hover{transform:none}}
+
+/* Improvement 2: connected learning loop */
+.loop2{background:#fff;border:1px solid #E7DFCE;border-radius:22px;box-shadow:var(--shadow);padding:16px 18px;margin:0 0 16px}
+.loop2 .lhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.loop2 .lhead h2{font-size:18px;color:var(--navy);margin:0;display:flex;align-items:center;gap:8px;font-weight:800}
+.loop2 .lhead .i{color:#b98a1e}
+.loop2 .lprog{margin-inline-start:auto;font-weight:800;color:var(--navy);font-size:13.5px}
+.loop2 .lsub{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.65}
+.loop2 .lbar{display:block;height:8px;background:#EFE7D3;border-radius:99px;overflow:hidden;margin:0 0 12px}
+.loop2 .lbar i{display:block;height:100%;background:linear-gradient(90deg,#0B1F3A,#E5B84A);border-radius:99px;transition:width .3s ease}
+.loopsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.loopsteps li{display:grid}
+.loopstep{position:relative;display:grid;gap:3px;justify-items:center;text-align:center;align-content:start;background:#FBF8F0;border:1.5px solid #E7DFCE;border-radius:16px;padding:12px 6px 10px;cursor:pointer;font:inherit;color:var(--navy);transition:transform .15s ease,box-shadow .15s ease}
+.loopstep:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,31,58,.12)}
+.loopstep .lic{width:38px;height:38px;border-radius:12px;background:#E6EEF8;color:#13305A;display:grid;place-items:center}
+.loopstep .lic .i{width:21px;height:21px}
+.loopstep b{font-size:13.5px;line-height:1.35}
+.loopstep small{font-size:11.5px;color:var(--muted);line-height:1.45}
+.loopstep .lbadge{position:absolute;top:7px;inset-inline-start:7px;width:20px;height:20px;border-radius:50%;background:#E7DFCE;color:#6b5a2a;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.loopstep.done{border-color:#9fd3ae;background:#F2FAF4}
+.loopstep.done .lbadge{background:#2e9e5b;color:#fff}
+.loopstep.next{border-color:#E5B84A;box-shadow:0 0 0 2px rgba(229,184,74,.35)}
+.loopstep .ltag{font-size:10.5px;font-weight:800;color:#8a6408;background:#FBF0D2;border-radius:99px;padding:1px 8px}
+.loopstep.cur{background:linear-gradient(135deg,#0B1F3A,#1B3A63);border-color:#0B1F3A;color:#fff}
+.loopstep.cur small{color:rgba(255,255,255,.82)}
+.loopstep.cur .lic{background:rgba(255,255,255,.14);color:#e6c36a}
+.loopstep.cur .lbadge{background:#E5B84A;color:#0B1F3A}
+.loopstep.cur.done .lbadge{background:#2e9e5b;color:#fff}
+.loop2 .lfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.loop2 .lfoot .btn{margin-top:0}
+.loop2 .ldone{color:#17623a;font-weight:800;font-size:14px}
+@media (max-width:820px){.loopsteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.loopstep,.loop2 .lbar i{transition:none}.loopstep:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1416,7 +1449,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.29-p86</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.29-p87</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -2038,7 +2071,7 @@ function render0(){
   if(state.tab==='files'){
     const list = files.filter(match);
     v.innerHTML = err + `<h2 class="st"><span>${I('book')} الدروس والملفات</span><small>${list.length} ملف</small></h2>
-      ${filterBar(`<button class="add" data-a="addFile">${I('plus','s')} رفع ملف</button>`)}
+      ${loopHtml('lesson')}${filterBar(`<button class="add" data-a="addFile">${I('plus','s')} رفع ملف</button>`)}
       ${list.length?`<div class="grid">${list.map(fileCard).join('')}</div>`:emptyBox('book','c-blue','لا توجد ملفات مطابقة','جرّب تغيير المستوى أو كلمة البحث.', addHint('رفع ملف','addFile'))}`;
   }
   if(state.tab==='videos'){
@@ -2063,7 +2096,7 @@ function render0(){
     const qBar = `<div class="chips" style="margin:-6px 0 10px"><button class="chip ${qk==='all'?'on':''}" data-a="qk" data-id="all">${lT('كل الاختبارات','Tous les quiz','All quizzes')} (${base.length})</button><button class="chip ${qk==='quiz'?'on':''}" data-a="qk" data-id="quiz">${lT('الاختبارات فقط','Quiz seulement','Quizzes only')} (${base.length - nD})</button><button class="chip ${qk==='dictee'?'on':''}" data-a="qk" data-id="dictee">${I('assign','s')} ${QK_LBL()} (${nD})</button></div>
       <div class="chips" style="margin:-6px 0 18px"><button class="chip ${qs==='order'?'on':''}" data-a="qsort" data-id="order">${lT('بالترتيب','Dans l\'ordre','In order')}</button><button class="chip ${qs==='new'?'on':''}" data-a="qsort" data-id="new">${lT('الأحدث أولاً','Plus récents','Newest first')}</button><button class="chip ${qs==='old'?'on':''}" data-a="qsort" data-id="old">${lT('الأقدم أولاً','Plus anciens','Oldest first')}</button></div>`;
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} ${lT('الاختبارات','Quiz','Quizzes')}</span><small>${list.length} ${lT('اختبار','quiz','quizzes')}</small></h2>
-      ${state.teacher ? '' : qaSummary()}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
+      ${loopHtml('quiz')}${state.teacher ? '' : qaSummary()}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
       ${qk==='dictee' ? `<div class="grid" style="margin-bottom:14px">${dicCard()}</div>` : ''}${list.length?quizGrouped(list):emptyBox('quiz','c-green','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
   }
   if(state.tab==='contact'){ v.innerHTML = renderContact(); return; }
@@ -4358,6 +4391,7 @@ async function renderMine(v, err){
         <div class="tags" style="margin-top:6px"><span class="tag cls">${I('class','s')} ${s.class_name?esc(s.class_name):'لم يُحدَّد صفك بعد'}</span><span class="tag">${esc(s.login_id)}</span></div></div>
       <button class="btn sec" data-a="myPw">${I('key','s')} تغيير كلمة المرور</button></div>
 
+    ${loopHtml('mistakes')}
     <h2 class="st"><span>${I('quiz')} نتائج اختباراتي</span><small>${rs.length}</small></h2>
     ${rs.length ? `<div class="rlist">${rs.map(x=>{ const p = x.total ? Math.round(x.score/x.total*100) : 0; return `<div class="rrow ${p>=50?'good':'bad'}" style="--p:${p}"><div class="rr"><span><bdi dir="ltr">${p}%</bdi></span></div><div class="rt"><b dir="auto">${esc(qTitle(x.quiz_id))}</b><small>${fmtDT(x.created_at)}</small></div><div class="rs"><bdi dir="ltr">${x.score}/${x.total}</bdi></div></div>`; }).join('')}</div>`
       : emptyBox('quiz','c-green','لم تحلّ أي اختبار بعد','ستظهر نتائجك هنا بعد حل الاختبارات.')}
@@ -5227,6 +5261,7 @@ function renderGames0(v){
   const snd = `<span class="gtools"><button class="gsnd glang" data-a="gLang" data-notr aria-label="Language">${G.lang==='en'?'عربي':'EN'}</button><button class="gsnd" data-a="gSound" aria-label="الصوت" aria-pressed="${G.snd?'true':'false'}">${G.snd?'🔊':'🔇'}</button></span>`;
   if(G.view==='menu'){
     v.innerHTML = `<h2 class="st"><span>${I('sparkle')} ألعاب تفاعلية <small>Jeux interactifs</small></span>${snd}</h2>
+      ${loopHtml('game')}
       ${state.teacher ? `<div class="gtbar"><button class="add" data-a="giAdd">${I('plus','s')} إضافة سؤال</button><button class="add" style="background:var(--blue)" data-a="giImport">${I('upload','s')} رفع ملف JSON</button><button class="btn sec" data-a="giManage">${I('list','s')} أسئلتي (${gameItems.length})</button></div>` : ''}
       ${(() => { const ks = Object.keys(GAME_DATA), d0 = new Date(); let k = ks[Math.floor(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 864e5) % ks.length]; if(k === 'listen' && !window.speechSynthesis) k = 'mcq'; const d = GAME_DATA[k]; return d ? `<div class="gday"><span class="gdi">🏆</span><div><b>${lT('تحدي اليوم','Défi du jour','Challenge of the day')}</b><span>${esc(d.title)}</span></div><button class="btn" data-a="gPick" data-id="${k}">${lT('ابدأ','Go','Go')}</button></div>` : ''; })()}
       ${(() => { const nm = gPlayerName(), stu = state.me && state.me.student; if(stu || state.teacher) return nm ? `<p class="gsub" data-notr>${lT('أهلاً بك','Bienvenue','Welcome')}، <b dir="auto">${esc(nm)}</b> 👋</p>` : ''; return `<div class="gname"><label class="gsub" for="gname">${lT('اسمك (اختياري)','Ton nom (optionnel)','Your name (optional)')}</label><input id="gname" class="in" data-notr maxlength="40" autocomplete="name" value="${esc(nm)}"></div>`; })()}
@@ -6131,6 +6166,7 @@ function renderVocab(v){
   const means = [['ar','عربي'],['en','English'],['fr','Français'],['both','الاثنان']].map(([k, l]) => `<button class="vpill sm ${V.mean === k ? 'on' : ''}" data-a="vMean" data-id="${k}">${l}</button>`).join('');
   const all = vCats().reduce((n, c) => n + c.w.length, 0), kn = vCats().reduce((n, c) => n + vProg(c).k, 0);
   v.innerHTML = `<h2 class="st"><span>${I('vocab')} المفردات <small>Vocabulaire</small></span></h2>
+    ${loopHtml('vocab')}
     ${jHero(V.level, true)}
     ${(() => { const n = V.known.size ? srsDue().length : 0; return `<section class="card lvas"><div><h4>🔁 ${lT('راجع اليوم', 'À réviser aujourd’hui', 'Review today')}</h4><p>${n ? lT(n + ' كلمة تحتاج مراجعة الآن كي لا تنساها.', n + ' mots à réviser maintenant pour ne pas les oublier.', n + ' words to review now so you don’t forget them.') : lT('لا كلمات للمراجعة اليوم. علّم كلمات «عرفتها» لتظهر هنا لاحقاً.', 'Aucun mot à réviser aujourd’hui. Marque des mots « connus » pour les revoir plus tard.', 'No words to review today. Mark words as known and they will come back here later.')}</p></div><button class="btn" data-a="vSrs" ${n ? '' : 'disabled'}>${lT('ابدأ', 'Commencer', 'Start')}</button></section>`; })()}
     <div class="vbar2"><div class="vpills">${pills}</div><div class="vpills">${means}</div></div>
@@ -8818,6 +8854,7 @@ function renderGrammar(v){
   const _gq = (GRS.q || '').trim().toLowerCase();
   const _shown = ls.map((l, i) => [l, i]).filter(([l]) => !_gq || (l.fr + ' ' + l.ar + ' ' + (l.en || '')).toLowerCase().includes(_gq));
   v.innerHTML = `<h2 class="st"><span>${I('gram')} القواعد <small>Grammaire</small></span></h2>
+    ${loopHtml('grammar')}
     ${jHero(GRS.level, true)}
     <div class="vbar2"><div class="vpills">${pills}</div>${grLangBar()}</div>
     <input class="in vq" id="grq" type="search" placeholder="${lT('ابحث عن درس قواعد بالفرنسية أو العربية أو الإنجليزية','Chercher une leçon de grammaire','Search a grammar lesson')}" value="${esc(GRS.q || '')}" autocomplete="off">
@@ -12614,7 +12651,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.29-p86';
+const APP_VER = 'v2026.12.29-p87';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -14311,6 +14348,56 @@ function continueHtml(){
       `<button class="btn" data-a="tab" data-id="podcast">${I('podcast','s')} ${lT('شاهد الحلقة','Regarder l’épisode','Watch the episode')}</button>`]); }catch(e){}
   if(!cards.length) return '';
   return `<section class="cont1"><h2>${I('play')} ${lT('أكمل من حيث توقفت','Reprends où tu t’es arrêté','Continue where you left off')}</h2><div class="crow">${cards.map(x => `<div class="ccard"><small>${x[0]}</small><b dir="auto">${esc(x[1])}</b>${x[2]}</div>`).join('')}</div></section>`;
+}
+
+/* ===== Improvement 2: connected learning loop (lesson→vocab→grammar→game→quiz→mistakes) ===== */
+function loopSteps(){
+  let op = 0, known = 0, gr = 0, gh = 0, myq = 0, weak = 0;
+  try{ op = Object.keys(ljGet().op || {}).length; }catch(e){}
+  try{ known = V.known.size; }catch(e){}
+  try{ gr = Object.keys(GRS.done || {}).length; }catch(e){}
+  try{ gh = (JSON.parse(localStorage.getItem('fo_ghist') || '[]') || []).length; }catch(e){}
+  try{ myq = Object.keys(MYQ || {}).length; }catch(e){}
+  try{ weak = dicWeak().length; }catch(e){}
+  const stu = state.me && state.me.student;
+  return [
+    { k:'lesson', ic:'book', a:'tab', id:'files', done:op > 0,
+      t:lT('الدرس','Leçon','Lesson'),
+      st:op ? lT(op + ' درس بدأته', op + ' leçon(s) commencée(s)', op + ' lesson(s) started') : lT('ابدأ من هنا','Commence ici','Start here') },
+    { k:'vocab', ic:'vocab', a:'tab', id:'vocab', done:known > 0,
+      t:lT('المفردات','Vocabulaire','Vocabulary'),
+      st:known ? lT(known + ' كلمة تعرفها', known + ' mots connus', known + ' words known') : lT('علّم كلماتك','Marque tes mots','Mark your words') },
+    { k:'grammar', ic:'gram', a:'tab', id:'grammar', done:gr > 0,
+      t:lT('القواعد','Grammaire','Grammar'),
+      st:gr ? lT(gr + ' درس أنهيته', gr + ' leçon(s) terminée(s)', gr + ' lesson(s) finished') : lT('درس قصير','Une leçon courte','A short lesson') },
+    { k:'game', ic:'sparkle', a:'tab', id:'games', done:gh > 0,
+      t:lT('لعبة','Jeu','Game'),
+      st:gh ? lT(gh + ' جولة لعبتها', gh + ' partie(s) jouée(s)', gh + ' round(s) played') : lT('جولة سريعة','Une partie rapide','A quick round') },
+    { k:'quiz', ic:'quiz', a:'tab', id:'quizzes', done:myq > 0,
+      t:lT('اختبار','Quiz','Quiz'),
+      st:myq ? lT(myq + ' اختبار حللته', myq + ' quiz fait(s)', myq + ' quiz(zes) taken') : lT('اختبر نفسك','Teste-toi','Test yourself') },
+    { k:'mistakes', ic:'list', a:stu ? 'tab' : (state.teacher ? 'tab' : 'signup'),
+      id:stu ? 'mine' : (state.teacher ? 'results' : ''), done:myq > 0 && weak === 0,
+      t:lT('أخطائي','Mes erreurs','My mistakes'),
+      st:weak ? lT(weak + ' كلمة للمراجعة', weak + ' mot(s) à revoir', weak + ' word(s) to review')
+              : (myq ? lT('لا شيء للمراجعة','Rien à revoir','Nothing to review') : lT('بعد أول اختبار','Après ton premier quiz','After your first quiz')) }
+  ];
+}
+function loopHtml(cur){
+  const steps = loopSteps();
+  const doneN = steps.filter(x => x.done).length;
+  const firstTodo = steps.findIndex(x => !x.done);
+  const curIdx = steps.findIndex(x => x.k === cur);
+  const target = (firstTodo >= 0 && steps[firstTodo].k !== cur) ? steps[firstTodo] : steps[(curIdx + 1 + steps.length) % steps.length];
+  const arrow = UL === 'ar' ? '←' : '→';
+  const btn = x => `<button class="loopstep ${x.k === cur ? 'cur' : ''} ${x.done ? 'done' : ''} ${steps.indexOf(x) === firstTodo && x.k !== cur ? 'next' : ''}" data-a="${x.a}"${x.id ? ` data-id="${x.id}"` : ''}${x.k === cur ? ' aria-current="step"' : ''}><span class="lbadge" aria-hidden="true">${x.done ? '✓' : steps.indexOf(x) + 1}</span><span class="lic">${I(x.ic)}</span><b>${x.t}</b><small>${x.st}</small>${steps.indexOf(x) === firstTodo && x.k !== cur ? `<span class="ltag">${lT('التالي','Ensuite','Next')}</span>` : ''}</button>`;
+  return `<section class="loop2" aria-label="${esc(lT('رحلة التعلم','Parcours d’apprentissage','Learning journey'))}">
+    <div class="lhead"><h2>${I('sparkle')} ${lT('رحلة التعلم','Parcours d’apprentissage','Learning journey')}</h2><span class="lprog" dir="ltr">${doneN} / ${steps.length}</span></div>
+    <p class="lsub">${lT('خطوات مرتبة: درس ثم مفردات وقواعد، العب واختبر نفسك، وارجع لأخطائك في النهاية.','Des étapes dans l’ordre : leçon, vocabulaire et grammaire, puis jeu et quiz, et enfin revois tes erreurs.','Steps in order: lesson, then vocabulary and grammar, play and test yourself, and review your mistakes at the end.')}</p>
+    <span class="lbar" role="progressbar" aria-valuenow="${doneN}" aria-valuemin="0" aria-valuemax="${steps.length}"><i style="width:${Math.round(doneN / steps.length * 100)}%"></i></span>
+    <ol class="loopsteps">${steps.map(x => `<li>${btn(x)}</li>`).join('')}</ol>
+    <div class="lfoot">${doneN === steps.length ? `<span class="ldone">${lT('أكملت الرحلة كلها، أحسنت! ابدأ دورة جديدة من درس آخر.','Parcours terminé, bravo ! Commence un nouveau cycle avec une autre leçon.','Journey complete, well done! Start a new cycle with another lesson.')}</span>` : ''}<button class="btn" data-a="${target.a}"${target.id ? ` data-id="${target.id}"` : ''}>${lT('التالي','Ensuite','Next')}: ${target.t} ${arrow}</button></div>
+  </section>`;
 }
 function landingHtml(){
   const les = items.filter(i => i.kind === 'file').slice(0, 3), eps = podEps().slice(0, 2), qz = quizzes.slice(0, 4);
