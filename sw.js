@@ -1,8 +1,8 @@
 /* French Online — service worker (PWA)
    - الصفحة نفسها: الشبكة أولاً (تصل التحديثات فوراً)، والنسخة المخزّنة عند انقطاع الإنترنت.
    - لا يتدخل في أي طلب خارج الموقع (Supabase، الخطوط، الفيديو) ولا في أي طلب غير GET. */
-const CACHE = 'fo-pwa-step6-translations-reels-20261229';
-const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/sections/visual-v2.css', 'assets/sections/visual-v2.js'];
+const CACHE = 'fo-pwa-step7-seo-perf-20261229';
+const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/sections/visual-v2.css', 'assets/sections/visual-v2.js', 'lessons.html', 'quizzes.html', 'reels.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if(url.origin !== self.location.origin) return;           // Supabase / fonts / videos: لا نتدخل
   if(url.pathname.endsWith('/sw.js')) return;
+  if(url.pathname.endsWith('/sitemap.xml') || url.pathname.endsWith('/robots.txt')) return;  // SEO files: always fresh
   if(req.mode === 'navigate'){
     const key = new Request(url.origin + url.pathname);       // نتجاهل ?v= وغيرها كمفتاح تخزين
     e.respondWith(
