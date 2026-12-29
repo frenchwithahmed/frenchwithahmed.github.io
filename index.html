@@ -1130,7 +1130,6 @@ h2.st.vtitle>span{display:flex;flex-direction:column;gap:2px}h2.st.vtitle b{font
 #nav button[data-id=files] .i,.moregrid button[data-id=files] .i{--tc:#2F6DB5}
 #nav button[data-id=videos] .i,.moregrid button[data-id=videos] .i{--tc:#E5484D}
 #nav button[data-id=quizzes] .i,.moregrid button[data-id=quizzes] .i{--tc:#1FA463}
-#nav button[data-id=assignments] .i,.moregrid button[data-id=assignments] .i{--tc:#F08A24}
 #nav button[data-id=games] .i,.moregrid button[data-id=games] .i{--tc:#7C4DDB}
 #nav button[data-id=vocab] .i,.moregrid button[data-id=vocab] .i{--tc:#12968F}
 #nav button[data-id=grammar] .i,.moregrid button[data-id=grammar] .i{--tc:#4A5BD4}
@@ -1145,7 +1144,7 @@ h2.st.vtitle>span{display:flex;flex-direction:column;gap:2px}h2.st.vtitle b{font
 #nav button[data-id] .i,.moregrid button[data-id] .i{background:var(--tc,#2F6DB5);color:#fff;stroke:#fff;border-radius:9px;padding:5px;width:28px;height:28px;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.25);flex:none}
 #nav button.on[data-id] .i{box-shadow:0 0 0 2px var(--gold,#E5B84A),0 2px 8px rgba(0,0,0,.3)}
 nav#nav button .i{display:inline-block}
-#view[data-tab=home] h2.st{--sc:#2F6DB5}#view[data-tab=files] h2.st{--sc:#2F6DB5}#view[data-tab=videos] h2.st{--sc:#E5484D}#view[data-tab=quizzes] h2.st{--sc:#1FA463}#view[data-tab=assignments] h2.st{--sc:#F08A24}#view[data-tab=games] h2.st{--sc:#7C4DDB}#view[data-tab=vocab] h2.st{--sc:#12968F}#view[data-tab=grammar] h2.st{--sc:#4A5BD4}#view[data-tab=links] h2.st{--sc:#1B9AD6}#view[data-tab=contact] h2.st{--sc:#25A55F}#view[data-tab=booking] h2.st{--sc:#D9A31F}#view[data-tab=podcast] h2.st{--sc:#E0559A}#view[data-tab=placement] h2.st{--sc:#8E5BD9}
+#view[data-tab=home] h2.st{--sc:#2F6DB5}#view[data-tab=files] h2.st{--sc:#2F6DB5}#view[data-tab=videos] h2.st{--sc:#E5484D}#view[data-tab=quizzes] h2.st{--sc:#1FA463}#view[data-tab=games] h2.st{--sc:#7C4DDB}#view[data-tab=vocab] h2.st{--sc:#12968F}#view[data-tab=grammar] h2.st{--sc:#4A5BD4}#view[data-tab=links] h2.st{--sc:#1B9AD6}#view[data-tab=contact] h2.st{--sc:#25A55F}#view[data-tab=booking] h2.st{--sc:#D9A31F}#view[data-tab=podcast] h2.st{--sc:#E0559A}#view[data-tab=placement] h2.st{--sc:#8E5BD9}
 h2.st>span>.i:first-child{background:var(--sc,#2F6DB5);color:#fff;stroke:#fff;border-radius:10px;padding:5px;width:30px;height:30px;box-sizing:border-box;margin-inline:0 8px}
 .cvr{height:96px}
 @keyframes foFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1449,23 +1448,12 @@ function qaStateQ(z){
   if(z.closes_at && new Date(z.closes_at) - new Date() < 48*3600*1000) return 'soon';
   return 'open';
 }
-function qaStateA(a){
-  const my = MYA[a.id], closed = isPast(a.due_at);
-  if(my) return my.grade ? 'graded' : 'done';
-  if(closed) return 'closed';
-  if(a.due_at && new Date(a.due_at) - new Date() < 48*3600*1000) return 'soon';
-  return 'open';
-}
 const QA_LBL = { open:['o','متاح','check'], soon:['w','ينتهي قريباً','clock'], done:['d','تم الحل','check'], graded:['g','تم التصحيح','check'], closed:['x','مغلق','clock'] };
-const QA_LBL_A = { open:['o','متاح للتسليم','check'], soon:['w','ينتهي قريباً','clock'], done:['d','تم التسليم · بانتظار التصحيح','check'], graded:['g','تم التصحيح','check'], closed:['x','انتهى الموعد','clock'] };
-function qaSummary(kind){
-  const list = kind === 'q' ? quizzes : assignments;
-  const f = kind === 'q' ? qaStateQ : qaStateA;
+function qaSummary(){
   const c = { open:0, soon:0, done:0, graded:0, closed:0 };
-  list.forEach(x => c[f(x)]++);
+  quizzes.forEach(x => c[qaStateQ(x)]++);
   const tile = (n, ic, col, lbl) => `<div class="qs"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${lbl}</span></div></div>`;
-  if(kind === 'q') return `<div class="qsum">${tile(c.open + c.soon, 'play', 'c-green', 'متاحة الآن')}${tile(c.done, 'check', 'c-blue', 'تم حلها')}${tile(c.closed, 'clock', 'c-purple', 'مغلقة')}</div>`;
-  return `<div class="qsum">${tile(c.open + c.soon, 'assign', 'c-orange', 'بانتظار تسليمك')}${tile(c.done, 'send', 'c-blue', 'بانتظار التصحيح')}${tile(c.graded, 'check', 'c-green', 'تم تصحيحها')}${tile(c.closed, 'clock', 'c-purple', 'انتهى موعدها')}</div>`;
+  return `<div class="qsum">${tile(c.open + c.soon, 'play', 'c-green', 'متاحة الآن')}${tile(c.done, 'check', 'c-blue', 'تم حلها')}${tile(c.closed, 'clock', 'c-purple', 'مغلقة')}</div>`;
 }
 async function refreshCounts(){
   counts = { q:{}, a:{}, pend:{} };
@@ -1647,7 +1635,7 @@ function renderShell0(){
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
   const _ord = ['home','placement','delf','podcast','files','videos','reels','quizzes','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
-  $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes','assignments'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
+  $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
   fitNav();
   try{ const on = _nv.querySelector('.on'); if(on && _nv.scrollWidth > _nv.clientWidth) on.scrollIntoView({ inline:'center', block:'nearest' }); }catch(e){}
   const main5 = BNAV_MAIN.map(k => TABS.find(t => t[0] === k));
@@ -1797,28 +1785,6 @@ function quizCard(z){
       ${state.teacher?`<button class="btn ${closed ? 'ok' : 'sec'}" data-a="toggleLock" data-id="${z.id}">${I('lock','s')} ${closed ? lT('فتح الاختبار','Ouvrir le quiz','Unlock quiz') : lT('قفل الآن','Verrouiller','Lock now')}</button><button class="btn sec" data-a="editQuiz" data-id="${z.id}">${I('file','s')} تعديل</button><button class="btn sec" data-a="results" data-id="${z.id}">${I('list','s')} النتائج</button><button class="btn del" data-a="delQuiz" data-id="${z.id}">${I('trash','s')}</button>`:''}
     </div></div>`;
 }
-function assignCard(a){
-  const closed = isPast(a.due_at);
-  const sv = state.teacher ? (closed ? 'closed' : 'open') : qaStateA(a), L = QA_LBL_A[sv], my = !state.teacher && MYA[a.id];
-  return `<div class="card qa s-${sv}">
-    <div class="qh"><div class="ico c-orange">${I('assign')}</div><span class="lv">${esc(a.level)}</span><span class="st ${L[0]}">${I(L[2],'s')} ${L[1]}</span></div>
-    <h3 dir="auto">${esc(a.title)}</h3>
-    <p style="white-space:pre-wrap">${esc(a.description||'')}</p>
-    ${my && my.grade ? `<div class="qres"><span class="pc" dir="auto">${esc(my.grade)}</span><div class="pb"><i style="width:100%"></i></div><small>الدرجة</small></div>` : ''}
-    ${my && my.note ? `<div class="qnote" dir="auto">ملاحظة المدرس: ${esc(my.note)}</div>` : ''}
-    <div class="tags">
-      ${clsTag(a)}${legacyTag(a.class_id, a.attach_path)}
-      ${a.due_at ? (closed ? `<span class="tag bad">${I('clock','s')} انتهى الموعد</span>` : `<span class="tag warn">${I('calendar','s')} آخر موعد ${fmtDT(a.due_at)}</span><span class="tag ok">${timeLeft(a.due_at)}</span>`) : `<span class="tag">بدون موعد نهائي</span>`}
-      ${my ? `<span class="tag">${I('send','s')} سُلّم ${fmtDT(my.created_at)}</span>` : ''}
-      ${state.teacher ? `<span class="tag">${I('users','s')} ${counts.a[a.id]||0} تسليم</span>` : ''}
-    </div>
-    <div class="acts">
-      ${a.attach_path?`<a class="btn sec" href="${esc(pubUrl(a.attach_path, a.attach_name))}">${I('download','s')} ملف الواجب</a>`:''}
-      ${a.ext_url?`<a class="btn sec" href="${esc(safeHref(a.ext_url))}" target="_blank" rel="noopener noreferrer">${I('ext','s')} رابط الواجب</a>`:''}
-      <button class="btn ok" data-a="openSubmit" data-id="${a.id}" ${closed&&!state.teacher?'disabled':''}>${I('send','s')} ${closed&&!state.teacher?'مغلق':'تسليم الإجابة'}</button>
-      ${state.teacher?`<button class="btn sec" data-a="subs" data-id="${a.id}">${I('users','s')} التسليمات</button><button class="btn del" data-a="delAssign" data-id="${a.id}">${I('trash','s')}</button>`:''}
-    </div></div>`;
-}
 function linkCard(l){
   const h = hostOf(l.url), ci = Math.max(0, LINK_CATS.indexOf(l.cat));
   return `<div class="card lcard lc${ci}">
@@ -1838,7 +1804,6 @@ function linkCard(l){
 /* ---------- الصفحات ---------- */
 function upcoming(){
   const now = new Date(), arr = [];
-  assignments.forEach(a => { if(a.due_at && new Date(a.due_at) > now) arr.push({ t:'assign', title:a.title, at:a.due_at, tab:'assignments' }); });
   quizzes.forEach(z => { if(z.closes_at && new Date(z.closes_at) > now) arr.push({ t:'quiz', title:z.title, at:z.closes_at, tab:'quizzes' }); });
   return arr.sort((a,b)=>new Date(a.at)-new Date(b.at)).slice(0,5);
 }
@@ -1857,6 +1822,7 @@ function render0(){
   if(state.loading){ v.innerHTML = skel(); return; }
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = mediaList(false);
+  if(state.tab==='assignments') state.tab = 'quizzes';   /* Step 4: قسم الواجبات أُزيل؛ البيانات التاريخية باقية في النتائج/المتابعة */
   if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
   if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
@@ -1872,7 +1838,7 @@ function render0(){
   if(state.tab==='mine') return renderMine(v, err);
 
   if(state.tab==='home' && isVisitor()){ v.innerHTML = err + landingHtml(); return; }
-  if(isVisitor() && ['files','quizzes','assignments'].includes(state.tab)){ v.innerHTML = err + visitorGate(state.tab); return; }
+  if(isVisitor() && ['files','quizzes'].includes(state.tab)){ v.innerHTML = err + visitorGate(state.tab); return; }
   if(state.tab==='home'){
     const up = upcoming();
     const tiles = [
@@ -1946,14 +1912,8 @@ function render0(){
     const qBar = `<div class="chips" style="margin:-6px 0 10px"><button class="chip ${qk==='all'?'on':''}" data-a="qk" data-id="all">${lT('كل الاختبارات','Tous les quiz','All quizzes')} (${base.length})</button><button class="chip ${qk==='quiz'?'on':''}" data-a="qk" data-id="quiz">${lT('الاختبارات فقط','Quiz seulement','Quizzes only')} (${base.length - nD})</button><button class="chip ${qk==='dictee'?'on':''}" data-a="qk" data-id="dictee">✍️ ${QK_LBL()} (${nD})</button></div>
       <div class="chips" style="margin:-6px 0 18px"><button class="chip ${qs==='order'?'on':''}" data-a="qsort" data-id="order">${lT('بالترتيب','Dans l\'ordre','In order')}</button><button class="chip ${qs==='new'?'on':''}" data-a="qsort" data-id="new">${lT('الأحدث أولاً','Plus récents','Newest first')}</button><button class="chip ${qs==='old'?'on':''}" data-a="qsort" data-id="old">${lT('الأقدم أولاً','Plus anciens','Oldest first')}</button></div>`;
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} ${lT('الاختبارات','Quiz','Quizzes')}</span><small>${list.length} ${lT('اختبار','quiz','quizzes')}</small></h2>
-      ${state.teacher ? '' : qaSummary('q')}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
+      ${state.teacher ? '' : qaSummary()}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
       ${qk==='dictee' ? `<div class="grid" style="margin-bottom:14px">${dicCard()}</div>` : ''}${list.length?quizGrouped(list):emptyBox('quiz','c-green','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
-  }
-  if(state.tab==='assignments'){
-    const list = assignments.filter(match);
-    v.innerHTML = err + `<h2 class="st"><span>${I('assign')} الواجبات</span><small>${list.length} واجب</small></h2>
-      ${state.teacher ? '' : qaSummary('a')}${filterBar(`<button class="add" data-a="addAssign">${I('plus','s')} إضافة واجب</button>`)}
-      ${list.length?`<div class="grid">${list.map(assignCard).join('')}</div>`:emptyBox('assign','c-orange', state.teacher ? 'لا توجد واجبات مطابقة' : 'مفيش واجب — استمتع بالكافيه! ☕', state.teacher ? '' : mascotHtml(), addHint('إضافة واجب','addAssign'))}`;
   }
   if(state.tab==='contact'){ v.innerHTML = renderContact(); return; }
   if(state.tab==='links'){
@@ -2832,98 +2792,7 @@ async function showResults(id){
     <div class="actions"><button class="btn" data-a="resFromQuiz" data-id="${id}">${I('list','s')} فتح في صفحة النتائج (فلاتر وتصدير)</button></div>`, true);
 }
 
-/* ---------- الواجبات ---------- */
-function assignForm(fresh){
-  openModal(`
-    <h3>إضافة واجب جديد</h3>
-    <form id="asf">
-      <label class="f">عنوان الواجب *</label>
-      <input class="in" id="a_title" required dir="auto" placeholder="مثال: Devoir 1 — Présentez-vous">
-      <div class="row2">
-        <div><label class="f">المستوى</label><select class="in" id="a_level">${lvOptions()}</select></div>
-        <div><label class="f">آخر موعد للتسليم (اختياري)</label><input class="in" id="a_due" type="datetime-local"></div>
-      </div>
-      <label class="f">تعليمات الواجب</label>
-      <textarea class="in" id="a_desc" dir="auto" placeholder="اشرح المطلوب من الطلاب..."></textarea>
-      ${clsSelect('a_cls')}
-      <label class="chk"><input type="checkbox" id="a_allow" checked> السماح للطلاب برفع ملف مع الإجابة (صورة، PDF، تسجيل صوتي)</label>
-      <label class="f">رابط خارجي للواجب (يوتيوب / جوجل درايف / موقع) — اختياري</label>
-      <input class="in" id="a_ext" dir="ltr" autocapitalize="none" placeholder="https://...">
-      <div class="drop">ملف مرفق مع الواجب (PDF أو صورة أو غيره) — اختياري<br><input type="file" id="a_file"></div>
-      <div class="progress" id="prog"><i></i></div>
-      <div class="actions"><button class="btn lg" id="asbtn" type="submit">حفظ الواجب</button><button class="btn sec lg" type="button" data-a="close">إلغاء</button></div>
-    </form>`, false, true);
-  drStart('assign', assignForm, fresh);
-  $('#asf').onsubmit = async e => {
-    e.preventDefault();
-    const extRaw = $('#a_ext').value.trim(); const ext = extRaw ? normUrl(extRaw) : null;
-    if(extRaw && !ext){ toast('الرابط غير صحيح','err'); return; }
-    const btn = $('#asbtn'); btn.disabled = true; $('#prog').style.display = 'block';
-    const file = $('#a_file').files[0]; let path = null;
-    try{
-      if(file){
-        path = await upMedia(file, 'assign', $('#a_cls').value || null);
-      }
-      const due = $('#a_due').value;
-      const ins = await sb.from('assignments').insert({
-        title:$('#a_title').value.trim(), level:$('#a_level').value, description:$('#a_desc').value.trim() || null,
-        class_id: $('#a_cls').value || null, due_at: due ? new Date(due).toISOString() : null, allow_file: $('#a_allow').checked,
-        attach_path: path, attach_name: file ? file.name : null, ext_url: ext
-      }).select().single();
-      if(ins.error){ if(path) await rmMedia([path]); throw ins.error; }
-      assignments.unshift(ins.data); closeModal(); render(); toast('تمت إضافة الواجب','ok');
-    }catch(err){ toast('تعذر الحفظ: ' + errMsg(err),'err'); btn.disabled = false; $('#prog').style.display = 'none'; }
-  };
-}
-function openSubmit(id){
-  const a = assignments.find(x=>x.id===id); if(!a) return;
-  if(blockSubmit()) return;
-  if(isPast(a.due_at) && !state.teacher){ toast('انتهى موعد تسليم هذا الواجب','err'); return; }
-  openModal(`
-    <h3 dir="auto">${esc(a.title)}</h3>
-    <p style="white-space:pre-wrap;color:var(--muted);font-size:14px" dir="auto">${esc(a.description||'')}</p>
-    ${a.due_at?`<div class="tags" style="margin-top:10px"><span class="tag warn">${I('calendar','s')} آخر موعد ${fmtDT(a.due_at)}</span></div>`:''}
-    ${resBlock(a)}
-    <form id="smf">
-      <label class="f">اسمك *</label>
-      <input class="in" id="s_name" required maxlength="80" placeholder="اكتب اسمك الكامل" value="${esc(myName())}" ${myName()?'readonly':''}>
-      <label class="f">إجابتك</label>
-      <textarea class="in" id="s_ans" dir="auto" style="min-height:140px" placeholder="اكتب إجابتك هنا..."></textarea>
-      ${a.allow_file?`<div class="drop">أو ارفع ملفاً (صورة، PDF، Word، تسجيل صوتي) — حتى 10 ميجابايت<br><input type="file" id="s_file" accept="${SUB_ACCEPT}"></div>`:''}
-      <label class="f">رابط عملك (جوجل درايف / يوتيوب / موقع) — اختياري</label>
-      <input class="in" id="s_link" dir="ltr" autocapitalize="none" placeholder="https://...">
-      <div class="progress" id="prog"><i></i></div>
-      <div class="actions"><button class="btn ok lg" id="smbtn" type="submit">${I('send','s')} إرسال الإجابة</button></div>
-    </form>`);
-  $('#smf').onsubmit = async e => {
-    e.preventDefault();
-    const name = $('#s_name').value.trim(), ans = $('#s_ans').value.trim();
-    const file = a.allow_file ? $('#s_file').files[0] : null;
-    const linkRaw = $('#s_link').value.trim(); const link = linkRaw ? normUrl(linkRaw) : null;
-    if(linkRaw && !link){ toast('الرابط غير صحيح','err'); return; }
-    if(!ans && !file && !link){ toast('اكتب إجابتك أو ارفع ملفاً أو ضع رابطاً','err'); return; }
-    if(file && file.size > MAX_SUB){ toast('حجم الملف أكبر من 10 ميجابايت','err'); return; }
-    const btn = $('#smbtn'); btn.disabled = true; $('#prog').style.display = 'block';
-    let path = null, uploaded = false;
-    try{
-      if(file){
-        path = `${id}/${uid()}.${extOf(file.name)}`;
-        const up = await sb.storage.from(SUB_BUCKET).upload(path, file, { contentType: file.type || undefined });
-        if(up.error) throw up.error;
-        uploaded = true;
-      }
-      const { error } = await sb.rpc('submit_assignment', { p_assignment:id, p_student:name, p_answer:ans || null, p_file_path:path, p_file_name:file ? file.name : null, p_link:link });
-      if(error) throw error;
-      openModal(`<div class="empty" style="border:0;margin-top:10px"><div class="eic c-green">${I('check')}</div><h4>تم استلام إجابتك</h4><div>شكراً ${esc(name)}، وصل واجبك إلى المدرس.</div><button class="btn lg" data-a="close" style="margin-top:16px">إغلاق</button></div>`);
-      if(state.teacher){ counts.a[id] = (counts.a[id]||0)+1; }
-    }catch(err){
-      if(uploaded && path){ try{ const rr = await sb.storage.from(SUB_BUCKET).remove([path]); if(rr.error) throw rr.error; }catch(e2){ logErr('subCleanup', e2); } }
-      const m = errMsg(err);
-      toast(/deadline/i.test(m) ? 'انتهى موعد تسليم هذا الواجب' : (submitErr(m) || (/mime|type|not allowed/i.test(m) ? 'نوع الملف غير مسموح' : /row-level security|violates/i.test(m) ? 'غير مسموح لك برفع ملف لهذا الواجب' : 'تعذر الإرسال: ' + m)), 'err');
-      btn.disabled = false; $('#prog').style.display = 'none';
-    }
-  };
-}
+/* تسليمات تاريخية: عرض وتصحيح فقط من النتائج/المتابعة — لا إنشاء ولا تسليم ولا حذف واجبات */
 async function showSubs(id){
   const a = assignments.find(x=>x.id===id);
   openModal(`<h3>تسليمات: <span dir="auto">${esc(a.title)}</span></h3><div class="loading"><div class="spin"></div></div>`, true);
@@ -2945,7 +2814,6 @@ async function showSubs(id){
         <input class="in g-grade" placeholder="الدرجة" value="${esc(s.grade||'')}" maxlength="20">
         <input class="in g-note" placeholder="ملاحظة تظهر للطالب" value="${esc(s.note||'')}" maxlength="500" dir="auto">
         <button class="btn" data-a="saveGrade" data-id="${s.id}">حفظ</button>
-        <button class="btn del" data-a="delSub" data-id="${s.id}" data-path="${esc(s.file_path||'')}">${I('trash','s')}</button>
       </div></div>`).join('') : emptyBox('assign','c-orange','لا توجد تسليمات بعد','')}`, true);
 }
 async function saveGrade(id, el){
@@ -2956,15 +2824,6 @@ async function saveGrade(id, el){
   el.disabled = false;
   toast(error ? 'تعذر الحفظ: '+errMsg(error) : 'تم الحفظ', error?'err':'ok');
 }
-async function delSub(id, el){
-  if(!confirm('حذف هذا التسليم؟')) return;
-  const path = el.dataset.path;
-  const r = await sb.from('submissions').delete().eq('id', id);
-  if(r.error){ toast('تعذر الحذف: '+errMsg(r.error),'err'); return; }
-  if(path) await sb.storage.from(SUB_BUCKET).remove([path]);
-  el.closest('.sub').remove(); toast('تم الحذف','ok');
-}
-
 /* ---------- الروابط ---------- */
 function linkForm(l){
   const E = l && l.id ? l : null;
@@ -3134,17 +2993,6 @@ async function delQuiz(id){
   if(zq) await rmMedia([zq.attach_path, ...(zq.questions || []).map(q => q.img)]);
   quizzes = quizzes.filter(z=>z.id!==id); render();
 }
-async function delAssign(id){
-  if(!confirm('حذف الواجب وكل تسليماته؟')) return;
-  const a = assignments.find(x=>x.id===id);
-  const subs = await sb.from('submissions').select('file_path').eq('assignment_id', id);
-  const r = await sb.from('assignments').delete().eq('id', id);
-  if(r.error){ toast('تعذر الحذف: '+errMsg(r.error),'err'); return; }
-  const sp = (subs.data||[]).map(s=>s.file_path).filter(Boolean);
-  if(sp.length) await sb.storage.from(SUB_BUCKET).remove(sp);
-  if(a && a.attach_path) await rmMedia([a.attach_path]);
-  assignments = assignments.filter(x=>x.id!==id); render();
-}
 async function delLink(id){
   if(!confirm('حذف هذا الرابط؟')) return;
   const r = await sb.from('links').delete().eq('id', id);
@@ -3154,7 +3002,7 @@ async function delLink(id){
 
 /* ============ محتوى تجريبي ============ */
 async function seed(){
-  if(!confirm('سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) وواجب ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟')) return;
+  if(!confirm('سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟')) return;
   toast('جارٍ إضافة المحتوى التجريبي...');
   try{
     const flag = 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055A4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#EF4135'/><rect width='300' height='200' fill='none' stroke='#cfd6e6' stroke-width='3'/></svg>");
@@ -3190,13 +3038,6 @@ async function seed(){
     if(zi.error) throw zi.error;
     const ki = await sb.from('quiz_keys').insert({ quiz_id:zi.data.id, answers:qq.map(x=>x.correct), explanations:qq.map(x=>x.explain || '') });
     if(ki.error) throw ki.error;
-    const due = new Date(Date.now()+7*864e5).toISOString();
-    const ai = await sb.from('assignments').insert({
-      title:'Devoir 1 — Présentez-vous (تجريبي)', level:'A1',
-      description:'اكتب 5 جمل بالفرنسية تعرّف فيها بنفسك: الاسم، العمر، الجنسية، المهنة، الهواية.\nÉcrivez 5 phrases pour vous présenter.\n\nيمكنك رفع صورة لورقتك أو وضع رابط لعملك.',
-      due_at:due, allow_file:true, ext_url:'https://www.bonjourdefrance.com'
-    });
-    if(ai.error) throw ai.error;
     const it = await sb.from('items').insert([
       { kind:'file', title:'ألوان العلم الفرنسي — Le drapeau français', level:'A1', cat:'شرح ودرس', description:'درس تجريبي مرتبط بصورة من رابط خارجي', url:'https://upload.wikimedia.org/wikipedia/commons/c/c3/Flag_of_France.svg' },
       { kind:'file', title:'ملف PDF تجريبي (رابط خارجي)', level:'A1', cat:'تمارين', description:'مثال على إضافة ملف PDF برابط، ويمكنك أيضاً رفع ملفات PDF من جهازك', url:'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' }
@@ -3706,7 +3547,7 @@ async function delClass(id){
   if(!confirm('حذف هذا الصف؟' + (n ? `\nسيبقى ${n} طالب بدون صف.` : ''))) return;
   const r = await sb.from('classes').delete().eq('id', id);
   if(r.error){
-    toast(/foreign key|violates/i.test(errMsg(r.error)) ? 'لا يمكن حذف الصف: يوجد محتوى (دروس/اختبارات/واجبات/روابط) مرتبط به. احذف المحتوى أولاً.' : 'تعذر الحذف: '+errMsg(r.error), 'err');
+    toast(/foreign key|violates/i.test(errMsg(r.error)) ? 'لا يمكن حذف الصف: يوجد محتوى (دروس/اختبارات/روابط) مرتبط به. احذف المحتوى أولاً.' : 'تعذر الحذف: '+errMsg(r.error), 'err');
     return;
   }
   classes = classes.filter(c=>c.id!==id);
@@ -3854,7 +3695,7 @@ function renderPeople(v, err){
     <h2 class="st"><span>${I('class')} الصفوف</span><small>${classes.length} صف</small></h2>
     <div class="tools"><button class="add" data-a="addClass">${I('plus','s')} إضافة صف</button></div>
     ${classes.length ? `<div class="grid">${classes.map(classCard).join('')}</div>`
-      : emptyBox('class','c-teal','لا توجد صفوف بعد','أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط.', `<br><button class="btn" data-a="addClass">${I('plus','s')} إضافة صف</button>`)}
+      : emptyBox('class','c-teal','لا توجد صفوف بعد','أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار ليراه طلاب ذلك الصف فقط.', `<br><button class="btn" data-a="addClass">${I('plus','s')} إضافة صف</button>`)}
 
     <h2 class="st"><span>${I('users')} الطلاب</span><small>${list.length} طالب</small></h2>
     <div class="tools">
@@ -3869,7 +3710,7 @@ function renderPeople(v, err){
         <td data-label="الصف"><select class="in" data-a="moveStudent" data-id="${s.id}">${rowOpts(s.class_id)}</select></td>
         <td><div class="acts"><button class="btn sec" data-a="resetPw" data-id="${s.id}" title="كلمة مرور جديدة">${I('key','s')}</button><button class="btn del" data-a="delStudent" data-id="${s.id}" title="حذف">${I('trash','s')}</button></div></td></tr>`).join('')}
     </table></div>`
-    : emptyBox('users','c-blue','لا يوجد طلاب', students.length ? 'لا نتائج مطابقة.' : 'أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات ويسلّموا الواجبات بحساباتهم.', students.length ? '' : `<br><button class="btn" data-a="bulkStudents">${I('users','s')} إضافة عدة طلاب</button>`)}
+    : emptyBox('users','c-blue','لا يوجد طلاب', students.length ? 'لا نتائج مطابقة.' : 'أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات بحساباتهم.', students.length ? '' : `<br><button class="btn" data-a="bulkStudents">${I('users','s')} إضافة عدة طلاب</button>`)}
     <div class="infobox" style="margin-top:18px">يسجّل الطالب دخوله من زر <b>تسجيل الدخول</b> باسم الدخول وكلمة المرور التي تسلّمها له. وأي محتوى حدّدت له صفاً لن يراه إلا طلاب ذلك الصف.</div>`;
 }
 
@@ -13954,8 +13795,8 @@ Object.assign(UI_D.fr, {'إنشاء حساب':'Créer un compte','إنشاء ح�
 Object.assign(UI_D.fr, {'مواقع تعلم':'Sites d’apprentissage','قواميس وتصريف':'Dictionnaires et conjugaison','استماع وأخبار':'Écoute et actualités','تمارين تفاعلية':'Exercices interactifs','قنوات ومنصات':'Chaînes et plateformes','اختبار PDF':'Quiz PDF'});
 Object.assign(UI_D.en, {'مواقع تعلم':'Learning sites','قواميس وتصريف':'Dictionaries & conjugation','استماع وأخبار':'Listening & news','تمارين تفاعلية':'Interactive exercises','قنوات ومنصات':'Channels & platforms','اختبار PDF':'Quiz PDF'});
 Object.assign(UI_D.fr, {'التعلّم':'Apprendre','التدريب':'S’entraîner','متابعتي':'Mon suivi','الإدارة':'Gestion'});
-Object.assign(UI_D.en, {"لا يوجد طلاب في هذا الاختيار": "No students in this selection", "لا توجد محاولات بعد": "No attempts yet", "لا توجد تسليمات بعد": "No submissions yet", "لا توجد صفوف بعد": "No classes yet", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط": "Create a class, add students, and choose the class when uploading a lesson, quiz or assignment so only that class sees it", "لا يوجد طلاب": "No students", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات ويسلّموا الواجبات بحساباتهم": "Add your students so they can sign in, take quizzes and submit assignments with their own accounts"});
-Object.assign(UI_D.fr, {"لا يوجد طلاب في هذا الاختيار": "Aucun élève dans cette sélection", "لا توجد محاولات بعد": "Aucune tentative pour l'instant", "لا توجد تسليمات بعد": "Aucun rendu pour l'instant", "لا توجد صفوف بعد": "Aucune classe pour l'instant", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار أو واجب ليراه طلاب ذلك الصف فقط": "Crée une classe, ajoute des élèves et choisis la classe lors de l'envoi d'un cours, quiz ou devoir pour que seule cette classe le voie", "لا يوجد طلاب": "Aucun élève", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات ويسلّموا الواجبات بحساباتهم": "Ajoute tes élèves pour qu'ils se connectent, passent les quiz et rendent les devoirs avec leur compte"});
+Object.assign(UI_D.en, {"لا يوجد طلاب في هذا الاختيار": "No students in this selection", "لا توجد محاولات بعد": "No attempts yet", "لا توجد تسليمات بعد": "No submissions yet", "لا توجد صفوف بعد": "No classes yet", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار ليراه طلاب ذلك الصف فقط": "Create a class, add students, and choose the class when uploading a lesson, quiz or assignment so only that class sees it", "لا يوجد طلاب": "No students", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات بحساباتهم": "Add your students so they can sign in, take quizzes and submit assignments with their own accounts"});
+Object.assign(UI_D.fr, {"لا يوجد طلاب في هذا الاختيار": "Aucun élève dans cette sélection", "لا توجد محاولات بعد": "Aucune tentative pour l'instant", "لا توجد تسليمات بعد": "Aucun rendu pour l'instant", "لا توجد صفوف بعد": "Aucune classe pour l'instant", "أنشئ صفاً ثم أضف إليه الطلاب، وحدّد الصف عند رفع أي درس أو اختبار ليراه طلاب ذلك الصف فقط": "Crée une classe, ajoute des élèves et choisis la classe lors de l'envoi d'un cours, quiz ou devoir pour que seule cette classe le voie", "لا يوجد طلاب": "Aucun élève", "أضف طلابك ليسجلوا الدخول ويحلّوا الاختبارات بحساباتهم": "Ajoute tes élèves pour qu'ils se connectent, passent les quiz et rendent les devoirs avec leur compte"});
 Object.assign(UI_D.en, {'التعلّم':'Learn','التدريب':'Practice','متابعتي':'My progress','الإدارة':'Management'});
 (function(){ ['en','fr'].forEach(l => { const d = UI_D[l]; Object.keys(d).slice(-8).forEach(k => { if(/^[\u0600-\u06FF]/.test(k) && k.length > 30 && !d[k + '.']) d[k + '.'] = d[k] + '.'; }); }); })();
 try{ Object.keys(GAME_EN).forEach(k => { if(UI_D.en[k] === undefined) UI_D.en[k] = GAME_EN[k]; }); }catch(e){}
@@ -14060,7 +13901,7 @@ function lockCard(inner){
   return `<div class="lockc"><div class="t">${inner}</div><div class="lk">${I('lock')}<button type="button" data-a="login">${lT('سجّل الدخول للفتح','Connecte-toi pour ouvrir','Log in to unlock')}</button></div></div>`;
 }
 function visitorGate(tab){
-  const T = { files:[lT('الدروس','Cours','Lessons'),'book'], quizzes:[lT('الاختبارات','Quiz','Quizzes'),'quiz'], assignments:[lT('الواجبات','Devoirs','Assignments'),'assign'] }[tab];
+  const T = { files:[lT('الدروس','Cours','Lessons'),'book'], quizzes:[lT('الاختبارات','Quiz','Quizzes'),'quiz'] }[tab];
   const pv = tab === 'files' ? items.filter(i => i.kind === 'file').slice(0, 3).map(i => lockCard(`<b dir="auto">${esc(i.title)}</b><small>${esc(i.level || '')}</small>`)).join('')
     : tab === 'quizzes' ? quizzes.slice(0, 4).map(q => lockCard(`<b dir="auto">${esc(q.title)}</b><small>${esc(q.level || '')}</small>`)).join('') : '';
   return `<h2 class="st"><span>${I(T[1])} ${T[0]}</span></h2>
@@ -14436,7 +14277,7 @@ function gradeQueue(){
 function loggedTop(){
   const wk = Date.now() - 7 * 864e5, nw = x => x && x.created_at && new Date(x.created_at).getTime() >= wk;
   const P = (n, ar, f1, fn, e1, en) => lT(ar, n === 1 ? f1 : fn, n === 1 ? e1 : en);
-  const nF = items.filter(i => i.kind === 'file' && nw(i)).length, nV = items.filter(i => isVid(i) && nw(i)).length, nP = items.filter(i => i.kind === 'video' && i.cat === 'بودكاست' && nw(i)).length, nQ = quizzes.filter(nw).length, nA = assignments.filter(nw).length;
+  const nF = items.filter(i => i.kind === 'file' && nw(i)).length, nV = items.filter(i => isVid(i) && nw(i)).length, nP = items.filter(i => i.kind === 'video' && i.cat === 'بودكاست' && nw(i)).length, nQ = quizzes.filter(nw).length;
   const c = [
     ['files', nF, P(nF, 'درس', 'cours', 'cours', 'lesson', 'lessons')],
     ['videos', nV, P(nV, 'فيديو', 'vidéo', 'vidéos', 'video', 'videos')],
@@ -14483,10 +14324,10 @@ const H = {
   login, doLogin, signup, doSignup, forgotPw, recoverySave, logout, seed, retryAuth: () => { state.err=''; return afterAuth(); }, retryLoad: () => { state.err=''; return loadAll(); },
   addFile:()=>uploadForm('file'), addVideo:()=>uploadForm('video'), addReel:()=>uploadForm('video', false, true), addPod:()=>uploadForm('video', true),
   bellOpen, bellRead, bellDis, bellDel, trkOpen, trkRefresh:()=>render(), draftClear:()=>{ if(dr){ const r = dr.reopen; drDrop(); if(r) r(true); } }, addQuiz:quizForm, addq:()=>addQBlock(), addp:()=>addPBlock(), rmp:(id,el)=>rmPBlock(el), rmq:(id,el)=>{ el.closest('.qb').remove(); relayout(); }, saveQuiz,
-  addAssign:assignForm, addLink:linkForm,
-  delItem, delQuiz, delAssign, delLink, delSub, editLink:id => { const l = links.find(x => x.id === id); if(l) linkForm(l); },
+  addLink:linkForm,
+  delItem, delQuiz, delLink, editLink:id => { const l = links.find(x => x.id === id); if(l) linkForm(l); },
   takeQuiz, editQuiz, gradeEssay, saveEssayGrade, startQuiz, submitQuiz, reviewQuiz, quizPdf, results:showResults,
-  openSubmit, subs:showSubs, saveGrade,
+  subs:showSubs, saveGrade,
   preview, close:requestClose,
   addClass:addClassForm, delClass, addStudent:id=>addStudentForm(id), bulkStudents:id=>bulkForm(id),
   resetPw, doResetPw, delStudent, copyCreds, printCreds:()=>window.print(), myPw:changeMyPw, doMyPw,
