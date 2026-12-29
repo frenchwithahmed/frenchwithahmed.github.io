@@ -1599,14 +1599,39 @@ const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 const ytIdOf = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
 const isShortU = u => /youtube\.com\/shorts\//.test(String(u || ''));
-const isVid = i => !!i && i.kind === 'video' && i.cat !== 'ريلز' && !isShortU(i.url);   // الفيديوهات = الدروس الطويلة + حلقات البودكاست الكاملة، من غير شورتس
+const isVid = i => !!i && i.kind === 'video' && i.cat !== 'ريلز' && i.cat !== 'بودكاست' && i.ep_kind !== 'clip' && !isShortU(i.url);   // فيديوهات عامة فقط: حلقات البودكاست تأتي من مصدرها الوحيد podEps، والمقتطفات/الشورتس لا تدخل
 const isReel = i => !!i && i.kind === 'video' && (i.cat === 'ريلز' || isShortU(i.url));   // الريلز = كل الفيديوهات القصيرة
-/* كتالوج موحّد للفيديوهات/الريلز: من items ومن الروابط، بلا تكرار (نفس فيديو يوتيوب مرة واحدة)، الأحدث أولاً */
+/* كل معرفات الشورتس المعروفة (من الريلز/الروابط/قائمة شورتس الحلقات) — تُستبعد من البودكاست والفيديوهات حتى لو أُدخلت بصيغة youtu.be */
+function shortYtIds(){
+  const out = new Set();
+  try{ (typeof POD_SH !== 'undefined' ? POD_SH : []).forEach(x => out.add(x.id)); }catch(e){}
+  items.forEach(i => { const id = ytIdOf(i.url); if(id && (isShortU(i.url) || i.cat === 'ريلز')) out.add(id); });
+  links.forEach(l => { const id = ytIdOf(l.url); if(id && isShortU(l.url)) out.add(id); });
+  return out;
+}
+/* كتالوج موحّد للفيديوهات/الريلز، بلا تكرار (نفس فيديو يوتيوب مرة واحدة)، الأحدث أولاً.
+   الفيديوهات: حلقات البودكاست الكاملة من مصدرها الوحيد podEps() (نفس قائمة قسم البودكاست) + الدروس الطويلة من items/الروابط، من غير شورتس ولا مقتطفات. */
 function mediaList(reels){
   const seen = new Map(), key = (id, fb) => id ? 'yt:' + id : 'id:' + fb;
-  items.filter(i => reels ? isReel(i) : isVid(i)).forEach(i => { const k = key(ytIdOf(i.url), i.id); if(!seen.has(k)) seen.set(k, i); });
-  links.forEach(l => { const id = ytIdOf(l.url); if(!id) return; if(isShortU(l.url) !== !!reels) return;
-    const k = key(id, l.id); if(!seen.has(k)) seen.set(k, { id:'link-' + l.id, _src:'link', kind:'video', title:l.title, url:l.url, description:l.description || '', level:l.level || 'A1', cat:reels ? 'ريلز' : (l.cat || ''), created_at:l.created_at, class_id:l.class_id || null }); });
+  if(reels){
+    items.filter(isReel).forEach(i => { const k = key(ytIdOf(i.url), i.id); if(!seen.has(k)) seen.set(k, i); });
+    links.forEach(l => { const id = ytIdOf(l.url); if(!id) return; if(!isShortU(l.url)) return;
+      const k = key(id, l.id); if(!seen.has(k)) seen.set(k, { id:'link-' + l.id, _src:'link', kind:'video', title:l.title, url:l.url, description:l.description || '', level:l.level || 'A1', cat:'ريلز', created_at:l.created_at, class_id:l.class_id || null }); });
+    return [...seen.values()].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }
+  const shorts = shortYtIds();
+  let eps = []; try{ eps = podEps(); }catch(e){ eps = []; }
+  eps.forEach(e => {
+    if(!e.id || shorts.has(e.id)) return;
+    const rep = items.find(i => ytIdOf(i.url) === e.id) || links.find(l => ytIdOf(l.url) === e.id) || null;
+    seen.set('yt:' + e.id, { id:(rep && rep.id) || ('pod-' + e.id), _src:'podcast', kind:'video', cat:'بودكاست',
+      title:(rep && rep.title) || ('بودكاست الحلقة ' + e.n + ' — ' + e.fr + (e.ar ? ' ' + e.ar : '')),
+      url:e.url, description:(rep && rep.description) || e.desc || '', level:(rep && rep.level) || e.lv || 'A1',
+      created_at:(rep && rep.created_at) || e.at || '', class_id:(rep && rep.class_id) || null });
+  });
+  items.filter(isVid).forEach(i => { const id = ytIdOf(i.url); if(id && shorts.has(id)) return; const k = key(id, i.id); if(!seen.has(k)) seen.set(k, i); });
+  links.forEach(l => { const id = ytIdOf(l.url); if(!id) return; if(isShortU(l.url) || shorts.has(id)) return;
+    const k = key(id, l.id); if(!seen.has(k)) seen.set(k, { id:'link-' + l.id, _src:'link', kind:'video', title:l.title, url:l.url, description:l.description || '', level:l.level || 'A1', cat:(l.cat || ''), created_at:l.created_at, class_id:l.class_id || null }); });
   return [...seen.values()].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
 function renderShell(){ renderShell0(); uiShell(); liveDot(); }
@@ -1722,7 +1747,7 @@ function videoCard(it){
       <p dir="auto" style="font-size:13.5px;color:var(--muted)">${esc(it.description||'')}</p>
       ${state.teacher ? '' : `<button class="btn ${wd ? 'ok' : 'sec'}" data-a="vWatched" data-id="${it.id}" style="margin:0 0 8px">${wd ? '✓ ' + lT('شاهدته','Vu','Watched') : lT('علّمه كمشاهَد','Marquer comme vu','Mark as watched')}</button>`}
       <div class="tags">${clsTag(it)}${legacyTag(it.class_id, it.file_path)}<span class="tag">${fmtDate(it.created_at)}</span>${it.size?`<span class="tag">${fmtSize(it.size)}</span>`:''}</div>
-      ${state.teacher && it._src !== 'link'?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
+      ${state.teacher && it._src !== 'link' && it._src !== 'podcast'?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
     </div></div>`;
 }
 function reelCard(it){
@@ -2209,7 +2234,7 @@ function uploadForm(kind, pod, reel){
       </div>
       <label class="f">وصف مختصر</label>
       <textarea class="in" id="f_desc" dir="auto"></textarea>
-      ${pod ? `<label class="f">${lT('نوع الحلقة','Type d’épisode','Episode type')}</label><select class="in" id="f_ek"><option value="full">${lT('حلقة كاملة — في البودكاست فقط','Épisode complet — podcast seulement','Full episode — podcast only')}</option><option value="long">${lT('حلقة طويلة — في البودكاست والفيديوهات','Épisode long — podcast et vidéos','Long episode — podcast and videos')}</option><option value="clip">${lT('مقتطف — في الفيديوهات فقط','Extrait — vidéos seulement','Clip — videos only')}</option></select>` : ''}
+      ${pod ? `<label class="f">${lT('نوع الحلقة','Type d’épisode','Episode type')}</label><select class="in" id="f_ek"><option value="full">${lT('حلقة كاملة — في البودكاست والفيديوهات','Épisode complet — podcast et vidéos','Full episode — podcast and videos')}</option><option value="long">${lT('حلقة طويلة — في البودكاست والفيديوهات','Épisode long — podcast et vidéos','Long episode — podcast and videos')}</option><option value="clip">${lT('مقتطف/شورت — لا يظهر في البودكاست ولا الفيديوهات','Extrait/short — ni podcast ni vidéos','Clip/short — in neither podcast nor videos')}</option></select>` : ''}
       ${clsSelect('f_cls')}
       <label class="f">${isV ? 'رابط فيديو (يوتيوب أو جوجل درايف) — اختياري' : 'رابط خارجي (فيديو يوتيوب، صورة، PDF، جوجل درايف) — اختياري'}</label>
       <input class="in" id="f_url" type="text" dir="ltr" autocapitalize="none" placeholder="https://...">
@@ -14045,7 +14070,7 @@ function landingHtml(){
   const les = items.filter(i => i.kind === 'file').slice(0, 3), eps = podEps().slice(0, 2), qz = quizzes.slice(0, 4);
   const feat = [
     ['lessons', lT('دروس من A1 إلى C2','Cours de A1 à C2','Lessons from A1 to C2'), lT('رحلة تعلّم مرتبة بالمستويات','Un parcours organisé par niveaux','A learning path organised by level')],
-    ['podcast', lT('بودكاست فرنساوي','Podcast de français','French podcast'), lT('حلقات قصيرة وشورتس','Épisodes courts et shorts','Short episodes and shorts')],
+    ['podcast', lT('بودكاست فرنساوي','Podcast de français','French podcast'), lT('حلقات كاملة بالفرنسية','Épisodes complets en français','Full episodes in French')],
     ['exams', lT('اختبارات وامتحانات','Quiz et examens','Quizzes and exams'), lT('امتحانات ثالثة ثانوي بتصحيح فوري','Examens de terminale corrigés instantanément','Grade 12 exams with instant marking')],
     ['games', lT('ألعاب لغوية','Jeux de langue','Language games'), lT('تعلّم وأنت تلعب','Apprends en jouant','Learn while you play')],
     ['vocab', lT('مفردات','Vocabulaire','Vocabulary'), lT('بطاقات ومراجعة يومية','Cartes et révision quotidienne','Cards and daily review')],
@@ -14076,10 +14101,14 @@ Object.assign(UI_D.en, {'سجّل الدخول للفتح':'Log in to unlock'});
 /* ===== البودكاست (v25) ===== */
 const POD_CH = 'https://youtube.com/@frenchonline6445';
 const POD_DEF = [
- { n:1, fr:'Bonjour !', ar:'قدّم نفسك بالفرنسية', id:'_ZlbcVH8l2U', desc:'الحلقة 1: كيف تقدّم نفسك بالفرنسية', dur:'' },
- { n:2, fr:'Bonjour, Bonsoir, Bonne nuit !', ar:'تحيات اليوم كله', id:'tqraNYUY1SE', desc:'الحلقة 2: تحيات اليوم كله بالفرنسية', dur:'' },
- { n:3, fr:"Tu viens d'où ?", ar:'العمر والجنسية', id:'oP4kOU2sr_0', desc:'الحلقة 3: منين انت؟ العمر والجنسية', dur:'' },
- { n:4, fr:'Voici ma famille !', ar:'عيلتي', id:'sEjv_Pimgac', desc:'الحلقة 4: عيلتي — أفراد العائلة', dur:'10:37' }
+ { n:1, fr:'Bonjour !', ar:'قدّم نفسك بالفرنسية', id:'_ZlbcVH8l2U', desc:'الحلقة 1: كيف تقدّم نفسك بالفرنسية', dur:'', at:'2026-12-09T10:17:16+00:00' },
+ { n:2, fr:'Bonjour, Bonsoir, Bonne nuit !', ar:'تحيات اليوم كله', id:'tqraNYUY1SE', desc:'الحلقة 2: تحيات اليوم كله بالفرنسية', dur:'', at:'2026-12-09T10:17:39+00:00' },
+ { n:3, fr:"Tu viens d'où ?", ar:'العمر والجنسية', id:'oP4kOU2sr_0', desc:'الحلقة 3: منين انت؟ العمر والجنسية', dur:'', at:'2026-12-09T10:18:01+00:00' },
+ { n:4, fr:'Voici ma famille !', ar:'عيلتي', id:'sEjv_Pimgac', desc:'الحلقة 4: عيلتي — أفراد العائلة', dur:'10:37', at:'2026-12-09T10:18:26+00:00' },
+ { n:5, fr:'Les couleurs !', ar:'الألوان حوالينا بالفرنسية', id:'viwAiu03UHM', desc:'Episode 5: الألوان حوالينا بالفرنسية — colours around us in French', dur:'', at:'2026-12-25T13:07:40+00:00' },
+ { n:6, fr:'Ma journée', ar:'احكي يومك كله بالفرنساوي من الصحيان للنوم', id:'v5D5uHV4KHw', desc:'Episode 6: احكي يومك كله بالفرنساوي من الصحيان للنوم — talk about your whole day in French', dur:'', at:'2026-12-25T13:10:06+00:00' },
+ { n:7, fr:"Qu'est-ce que tu aimes ?", ar:'إنت بتحب إيه؟', id:'YSRCWsUfGX8', desc:"Episode 7: إنت بتحب إيه؟ — say what you like in French: J'aime… / J'adore… / Je déteste…", dur:'', at:'2026-12-25T13:10:38+00:00' },
+ { n:8, fr:"Qu'est-ce que tu fais dans la vie ?", ar:'بتشتغل إيه؟', id:'OWEP0pD_Uyg', desc:'Episode 8: بتشتغل إيه؟ — jobs and professions in French: Les métiers', dur:'', at:'2026-12-25T13:11:04+00:00' }
 ];
 const POD_SH = [
  { id:'UypmkWQxWlQ', t:'قدّم نفسك بالفرنساوي في 3 جمل' },
@@ -14088,12 +14117,15 @@ const POD_SH = [
  { id:'3DADfjtQpFw', t:'قدّم عيلتك بالفرنساوي! Voici ma famille' }
 ];
 const podYid = u => { const i = embedInfo(u); return i && i.type === 'youtube' ? i.embed.split('/').pop() : null; };
+/* المصدر الوحيد لحلقات البودكاست الكاملة: الحلقات 1–8 في POD_DEF + أي حلقة جديدة يضيفها المدرس من قسم البودكاست (cat=بودكاست، ليست مقتطفاً ولا شورتاً).
+   هذه القائمة نفسها تغذّي قسم البودكاست وقسم الفيديوهات، بلا تكرار (نفس معرف يوتيوب مرة واحدة). */
 function podEps(){
   const eps = POD_DEF.map(e => Object.assign({ lv:'A1', db:null, url:'https://youtu.be/' + e.id }, e));
   const have = new Set(eps.map(e => e.id));
-  items.filter(i => i.kind === 'video' && i.cat === 'بودكاست' && i.ep_kind !== 'clip' && i.url).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).forEach(i => {
-    const id = podYid(i.url); if(!id || have.has(id)) return; have.add(id);
-    eps.push({ n:eps.length + 1, fr:i.title, ar:'', id, desc:i.description || '', dur:'', lv:i.level || 'A1', db:i, url:i.url });
+  const shorts = (typeof shortYtIds === 'function') ? shortYtIds() : new Set();
+  items.filter(i => i.kind === 'video' && i.cat === 'بودكاست' && i.ep_kind !== 'clip' && i.url && !isShortU(i.url)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).forEach(i => {
+    const id = podYid(i.url); if(!id || have.has(id) || shorts.has(id)) return; have.add(id);
+    eps.push({ n:Math.max(...eps.map(e => e.n), 0) + 1, fr:i.title, ar:'', id, desc:i.description || '', dur:'', lv:i.level || 'A1', db:i, url:i.url, at:i.created_at || '' });
   });
   return eps.sort((a, b) => b.n - a.n);
 }
@@ -14119,7 +14151,7 @@ function podCard(e){
       <div class="top"><h3>${lT('الحلقة','Épisode','Episode')} ${e.n} · ${podTitle(e)}</h3><span class="lv">${esc(e.lv)}</span></div>
       <p style="font-size:13.5px;color:var(--muted)">${esc(e.desc)}</p>
       <div class="tags"><span class="tag" data-dur="${e.id}" ${podDurOf(e) ? '' : 'hidden'}>${I('clock','s')} ${esc(podDurOf(e))}</span></div>
-      <div class="acts"><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('الحلقة على يوتيوب','Épisode sur YouTube','Episode on YouTube')}</a>${state.teacher && e.db ? `<select class="in" style="width:auto;display:inline-block" data-a="podKind" data-id="${e.db.id}" aria-label="${lT('نوع الحلقة','Type d’épisode','Episode type')}"><option value="full" ${(!e.db.ep_kind || e.db.ep_kind === 'full') ? 'selected' : ''}>${lT('كاملة','Complet','Full')}</option><option value="long" ${e.db.ep_kind === 'long' ? 'selected' : ''}>${lT('طويلة (+فيديوهات)','Long (+vidéos)','Long (+videos)')}</option><option value="clip" ${e.db.ep_kind === 'clip' ? 'selected' : ''}>${lT('مقتطف (فيديوهات)','Extrait (vidéos)','Clip (videos)')}</option></select><button class="btn del" data-a="delItem" data-id="${e.db.id}">${I('trash','s')} ${lT('حذف','Supprimer','Delete')}</button>` : ''}</div>
+      <div class="acts"><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('الحلقة على يوتيوب','Épisode sur YouTube','Episode on YouTube')}</a>${state.teacher && e.db ? `<select class="in" style="width:auto;display:inline-block" data-a="podKind" data-id="${e.db.id}" aria-label="${lT('نوع الحلقة','Type d’épisode','Episode type')}"><option value="full" ${(!e.db.ep_kind || e.db.ep_kind === 'full') ? 'selected' : ''}>${lT('كاملة (بودكاست + فيديوهات)','Complet (podcast + vidéos)','Full (podcast + videos)')}</option><option value="long" ${e.db.ep_kind === 'long' ? 'selected' : ''}>${lT('طويلة (بودكاست + فيديوهات)','Long (podcast + vidéos)','Long (podcast + videos)')}</option><option value="clip" ${e.db.ep_kind === 'clip' ? 'selected' : ''}>${lT('مقتطف/شورت (يُخفى من الاثنين)','Extrait/short (masqué des deux)','Clip/short (hidden from both)')}</option></select><button class="btn del" data-a="delItem" data-id="${e.db.id}">${I('trash','s')} ${lT('حذف','Supprimer','Delete')}</button>` : ''}</div>
     </div></div>`;
 }
 const podThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
