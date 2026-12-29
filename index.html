@@ -1046,7 +1046,8 @@ div.ch.right{background:#E4F5EC;border-color:#6CC49A}div.ch.wrong{background:#FD
 .podhome{display:grid;grid-template-columns:minmax(0,1fr);padding:0;overflow:hidden;margin-bottom:16px}
 .podhome .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px}
 @media(min-width:720px){.podhome{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.pthumb,.pshort{position:relative;border:0;padding:0;cursor:pointer;background:#0B1F3A;overflow:hidden;font:inherit}
+.pthumb,.pshort{position:relative;border:0;padding:0;cursor:pointer;background:radial-gradient(300px 200px at 85% -10%,rgba(232,213,166,.45),transparent 60%),linear-gradient(150deg,#13305A,#0B1F3A 70%);overflow:hidden;font:inherit}
+.reelph{position:absolute;inset:0;display:grid;place-items:center;color:#E8D5A6}.reelph svg{width:52px;height:52px;opacity:.85}
 .pthumb{aspect-ratio:16/9;width:100%}
 .pthumb img,.pshort img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
 .pplay{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
@@ -1328,7 +1329,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.29-p80</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.29-p81</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1378,11 +1379,13 @@ const MAX_SUB = 10 * 1024 * 1024;
 
 let toastT;
 function toast(msg, type){
+  try{ if(typeof UL !== 'undefined' && UL !== 'ar' && typeof uiT === 'function') msg = uiT(String(msg)); else if(typeof trText === 'function') msg = trText(String(msg)); }catch(e){}
   let t = $('#toast');
   if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   t.className = 'toast ' + (type||''); t.textContent = msg; t.style.display = 'block';
   clearTimeout(toastT); toastT = setTimeout(()=>t.style.display='none', 3800);
 }
+function uiConfirm(msg){ try{ if(typeof UL !== 'undefined' && UL !== 'ar' && typeof uiT === 'function') msg = uiT(String(msg)); }catch(e){} return window.confirm(msg); }
 function normUrl(u){
   u = String(u||'').trim(); if(!u) return null;
   if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
@@ -1618,7 +1621,7 @@ const LIVEH = {
     LIVE.rooms = null; await liveLoad(); toast(lT('تم الحفظ','Enregistré','Saved'), 'ok');
   },
   liveDel:async id => {
-    if(!confirm(lT('حذف رابط هذه الغرفة؟','Supprimer le lien de cette salle ?','Delete this room link?'))) return;
+    if(!uiConfirm(lT('حذف رابط هذه الغرفة؟','Supprimer le lien de cette salle ?','Delete this room link?'))) return;
     const r = await sb.from('live_rooms').delete().eq('provider', id);
     if(r.error){ toast(errMsg(r.error), 'err'); return; }
     LIVE.rooms = null; await liveLoad();
@@ -1787,9 +1790,21 @@ function videoCard(it){
       ${state.teacher && it._src !== 'link' && it._src !== 'podcast'?`<div class="acts"><button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button></div>`:''}
     </div></div>`;
 }
+function ytThumbFix(img){
+  /* YouTube serves a 120x90 grey placeholder with HTTP 200 when a thumbnail size does not exist,
+     so onerror alone never fires. Detect it by size and step down oar -> hq -> mq, then drop the
+     image so the basic navy/gold cover (icon + play) shows instead of a grey placeholder. */
+  try{
+    const id = img.dataset.yt; if(!id){ img.remove(); return; }
+    if(img.naturalWidth > 120) return;
+    const step = +(img.dataset.step || 0), next = ['hqdefault.jpg', 'mqdefault.jpg'][step];
+    if(next){ img.dataset.step = step + 1; img.src = 'https://i.ytimg.com/vi/' + id + '/' + next; }
+    else img.remove();
+  }catch(e){ try{ img.remove(); }catch(_){} }
+}
 function reelCard(it){
   const id = ytIdOf(it.url);
-  const cover = id ? `<img src="https://i.ytimg.com/vi/${id}/oardefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'">` : '';
+  const cover = `<span class="reelph" aria-hidden="true">${I('reel')}</span>` + (id ? `<img src="https://i.ytimg.com/vi/${id}/oardefault.jpg" alt="" loading="lazy" data-yt="${id}" onload="ytThumbFix(this)" onerror="ytThumbFix(this)">` : '');
   return `<div class="reelc"><button class="pshort reelbtn" data-a="podShort" data-id="${esc(id || '')}" aria-label="${esc(it.title)}">${cover}<span class="pplay">${I('play')}</span></button>
     <b dir="auto">${esc(it.title)}</b><small>${esc(it.level || 'A1')} · ${fmtDate(it.created_at)}</small>
     ${state.teacher && it._src !== 'link' ? `<button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button>` : ''}</div>`;
@@ -1860,7 +1875,7 @@ function renderSetup(){
   $('#nav').innerHTML = ''; $('#auth').innerHTML = ''; $('#tbar').innerHTML = '';
   $('#view').innerHTML = `<div class="setup"><h2>المنصة تحتاج إلى ربط قاعدة البيانات</h2><p style="color:var(--muted);margin-top:8px">ضع قيم <code>SUPABASE_URL</code> و <code>SUPABASE_KEY</code> في أعلى قسم السكربت.</p></div>`;
 }
-function render(){ const _v = document.getElementById('view'); if(_v) _v.dir = ''; const _r = render0(); try{ coverHook(); }catch(e){} uiPost(); return _r; }
+function render(){ const _v = document.getElementById('view'); if(_v) _v.dir = ''; const _r = render0(); try{ if(window._foRouted && typeof ROUTES !== 'undefined' && ROUTES[state.tab] && !state.loading) localStorage.setItem('fo_tab', state.tab); }catch(e){} try{ coverHook(); }catch(e){} uiPost(); return _r; }
 function a11yFix(root){ try{ (root || document).querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(e => { if(e.closest('label') || (e.id && document.querySelector('label[for="' + e.id + '"]'))) return; const t = e.getAttribute('placeholder') || e.getAttribute('title') || (e.tagName === 'SELECT' && e.options[0] ? e.options[0].text : ''); if(t) e.setAttribute('aria-label', String(t).trim().slice(0, 80)); }); }catch(_){} }
 function uiPost(){ try{ a11yFix(); }catch(_){} const v = document.getElementById('view'); if(!v) return; if(UL !== 'ar' && state.tab === 'grammar' && GRS.view === 'lesson' && GRS.lang !== 'en') v.dir = 'rtl'; else if(UL !== 'ar' && state.tab !== 'games') v.dir = 'ltr'; uiTr(v); const _tb = document.getElementById('tbar'); if(_tb) uiTr(_tb); }
 function render0(){
@@ -3027,7 +3042,7 @@ async function logout(){
 
 /* ============ الحذف ============ */
 async function delItem(id){
-  if(!confirm('حذف هذا العنصر نهائياً؟')) return;
+  if(!uiConfirm('حذف هذا العنصر نهائياً؟')) return;
   const it = items.find(i=>i.id===id); if(!it) return;
   const r = await sb.from('items').delete().eq('id', id);
   if(r.error){ toast('تعذر الحذف: '+errMsg(r.error),'err'); return; }
@@ -3035,7 +3050,7 @@ async function delItem(id){
   items = items.filter(i=>i.id!==id); render();
 }
 async function delQuiz(id){
-  if(!confirm('حذف الاختبار ونتائجه؟')) return;
+  if(!uiConfirm('حذف الاختبار ونتائجه؟')) return;
   const zq = quizzes.find(z=>z.id===id);
   const r = await sb.from('quizzes').delete().eq('id', id);
   if(r.error){ toast('تعذر الحذف: '+errMsg(r.error),'err'); return; }
@@ -3043,7 +3058,7 @@ async function delQuiz(id){
   quizzes = quizzes.filter(z=>z.id!==id); render();
 }
 async function delLink(id){
-  if(!confirm('حذف هذا الرابط؟')) return;
+  if(!uiConfirm('حذف هذا الرابط؟')) return;
   const r = await sb.from('links').delete().eq('id', id);
   if(r.error){ toast('تعذر الحذف: '+errMsg(r.error),'err'); return; }
   links = links.filter(x=>x.id!==id); render();
@@ -3051,7 +3066,7 @@ async function delLink(id){
 
 /* ============ محتوى تجريبي ============ */
 async function seed(){
-  if(!confirm('سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟')) return;
+  if(!uiConfirm('سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟')) return;
   toast('جارٍ إضافة المحتوى التجريبي...');
   try{
     const flag = 'data:image/svg+xml;utf8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='100' height='200' fill='#0055A4'/><rect x='100' width='100' height='200' fill='#fff'/><rect x='200' width='100' height='200' fill='#EF4135'/><rect width='300' height='200' fill='none' stroke='#cfd6e6' stroke-width='3'/></svg>");
@@ -3593,7 +3608,7 @@ function addClassForm(){
 }
 async function delClass(id){
   const n = students.filter(s=>s.class_id===id).length;
-  if(!confirm('حذف هذا الصف؟' + (n ? `\nسيبقى ${n} طالب بدون صف.` : ''))) return;
+  if(!uiConfirm('حذف هذا الصف؟' + (n ? `\nسيبقى ${n} طالب بدون صف.` : ''))) return;
   const r = await sb.from('classes').delete().eq('id', id);
   if(r.error){
     toast(/foreign key|violates/i.test(errMsg(r.error)) ? 'لا يمكن حذف الصف: يوجد محتوى (دروس/اختبارات/روابط) مرتبط به. احذف المحتوى أولاً.' : 'تعذر الحذف: '+errMsg(r.error), 'err');
@@ -3704,7 +3719,7 @@ async function doResetPw(id){
 }
 async function delStudent(id){
   const s = students.find(x=>x.id===id); if(!s) return;
-  if(!confirm(`حذف حساب الطالب "${s.full_name}" نهائياً؟`)) return;
+  if(!uiConfirm(`حذف حساب الطالب "${s.full_name}" نهائياً؟`)) return;
   const r = await sb.rpc('admin_delete_student', { p_user:id });
   if(r.error){ toast('تعذر الحذف: ' + errMsg(r.error), 'err'); return; }
   students = students.filter(x=>x.id!==id); render(); toast('تم حذف الحساب','ok');
@@ -3828,7 +3843,7 @@ function bellRead(){ lsSet(BELL_SEEN, new Date().toISOString()); bell.items = be
 function bellDis(id){ const d = bellDismissed(); if(!d.includes(id)) d.push(id); lsSet(BELL_DIS, JSON.stringify(d)); bell.items = bell.items.filter(i=>i.id!==id); bellBadge(); bellOpen(); }
 async function bellDel(id){
   const a = (bell.items.find(i=>i.id===id)||{}).a;
-  if(!confirm('حذف هذا الحساب نهائياً؟\n' + (a ? a.email : ''))) return;
+  if(!uiConfirm('حذف هذا الحساب نهائياً؟\n' + (a ? a.email : ''))) return;
   const r = await sb.rpc('admin_delete_student', { p_user:id });
   if(r.error){ toast(errMsg(r.error), 'err'); return; }
   bell.items = bell.items.filter(i=>i.id!==id); bellBadge(); toast('حُذف الحساب', 'ok'); bellOpen();
@@ -4757,7 +4772,7 @@ function giManage(){
   openModal(`<h3>أسئلتي (${gameItems.length})</h3>` + (gameItems.length ? `<div class="gilist">${gameItems.map(it=>`<div class="giitem"><div class="gitx"><b dir="auto">${esc(giSummary(it))}</b><small>${it.item_id ? 'لعبة درس · ' : ''}${esc(name(it.game))} · ${esc(it.level)} · ${it.class_id ? esc((classes.find(c=>c.id===it.class_id)||{}).name||'صف') : 'كل الطلاب'}</small></div><button class="btn del" data-a="giDel" data-id="${it.id}" aria-label="حذف">${I('trash','s')}</button></div>`).join('')}</div>` : '<p class="cap">لم تضف أي أسئلة بعد.</p>'), true);
 }
 async function giDel(id){
-  if(!confirm('حذف هذا السؤال نهائياً؟')) return;
+  if(!uiConfirm('حذف هذا السؤال نهائياً؟')) return;
   const r = await sb.from('game_items').delete().eq('id', id);
   if(r.error){ toast('تعذر الحذف: ' + errMsg(r.error), 'err'); return; }
   await loadGameItems(); if(GI_ITEM) lgManage(GI_ITEM); else giManage(); render();
@@ -8940,7 +8955,7 @@ const RESH = {
   resStudent:id => { const r = resRowsSrc().find(x => x.id === id); if(!r) return; closeModal(); RES.q = resCtx().info(r).name; RES.quiz = 'all'; RES.cls = 'all'; RES.per = 'all'; RES.band = 'all'; RES.limit = 30; resDraw(); window.scrollTo(0, 0); },
   resQuizF:id => { const r = resRowsSrc().find(x => x.id === id); if(!r) return; closeModal(); RES.quiz = r.quiz_id; RES.q = ''; RES.cls = 'all'; RES.per = 'all'; RES.band = 'all'; RES.limit = 30; resDraw(); window.scrollTo(0, 0); },
   resDel:async id => {
-    if(!confirm('حذف هذه النتيجة نهائياً؟ لا يمكن التراجع.')) return;
+    if(!uiConfirm('حذف هذه النتيجة نهائياً؟ لا يمكن التراجع.')) return;
     const { error } = await sb.from('results').delete().eq('id', id);
     if(error){ toast('تعذر الحذف: ' + errMsg(error), 'err'); return; }
     RES.rows = RES.rows.filter(x => x.id !== id); closeModal(); resUpdate(); toast('تم حذف النتيجة', 'ok');
@@ -12328,7 +12343,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.29-p80';
+const APP_VER = 'v2026.12.29-p81';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -12850,7 +12865,7 @@ const AIESH = {
   aiEsDraft:async k => {
     const box = document.getElementById('aies_' + k), c = GRADE_CTX; if(!box || !c) return;
     const e = c.essay[k] || {}, q = c.qsn[k] || { q:'' }, mx = e.p || q.pts || 5;
-    if(!confirm('سيُرسل نص إجابة الطالب فقط إلى الذكاء الاصطناعي لاقتراح مسودة، دون اسمه أو أي بيانات تعريفية. الدرجة الرسمية تبقى لك. هل تتابع؟')) return;
+    if(!uiConfirm('سيُرسل نص إجابة الطالب فقط إلى الذكاء الاصطناعي لاقتراح مسودة، دون اسمه أو أي بيانات تعريفية. الدرجة الرسمية تبقى لك. هل تتابع؟')) return;
     box.innerHTML = '<p class="cap">⏳ جارٍ إعداد المسودة…</p>';
     try{
       const d = await aiCall({ action:'essay_draft', q:String(q.q || ''), model:String(c.ex[k] || ''), text:String(e.t || ''), max:mx });
@@ -12893,7 +12908,7 @@ const WRAIH = {
     const n = (text.trim().match(/\S+/g) || []).length, min = tk.n || 0;
     if(text.trim().length < 15){ toast(lT('اكتب نصاً أطول قليلاً أولاً.', 'Écris d\'abord un texte un peu plus long.', 'Write a slightly longer text first.'), 'err'); return; }
     if(text.length > 1600){ toast(lT('النص أطول من حد التصحيح التدريبي (1600 حرف). قسّمه إلى جزأين.', 'Texte trop long (max 1600 caractères). Coupe-le en deux.', 'Text too long for practice feedback (max 1600 characters). Split it in two.'), 'err'); return; }
-    if(min && n < min && !confirm(lT('نصك ' + n + ' كلمة وهو أقصر من الحد المطلوب (' + min + '). هل تريد التصحيح رغم ذلك؟', 'Ton texte fait ' + n + ' mots, moins que le minimum (' + min + '). Corriger quand même ?', 'Your text is ' + n + ' words, shorter than the minimum (' + min + '). Check it anyway?'))) return;
+    if(min && n < min && !uiConfirm(lT('نصك ' + n + ' كلمة وهو أقصر من الحد المطلوب (' + min + '). هل تريد التصحيح رغم ذلك؟', 'Ton texte fait ' + n + ' mots, moins que le minimum (' + min + '). Corriger quand même ?', 'Your text is ' + n + ' words, shorter than the minimum (' + min + '). Check it anyway?'))) return;
     LJ.wrb = true; if(box) box.innerHTML = '<p class="cap">⏳ ' + lT('جارٍ التصحيح…', 'Correction en cours…', 'Checking…') + '</p>';
     try{
       const d = await aiCall({ action:'essay_check', task:lt3(tk.p), criteria:(tk.c || []).map(lt3).join(' | '), text, level:LJ.L, lang:aiTr() });
@@ -12973,8 +12988,8 @@ const WSH = {
     if(WRC[les.id] === undefined){ toast(lT('انتظر لحظة ثم أعد المحاولة.', 'Patiente un instant puis réessaie.', 'Wait a moment and try again.'), 'err'); return; }
     const ta = document.getElementById('wrta'), body = ta ? ta.value : '', n = (body.trim().match(/\S+/g) || []).length, min = lvX(les).tk.n || 0;
     if(body.trim().length < 15){ toast(lT('اكتب نصاً أطول قليلاً أولاً.', 'Écris d\'abord un texte un peu plus long.', 'Write a slightly longer text first.'), 'err'); return; }
-    if(min && n < min && !confirm(lT('نصك ' + n + ' كلمة وهو أقصر من الحد المطلوب (' + min + '). هل تريد إرساله رغم ذلك؟', 'Ton texte fait ' + n + ' mots, moins que le minimum (' + min + '). L\'envoyer quand même ?', 'Your text is ' + n + ' words, shorter than the minimum (' + min + '). Send it anyway?'))) return;
-    if(!confirm(lT('سيرى معلمك نصك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه. هل تريد الإرسال؟', 'Ton professeur verra ton texte. Tu peux le modifier et le renvoyer avant sa correction. Envoyer ?', 'Your teacher will see your text. You can edit and resend it before it is reviewed. Send it?'))) return;
+    if(min && n < min && !uiConfirm(lT('نصك ' + n + ' كلمة وهو أقصر من الحد المطلوب (' + min + '). هل تريد إرساله رغم ذلك؟', 'Ton texte fait ' + n + ' mots, moins que le minimum (' + min + '). L\'envoyer quand même ?', 'Your text is ' + n + ' words, shorter than the minimum (' + min + '). Send it anyway?'))) return;
+    if(!uiConfirm(lT('سيرى معلمك نصك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه. هل تريد الإرسال؟', 'Ton professeur verra ton texte. Tu peux le modifier et le renvoyer avant sa correction. Envoyer ?', 'Your teacher will see your text. You can edit and resend it before it is reviewed. Send it?'))) return;
     WRS.busy = true;
     try{ const ok = await wrCloudSave(les, 'submitted'); if(ok) toast(lT('أُرسلت كتابتك إلى معلمك ✓', 'Texte envoyé à ton professeur ✓', 'Your text was sent to your teacher ✓'), 'ok'); else toast(lT('تعذّر الإرسال.', 'Envoi impossible.', 'Could not send.'), 'err'); }
     catch(e){ toast(lT('تعذّر الإرسال. حاول مرة أخرى.', 'Envoi impossible. Réessaie.', 'Could not send. Try again.'), 'err'); }
@@ -13516,7 +13531,7 @@ Object.assign(DLFH, {
     if(DLW.C[id] === undefined){ toast(lT('انتظر لحظة ثم أعد المحاولة.', 'Patiente un instant puis réessaie.', 'Wait a moment and try again.'), 'err'); dlwLoad(id); return; }
     const cur = DLW.C[id]; if(cur && cur.status === 'reviewed') return; const ta = document.getElementById('dlwta'), body = (ta ? ta.value : dlwGet(id)), n = (body.trim().match(/\S+/g) || []).length;
     if(body.trim().length < 15){ toast(lT('اكتب نصاً أطول قليلاً أولاً.', 'Écris d\'abord un texte un peu plus long.', 'Write a slightly longer text first.'), 'err'); return; }
-    if(!confirm(lT('سيرى معلمك نصك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه. هل تريد الإرسال؟', 'Ton professeur verra ton texte. Tu peux le modifier et le renvoyer avant sa correction. Envoyer ?', 'Your teacher will see your text. You can edit and resend it before it is reviewed. Send it?'))) return;
+    if(!uiConfirm(lT('سيرى معلمك نصك. تستطيع تعديله وإعادة الإرسال قبل أن يراجعه. هل تريد الإرسال؟', 'Ton professeur verra ton texte. Tu peux le modifier et le renvoyer avant sa correction. Envoyer ?', 'Your teacher will see your text. You can edit and resend it before it is reviewed. Send it?'))) return;
     DLW.busy = true; const now = new Date().toISOString(), R = DLW.R[id], ai = R && R.text === body ? R.d : null;
     try{ let res;
       if(cur && cur.id) res = await sb.from('writing_submissions').update({ body, words:n, ai_check:ai, status:'submitted', submitted_at:now, updated_at:now }).eq('id', cur.id).select('id,status,body,teacher_note,teacher_grade').maybeSingle();
@@ -13557,7 +13572,7 @@ Object.assign(DLFH, {
 
 
 /* ===== p75: روابط الأقسام (#/قسم) + عنوان ووصف لكل قسم ===== */
-const ROUTES = { placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', quizzes:'quizzes', reels:'reels' };
+const ROUTES = { home:'home', placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', quizzes:'quizzes', reels:'reels', live:'live', mine:'my-results', results:'results', track:'tracking', people:'classes', writings:'writings', plres:'placement-results', aiadmin:'ai-admin' };
 const SEO_T = {
   placement:[['حدّد مستواك في الفرنسية','Testez votre niveau de français','Find your French level'],['اختبار مستوى مجاني بأسئلة قواعد ومفردات وقراءة واستماع، يعطيك تقديراً تقريبياً لمستواك وخطة بداية.','Test de niveau gratuit : grammaire, vocabulaire, lecture et écoute, avec une estimation approximative et un plan de départ.','Free placement test with grammar, vocabulary, reading and listening: an approximate level and a starting plan.']],
   delf:[['DELF — تدريب على الامتحان','DELF — entraînement à l’examen','DELF — exam practice'],['دروس وتدريبات DELF أصلية: فهم شفهي ومكتوب وكتابة وتحدث مع امتحانات تجريبية في A1، وفهم شفهي ومكتوب في A2.','Leçons et exercices DELF originaux : A1 complet avec examens blancs, A2 en cours (compréhension orale et écrite).','Original DELF lessons and practice: full A1 with mock exams, A2 in progress (listening and reading).']],
@@ -13585,13 +13600,30 @@ function seoApply(tab){
 }
 function tabSlug(id){ return ROUTES[id] || ''; }
 function tabFromHash(){ const m = (location.hash || '').match(/^#\/([a-z-]+)\/?$/i); if(!m) return ''; const sl = m[1].toLowerCase(); return Object.keys(ROUTES).find(k => ROUTES[k] === sl) || ''; }
-function hashPush(id){ try{ const h = ROUTES[id] ? '#/' + ROUTES[id] : ''; if((location.hash || '') === h) return; history.pushState(null, '', location.pathname + location.search + h); }catch(_){} }
+function tabSave(id){ try{ if(ROUTES[id]) localStorage.setItem('fo_tab', id); }catch(_){} }
+function hashPush(id){ tabSave(id); try{ const h = ROUTES[id] ? '#/' + ROUTES[id] : ''; if((location.hash || '') === h) return; history.pushState(null, '', location.pathname + location.search + h); }catch(_){} }
+function savedTab(){
+  /* Refresh / PWA reopen with no hash: return to the last section instead of the homepage.
+     Role-gated sections are only restored for the matching signed-in role. */
+  try{
+    const id = localStorage.getItem('fo_tab') || '';
+    if(!ROUTES[id]) return 'home';
+    if(['results','track','people','writings','plres','aiadmin'].includes(id) && !state.teacher) return 'home';
+    if(id === 'mine' && !(state.me && state.me.student)) return 'home';
+    if(id === 'live' && !(state.teacher || (state.me && state.me.student))) return 'home';
+    return id;
+  }catch(_){ return 'home'; }
+}
 function routeFromHash(){
   try{
     if(state.loading) return;
-    const id = tabFromHash() || (((location.hash || '') === '' || location.hash === '#') ? 'home' : '');
-    if(!id || id === state.tab) return;
+    const id = tabFromHash() || (((location.hash || '') === '' || location.hash === '#') ? savedTab() : '');
+    window._foRouted = true;
+    if(!id) return;
+    tabSave(id);
+    if(id === state.tab){ if(!location.hash && ROUTES[id]) hashPush(id); return; }
     H.tab(id, null, true);
+    if(!location.hash && ROUTES[id]) hashPush(id);
   }catch(_){}
 }
 window.addEventListener('popstate', routeFromHash);
@@ -13778,17 +13810,21 @@ function plFix(t){
   return t.replace(/(\d+)(\s+)([A-Za-zÀ-ÿ']+)\((zes|s|x|es)\)/g, (m, n, sp, w, suf) => { const k = +n; const one = UL === 'fr' ? k <= 1 : k === 1; return n + sp + w + (one ? '' : suf); });
 }
 function uiT(s){
-  if(UL === 'ar') return s;
+  try{ return uiT0(s); }catch(e){ return s; }
+}
+function uiT0(s){
+  if(typeof UL === 'undefined' || UL === 'ar' || !s) return s;
   const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], t = s.trim();
   if(!t) return s;
   const d = UI_D[UL];
   if(d[t] !== undefined) return lead + d[t] + trail;
   for(const [re, r] of UI_R[UL]) if(re.test(t)) return lead + plFix(t.replace(re, r)) + trail;
+  if(/ · | — /.test(t)){ const parts = t.split(/( · | — )/); let ch = false; const out = parts.map((x, i) => { if(i % 2) return x; const y = uiT0(x); if(y !== x) ch = true; return y; }).join(''); if(ch) return lead + out + trail; }
   if(/[\u0600-\u06FF]/.test(t)){ let u = t, ch = false; for(const [ar, tr] of UI_FRAG[UL]){ if(u.indexOf(ar) >= 0){ u = u.split(ar).join(tr); ch = true; } } if(ch) return lead + u + trail; }
   return s;
 }
 function uiTr(root){
-  if(UL === 'ar' || !root) return;
+  if(typeof UL === 'undefined' || UL === 'ar' || !root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
   while(w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n => { const p = n.parentElement; if(p && p.closest('[data-notr]')) return; const v = uiT(n.nodeValue); if(v !== n.nodeValue) n.nodeValue = v; });
@@ -13800,7 +13836,7 @@ function uiSwitch(){
 function uiShell(){
   const a = document.getElementById('auth'); if(a) a.insertAdjacentHTML('afterbegin', uiSwitch());
   document.documentElement.setAttribute('lang', UL); document.documentElement.setAttribute('dir', UL === 'ar' ? 'rtl' : 'ltr');
-  ['nav','bnav','auth'].forEach(id => { const e = document.getElementById(id); if(e){ uiTr(e); } });
+  ['nav','bnav','auth','seoIntro'].forEach(id => { const e = document.getElementById(id); if(e){ uiTr(e); } });
   const nv = document.getElementById('nav'); if(nv) nv.dir = UL === 'ar' ? '' : 'ltr';
 }
 const DASHH_UI = { uiLang:id => {
@@ -14068,7 +14104,7 @@ function podHome(){
   const eps = podEps(); if(!eps.length) return '';
   const e = eps[0];
   return `<h2 class="st"><span>${I('podcast')} ${lT('أحدث حلقة بودكاست','Dernier épisode du podcast','Latest podcast episode')}</span><button class="more" data-a="tab" data-id="podcast">${lT('عرض الكل','Tout voir','View all')}</button></h2>
-   <div class="card podhome"><button class="pthumb" data-a="podPlay" data-id="${e.id}" aria-label="${lT('تشغيل','Lire','Play')}"><img src="${podThumb(e.id)}" alt="" loading="lazy"><span class="pplay">${I('play')}</span></button>
+   <div class="card podhome"><button class="pthumb" data-a="podPlay" data-id="${e.id}" aria-label="${lT('تشغيل','Lire','Play')}"><span class="reelph" aria-hidden="true">${I('podcast')}</span><img src="${podThumb(e.id)}" alt="" loading="lazy" data-yt="${e.id}" data-step="1" onload="ytThumbFix(this)" onerror="ytThumbFix(this)"><span class="pplay">${I('play')}</span></button>
     <div class="body"><h3>${lT('الحلقة','Épisode','Episode')} ${e.n} · ${podTitle(e)}</h3><p style="font-size:13.5px;color:var(--muted)">${esc(e.desc)}</p>
     <div class="acts"><button class="btn" data-a="podPlay" data-id="${e.id}">${I('play','s')} ${lT('تشغيل','Lire','Play')}</button><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} YouTube</a></div></div></div>`;
 }
@@ -14081,6 +14117,129 @@ UI_R.en.unshift([/^(\d+) محاولة · بلا حد$/,'$1 attempt(s) · unlimit
 Object.assign(UI_D.en, {'محاولات بلا حد':'Unlimited attempts','محاولة أخرى (بلا حد)':'Try again (unlimited)','بلا حد (محاولات غير محدودة)':'Unlimited (no limit on attempts)','20':'20'}); Object.assign(UI_D.fr, {'محاولات بلا حد':'Tentatives illimitées','محاولة أخرى (بلا حد)':'Réessayer (illimité)','بلا حد (محاولات غير محدودة)':'Illimité (tentatives sans limite)'});
 Object.assign(UI_D.en, {'البودكاست':'Podcast','مقفول':'Locked','اضغط إغلاق مرة أخرى للخروج — ستُلغى إجاباتك':'Press close again to exit — your answers will be discarded','اضغط إغلاق مرة أخرى للخروج — تُحفظ مسودتك تلقائياً':'Press close again to exit — your draft is saved automatically'}); Object.assign(UI_D.fr, {'البودكاست':'Podcast','مقفول':'Verrouillé','اضغط إغلاق مرة أخرى للخروج — ستُلغى إجاباتك':'Appuie encore sur Fermer pour quitter — tes réponses seront perdues','اضغط إغلاق مرة أخرى للخروج — تُحفظ مسودتك تلقائياً':'Appuie encore sur Fermer pour quitter — ton brouillon est enregistré'});
 
+
+
+/* ===== Step 6 (29 Dec 2026): FR/EN complete for UI, notifications (bell/toast/confirm) and games fallback.
+   Arabic UI text, content titles, data, function, icon order and visual identity are unchanged:
+   unknown strings fall back to the original Arabic. ===== */
+Object.assign(UI_D.fr, {
+ 'لا توجد اختبارات بعد':'Pas encore de quiz','أنشئ اختباراً بوقت محدد أو بدون وقت.':'Crée un quiz avec ou sans limite de temps.','ستظهر الاختبارات هنا.':'Les quiz apparaîtront ici.','لا توجد اختبارات مطابقة':'Aucun quiz correspondant',
+ 'التنبيهات':'Notifications','⚠ حساب غير معروف':'⚠ Compte inconnu','أعرفه، تجاهل':'Je le connais, ignorer','حذف الحساب':'Supprimer le compte','تصحيح الآن':'Corriger maintenant',
+ 'كشف الحسابات الغريبة غير مفعّل بعد: شغّل سكربت v9a في Supabase.':'La détection des comptes inconnus n’est pas encore active : lance le script v9a dans Supabase.',
+ 'لا توجد تنبيهات جديدة':'Aucune nouvelle notification','ستظهر هنا التسليمات والنتائج والحسابات الجديدة.':'Les devoirs rendus, résultats et nouveaux comptes apparaîtront ici.','تعليم الكل كمقروء':'Tout marquer comme lu',
+ 'طالب غير مسجّل':'Élève non inscrit','طالب غير معروف الاسم':'Élève (nom inconnu)','واجب':'Devoir',
+ 'تعذر تحميل بعض الملفات الخاصة بالصف. حدّث الصفحة وحاول مرة أخرى.':'Certains fichiers de la classe n’ont pas pu être chargés. Actualise la page et réessaie.',
+ 'الرابط غير صحيح':'Lien invalide','ضع رابط يوتيوب للحلقة':'Ajoute le lien YouTube de l’épisode','تمت الإضافة':'Ajouté',
+ 'تعذر تحميل إجابات الاختبار للتعديل':'Impossible de charger les réponses du quiz pour les modifier','اكتب عنوان الاختبار':'Écris le titre du quiz','يوجد سؤال بدون نص':'Une question n’a pas de texte',
+ 'أضف سؤالاً واحداً على الأقل':'Ajoute au moins une question','رابط المرفق غير صحيح':'Lien de la pièce jointe invalide','تم حفظ التعديلات':'Modifications enregistrées','تم حفظ الاختبار':'Quiz enregistré',
+ 'هذا الاختبار مغلق':'Ce quiz est fermé','اكتب اسمك أولاً':'Écris d’abord ton nom','تفاصيل الإجابات غير متوفرة لهذا الاختبار':'Le détail des réponses n’est pas disponible pour ce quiz',
+ 'تعذر فتح نافذة الطباعة':'Impossible d’ouvrir la fenêtre d’impression','في نافذة الطباعة اختر «حفظ بصيغة PDF» ثم اضغط تنزيل':'Dans la fenêtre d’impression, choisis « Enregistrer au format PDF » puis Télécharger',
+ 'تعذر تجهيز ملف PDF':'Impossible de préparer le fichier PDF','تعذر تحميل إجابات الطالب':'Impossible de charger les réponses de l’élève',
+ 'تمت إضافة الرابط':'Lien ajouté','جارٍ إضافة المحتوى التجريبي...':'Ajout du contenu d’essai…','تمت إضافة المحتوى التجريبي':'Contenu d’essai ajouté',
+ 'هذا ملف JSON: سيُستورد كأسئلة ولن يُرفع كمرفق':'C’est un fichier JSON : il sera importé comme questions, pas comme pièce jointe',
+ 'ملف JSON لا يصلح صورة. استعمل زر «استيراد الأسئلة من ملف JSON».':'Un fichier JSON n’est pas une image. Utilise le bouton « Importer les questions depuis un fichier JSON ».',
+ 'تم النسخ':'Copié','تعذر النسخ':'Copie impossible','المتصفح لا يدعم النسخ، استخدم الطباعة':'Le navigateur ne permet pas la copie, utilise l’impression',
+ 'تمت إضافة الصف':'Classe ajoutée','تم حذف الصف':'Classe supprimée','اسم الدخول غير صالح: حروف إنجليزية وأرقام فقط، أو بريد صحيح':'Identifiant invalide : lettres anglaises et chiffres uniquement, ou un e-mail valide',
+ 'كلمة المرور 6 أحرف على الأقل':'Le mot de passe doit faire au moins 6 caractères','اسم الدخول مستخدم من قبل':'Cet identifiant est déjà utilisé','اكتب اسم طالب واحد على الأقل':'Écris au moins un nom d’élève',
+ 'الحد الأقصى 40 طالباً في المرة':'Maximum 40 élèves à la fois','تم حذف الحساب':'Compte supprimé','تم نقل الطالب':'Élève déplacé',
+ '⚠ حساب غير معروف سُجّل في الموقع':'⚠ Un compte inconnu s’est inscrit sur le site','🔔 تنبيه جديد':'🔔 Nouvelle notification','حُذف الحساب':'Compte supprimé',
+ 'كلمتا المرور غير متطابقتين':'Les deux mots de passe ne correspondent pas','تم تغيير كلمة المرور':'Mot de passe modifié','تمت إضافة السؤال':'Question ajoutée',
+ 'أسئلة هذه اللعبة غير كافية بعد.':'Pas encore assez de questions pour ce jeu.','لا توجد أسئلة كافية في هذا المستوى بعد. جرّب مستوى آخر أو لعبة أخرى.':'Pas encore assez de questions à ce niveau. Essaie un autre niveau ou un autre jeu.',
+ 'لا توجد أسئلة كافية لهذه اللعبة في هذا الدرس.':'Pas assez de questions pour ce jeu dans cette leçon.',
+ 'لا توجد نتائج للتصدير':'Aucun résultat à exporter','لا توجد تسليمات للتصدير':'Aucun devoir rendu à exporter','تم حذف النتيجة':'Résultat supprimé',
+ 'تم حفظ الإعدادات':'Réglages enregistrés','تعذّر الحفظ':'Enregistrement impossible','اكتب الشرح أولاً':'Écris d’abord l’explication','تم اعتماد الشرح':'Explication approuvée','تعذّر التنفيذ':'Action impossible',
+ 'هذه الميزة للمعلم فقط':'Cette fonction est réservée au professeur','جارٍ تجهيز النسخة…':'Préparation de la copie…','تعذّر جلب الشروح':'Impossible de récupérer les explications','لا توجد شروح معتمدة بعد':'Aucune explication approuvée pour l’instant',
+ 'نُسخت المسودة. راجعها ثم اضغط «حفظ التصحيح».':'Brouillon copié. Relis-le puis appuie sur « Enregistrer la correction ».',
+ 'الدرجة من 0 إلى 10':'La note va de 0 à 10','اكتب ملاحظة أو درجة':'Écris une remarque ou une note','تم اعتماد الملاحظة والدرجة ✓':'Remarque et note approuvées ✓',
+ 'حذف هذا العنصر نهائياً؟':'Supprimer définitivement cet élément ?','حذف الاختبار ونتائجه؟':'Supprimer le quiz et ses résultats ?','حذف هذا الرابط؟':'Supprimer ce lien ?',
+ 'سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟':'Un quiz d’essai (avec image et explications), deux leçons avec liens externes et 8 liens utiles seront ajoutés. Tu pourras les supprimer plus tard. Continuer ?',
+ 'حذف هذا الصف؟':'Supprimer cette classe ?','حذف هذا السؤال نهائياً؟':'Supprimer définitivement cette question ?','حذف هذه النتيجة نهائياً؟ لا يمكن التراجع.':'Supprimer définitivement ce résultat ? Action irréversible.',
+ 'سيُرسل نص إجابة الطالب فقط إلى الذكاء الاصطناعي لاقتراح مسودة، دون اسمه أو أي بيانات تعريفية. الدرجة الرسمية تبقى لك. هل تتابع؟':'Seul le texte de la réponse de l’élève sera envoyé à l’IA pour proposer un brouillon, sans son nom ni aucune donnée personnelle. La note officielle reste la tienne. Continuer ?',
+ '🎧 جارٍ الاستماع… قل الكلمة الآن':'🎧 J’écoute… dis le mot maintenant','✅ نطقك واضح، أحسنت!':'✅ Prononciation claire, bravo !','🔁 اقتربت! استمع للنطق الصحيح وأعد المحاولة':'🔁 Presque ! Écoute la bonne prononciation et réessaie',
+ '❌ لم أفهم الكلمة. استمع للنطق الصحيح وأعد المحاولة':'❌ Je n’ai pas compris le mot. Écoute la bonne prononciation et réessaie','🔇 لم أسمع شيئاً. اقترب من الميكروفون وأعد المحاولة':'🔇 Je n’ai rien entendu. Rapproche-toi du micro et réessaie'
+});
+Object.assign(UI_D.en, {
+ 'لا توجد اختبارات بعد':'No quizzes yet','أنشئ اختباراً بوقت محدد أو بدون وقت.':'Create a quiz with or without a time limit.','ستظهر الاختبارات هنا.':'Quizzes will appear here.','لا توجد اختبارات مطابقة':'No matching quizzes',
+ 'التنبيهات':'Notifications','⚠ حساب غير معروف':'⚠ Unknown account','أعرفه، تجاهل':'I know them, ignore','حذف الحساب':'Delete account','تصحيح الآن':'Grade now',
+ 'كشف الحسابات الغريبة غير مفعّل بعد: شغّل سكربت v9a في Supabase.':'Unknown-account detection is not active yet: run the v9a script in Supabase.',
+ 'لا توجد تنبيهات جديدة':'No new notifications','ستظهر هنا التسليمات والنتائج والحسابات الجديدة.':'Submissions, results and new accounts will appear here.','تعليم الكل كمقروء':'Mark all as read',
+ 'طالب غير مسجّل':'Unregistered student','طالب غير معروف الاسم':'Student (name unknown)','واجب':'Homework',
+ 'تعذر تحميل بعض الملفات الخاصة بالصف. حدّث الصفحة وحاول مرة أخرى.':'Some class files could not be loaded. Refresh the page and try again.',
+ 'الرابط غير صحيح':'Invalid link','ضع رابط يوتيوب للحلقة':'Add the YouTube link for the episode','تمت الإضافة':'Added',
+ 'تعذر تحميل إجابات الاختبار للتعديل':'Could not load the quiz answers for editing','اكتب عنوان الاختبار':'Write the quiz title','يوجد سؤال بدون نص':'A question has no text',
+ 'أضف سؤالاً واحداً على الأقل':'Add at least one question','رابط المرفق غير صحيح':'Invalid attachment link','تم حفظ التعديلات':'Changes saved','تم حفظ الاختبار':'Quiz saved',
+ 'هذا الاختبار مغلق':'This quiz is closed','اكتب اسمك أولاً':'Write your name first','تفاصيل الإجابات غير متوفرة لهذا الاختبار':'Answer details are not available for this quiz',
+ 'تعذر فتح نافذة الطباعة':'Could not open the print window','في نافذة الطباعة اختر «حفظ بصيغة PDF» ثم اضغط تنزيل':'In the print window choose “Save as PDF”, then Download',
+ 'تعذر تجهيز ملف PDF':'Could not prepare the PDF file','تعذر تحميل إجابات الطالب':'Could not load the student’s answers',
+ 'تمت إضافة الرابط':'Link added','جارٍ إضافة المحتوى التجريبي...':'Adding sample content…','تمت إضافة المحتوى التجريبي':'Sample content added',
+ 'هذا ملف JSON: سيُستورد كأسئلة ولن يُرفع كمرفق':'This is a JSON file: it will be imported as questions, not uploaded as an attachment',
+ 'ملف JSON لا يصلح صورة. استعمل زر «استيراد الأسئلة من ملف JSON».':'A JSON file is not an image. Use the “Import questions from a JSON file” button.',
+ 'تم النسخ':'Copied','تعذر النسخ':'Copy failed','المتصفح لا يدعم النسخ، استخدم الطباعة':'Your browser does not support copying; use printing',
+ 'تمت إضافة الصف':'Class added','تم حذف الصف':'Class deleted','اسم الدخول غير صالح: حروف إنجليزية وأرقام فقط، أو بريد صحيح':'Invalid username: English letters and numbers only, or a valid email',
+ 'كلمة المرور 6 أحرف على الأقل':'Password must be at least 6 characters','اسم الدخول مستخدم من قبل':'That username is already taken','اكتب اسم طالب واحد على الأقل':'Write at least one student name',
+ 'الحد الأقصى 40 طالباً في المرة':'Maximum 40 students at a time','تم حذف الحساب':'Account deleted','تم نقل الطالب':'Student moved',
+ '⚠ حساب غير معروف سُجّل في الموقع':'⚠ An unknown account registered on the site','🔔 تنبيه جديد':'🔔 New notification','حُذف الحساب':'Account deleted',
+ 'كلمتا المرور غير متطابقتين':'The two passwords do not match','تم تغيير كلمة المرور':'Password changed','تمت إضافة السؤال':'Question added',
+ 'أسئلة هذه اللعبة غير كافية بعد.':'Not enough questions for this game yet.','لا توجد أسئلة كافية في هذا المستوى بعد. جرّب مستوى آخر أو لعبة أخرى.':'Not enough questions at this level yet. Try another level or another game.',
+ 'لا توجد أسئلة كافية لهذه اللعبة في هذا الدرس.':'Not enough questions for this game in this lesson.',
+ 'لا توجد نتائج للتصدير':'No results to export','لا توجد تسليمات للتصدير':'No submissions to export','تم حذف النتيجة':'Result deleted',
+ 'تم حفظ الإعدادات':'Settings saved','تعذّر الحفظ':'Save failed','اكتب الشرح أولاً':'Write the explanation first','تم اعتماد الشرح':'Explanation approved','تعذّر التنفيذ':'Action failed',
+ 'هذه الميزة للمعلم فقط':'This feature is for the teacher only','جارٍ تجهيز النسخة…':'Preparing the copy…','تعذّر جلب الشروح':'Could not fetch the explanations','لا توجد شروح معتمدة بعد':'No approved explanations yet',
+ 'نُسخت المسودة. راجعها ثم اضغط «حفظ التصحيح».':'Draft copied. Review it, then press “Save grading”.',
+ 'الدرجة من 0 إلى 10':'The grade is from 0 to 10','اكتب ملاحظة أو درجة':'Write a note or a grade','تم اعتماد الملاحظة والدرجة ✓':'Note and grade approved ✓',
+ 'حذف هذا العنصر نهائياً؟':'Delete this item permanently?','حذف الاختبار ونتائجه؟':'Delete the quiz and its results?','حذف هذا الرابط؟':'Delete this link?',
+ 'سيُضاف اختبار تجريبي (بصورة وشرح للإجابات) ودرسان بروابط خارجية و8 روابط مفيدة. يمكنك حذفها لاحقاً. متابعة؟':'A sample quiz (with an image and answer explanations), two lessons with external links and 8 useful links will be added. You can delete them later. Continue?',
+ 'حذف هذا الصف؟':'Delete this class?','حذف هذا السؤال نهائياً؟':'Delete this question permanently?','حذف هذه النتيجة نهائياً؟ لا يمكن التراجع.':'Delete this result permanently? This cannot be undone.',
+ 'سيُرسل نص إجابة الطالب فقط إلى الذكاء الاصطناعي لاقتراح مسودة، دون اسمه أو أي بيانات تعريفية. الدرجة الرسمية تبقى لك. هل تتابع؟':'Only the student’s answer text will be sent to the AI to suggest a draft, without their name or any identifying data. The official grade stays yours. Continue?',
+ '🎧 جارٍ الاستماع… قل الكلمة الآن':'🎧 Listening… say the word now','✅ نطقك واضح، أحسنت!':'✅ Clear pronunciation, well done!','🔁 اقتربت! استمع للنطق الصحيح وأعد المحاولة':'🔁 Close! Listen to the correct pronunciation and try again',
+ '❌ لم أفهم الكلمة. استمع للنطق الصحيح وأعد المحاولة':'❌ I did not understand the word. Listen to the correct pronunciation and try again','🔇 لم أسمع شيئاً. اقترب من الميكروفون وأعد المحاولة':'🔇 I heard nothing. Move closer to the microphone and try again'
+});
+UI_R.fr.unshift(
+ [/^أُنشئ (.+) — بلا ملف طالب، ولا يرى سوى المحتوى العام$/,'Créé le $1 — sans profil élève, ne voit que le contenu public'],
+ [/^(.+?) سلّم واجباً: (.+)$/,'$1 a rendu un devoir : $2'],
+ [/^(.+?) أنهى اختباراً: (.+?) \((\d+)\/(\d+)\) — فيه أسئلة مقالية بانتظار تصحيحك$/,'$1 a terminé un quiz : $2 ($3/$4) — questions ouvertes en attente de correction'],
+ [/^(.+?) أنهى اختباراً: (.+)$/,'$1 a terminé un quiz : $2'],
+ [/^(.+?) لعب (.+?) (A1|A2|B1|B2|C1|C2) \((\d+)\/(\d+)\)$/,(m,n,g,l,a,b)=>n+' a joué à '+(UI_D.fr[g]||g)+' '+l+' ('+a+'/'+b+')'],
+ [/^✅ صحّح المدرس أسئلتك المقالية(?: في «(.+)»)? — درجتك (\d+)\/(\d+)$/,(m,t,a,b)=>'✅ Le professeur a corrigé tes questions ouvertes'+(t?' dans « '+t+' »':'')+' — ta note : '+a+'/'+b],
+ [/^تعذر الحفظ: (.*)$/,'Enregistrement impossible : $1'],[/^تعذر حذف: (.*)$/,'Suppression impossible : $1'],[/^تعذر الحذف: (.*)$/,'Suppression impossible : $1'],
+ [/^تعذر حفظ الاختبار: (.*)$/,'Enregistrement du quiz impossible : $1'],[/^تعذر حفظ التصحيح: (.*)$/,'Enregistrement de la correction impossible : $1'],
+ [/^تعذّر الحفظ: (.*)$/,'Enregistrement impossible : $1'],[/^تعذّر الاستيراد: (.*)$/,'Import impossible : $1'],[/^تعذر الإضافة: (.*)$/,'Ajout impossible : $1'],
+ [/^تعذر التغيير: (.*)$/,'Modification impossible : $1'],[/^تعذر النقل: (.*)$/,'Déplacement impossible : $1'],[/^تعذّر تجهيز النسخة: (.*)$/,'Préparation de la copie impossible : $1'],[/^تعذّر التصدير: (.*)$/,'Export impossible : $1'],
+ [/^تم حفظ التصحيح — الدرجة (.*)$/,'Correction enregistrée — note : $1'],[/^تم استيراد (.*)$/,'Importé : $1'],[/^تمت إضافة (.*)$/,'Ajouté : $1'],
+ [/^تم تجهيز الملف \((.*)\)$/,'Fichier prêt ($1)'],[/^تم حفظ النسخة: (.*)$/,'Copie enregistrée : $1'],
+ [/^الإجابة الصحيحة فارغة في السؤال: (.*)$/,'La bonne réponse est vide dans la question : $1'],[/^كل سؤال يحتاج خيارين على الأقل: (.*)$/,'Chaque question demande au moins deux choix : $1'],
+ [/^نص القراءة المرتبط بهذا السؤال فارغ: (.*)$/,'Le texte de lecture lié à cette question est vide : $1'],[/^رابط الصورة غير صحيح في السؤال: (.*)$/,'Lien d’image invalide dans la question : $1'],
+ [/^تنبيه: (\d+) ربط قطعة بلا نص \(راجع الامتحانات: (.*)\)$/,'Attention : $1 texte(s) lié(s) sans contenu (vérifie les examens : $2)'],
+ [/^حذف حساب الطالب "(.+)" نهائياً؟$/,'Supprimer définitivement le compte de l’élève « $1 » ?'],
+ [/^حذف هذا الحساب نهائياً؟\n(.*)$/,'Supprimer définitivement ce compte ?\n$1'],
+ [/^حذف هذا الصف؟\nسيبقى (\d+) طالب بدون صف\.$/,'Supprimer cette classe ?\n$1 élève(s) resteront sans classe.']
+);
+UI_R.en.unshift(
+ [/^أُنشئ (.+) — بلا ملف طالب، ولا يرى سوى المحتوى العام$/,'Created $1 — no student profile, sees public content only'],
+ [/^(.+?) سلّم واجباً: (.+)$/,'$1 submitted homework: $2'],
+ [/^(.+?) أنهى اختباراً: (.+?) \((\d+)\/(\d+)\) — فيه أسئلة مقالية بانتظار تصحيحك$/,'$1 finished a quiz: $2 ($3/$4) — essay questions waiting for your grading'],
+ [/^(.+?) أنهى اختباراً: (.+)$/,'$1 finished a quiz: $2'],
+ [/^(.+?) لعب (.+?) (A1|A2|B1|B2|C1|C2) \((\d+)\/(\d+)\)$/,(m,n,g,l,a,b)=>n+' played '+(UI_D.en[g]||g)+' '+l+' ('+a+'/'+b+')'],
+ [/^✅ صحّح المدرس أسئلتك المقالية(?: في «(.+)»)? — درجتك (\d+)\/(\d+)$/,(m,t,a,b)=>'✅ The teacher graded your essay questions'+(t?' in “'+t+'”':'')+' — your score: '+a+'/'+b],
+ [/^تعذر الحفظ: (.*)$/,'Save failed: $1'],[/^تعذر حذف: (.*)$/,'Delete failed: $1'],[/^تعذر الحذف: (.*)$/,'Delete failed: $1'],
+ [/^تعذر حفظ الاختبار: (.*)$/,'Could not save the quiz: $1'],[/^تعذر حفظ التصحيح: (.*)$/,'Could not save the grading: $1'],
+ [/^تعذّر الحفظ: (.*)$/,'Save failed: $1'],[/^تعذّر الاستيراد: (.*)$/,'Import failed: $1'],[/^تعذر الإضافة: (.*)$/,'Add failed: $1'],
+ [/^تعذر التغيير: (.*)$/,'Change failed: $1'],[/^تعذر النقل: (.*)$/,'Move failed: $1'],[/^تعذّر تجهيز النسخة: (.*)$/,'Could not prepare the copy: $1'],[/^تعذّر التصدير: (.*)$/,'Export failed: $1'],
+ [/^تم حفظ التصحيح — الدرجة (.*)$/,'Grading saved — score: $1'],[/^تم استيراد (.*)$/,'Imported: $1'],[/^تمت إضافة (.*)$/,'Added: $1'],
+ [/^تم تجهيز الملف \((.*)\)$/,'File ready ($1)'],[/^تم حفظ النسخة: (.*)$/,'Copy saved: $1'],
+ [/^الإجابة الصحيحة فارغة في السؤال: (.*)$/,'The correct answer is empty in question: $1'],[/^كل سؤال يحتاج خيارين على الأقل: (.*)$/,'Each question needs at least two options: $1'],
+ [/^نص القراءة المرتبط بهذا السؤال فارغ: (.*)$/,'The reading text linked to this question is empty: $1'],[/^رابط الصورة غير صحيح في السؤال: (.*)$/,'Invalid image link in question: $1'],
+ [/^تنبيه: (\d+) ربط قطعة بلا نص \(راجع الامتحانات: (.*)\)$/,'Warning: $1 passage link(s) with no text (check the exams: $2)'],
+ [/^حذف حساب الطالب "(.+)" نهائياً؟$/,'Delete student "$1" account permanently?'],
+ [/^حذف هذا الحساب نهائياً؟\n(.*)$/,'Delete this account permanently?\n$1'],
+ [/^حذف هذا الصف؟\nسيبقى (\d+) طالب بدون صف\.$/,'Delete this class?\n$1 student(s) will be left without a class.']
+);
+/* Games fallback: a missing FR game string falls back to EN (already in trText), then to Arabic;
+   make the same game strings available to UI surfaces (bell/dashboard) in FR, and the 3 game toasts in EN-game mode. */
+try{ ['اختر الإجابة الصحيحة','صح أم خطأ','رتّب الحروف','طابِق الكلمات','أكمل الفراغ','الكلمة الدخيلة','رتّب الجملة','لعبة الذاكرة','استمع واختر','المشنقة'].forEach(k => { if(UI_D.fr[k] === undefined && GAME_FR[k]) UI_D.fr[k] = GAME_FR[k]; if(UI_D.en[k] === undefined && GAME_EN[k]) UI_D.en[k] = GAME_EN[k]; }); }catch(e){}
+Object.assign(UI_D.fr, {'مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.':'Monsieur Ahmed Sallam, professeur de français depuis 13 ans. French Online t’aide à apprendre le français pas à pas : cours de A1 à C2, examens de terminale corrigés instantanément, podcast, vidéos, jeux, vocabulaire et grammaire expliqués en arabe.'});
+Object.assign(UI_D.en, {'مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.':'Monsieur Ahmed Sallam, a French teacher with 13 years of experience. French Online helps you learn French step by step: lessons from A1 to C2, Grade 12 exams with instant marking, a podcast, videos, games, vocabulary and grammar explained in Arabic.'});
+try{ Object.assign(GAME_EN, {'أسئلة هذه اللعبة غير كافية بعد.':'Not enough questions for this game yet.','لا توجد أسئلة كافية في هذا المستوى بعد. جرّب مستوى آخر أو لعبة أخرى.':'Not enough questions at this level yet. Try another level or another game.','لا توجد أسئلة كافية لهذه اللعبة في هذا الدرس.':'Not enough questions for this game in this lesson.'}); }catch(e){}
 
 /* ===== بنك أسئلة تحديد المستوى (أصلي بالكامل): [المستوى، المهارة g/v/r، الموضوع، نص القراءة أو null، السؤال، [الصحيح، خطأ، خطأ، خطأ]] ===== */
 const PTT = {
@@ -14302,7 +14461,7 @@ function placementPage(){
 const PTH = {
   ptStart:() => {
     const last = ptLast(), days = last && last.at ? (Date.now() - last.at) / 864e5 : 99;
-    if(days < 14 && !confirm(lT('آخر اختبار لك كان قبل ' + Math.max(1, Math.round(days)) + ' يوماً. ننصحك بالدراسة أسبوعين قبل إعادته. هل تريد البدء الآن؟', 'Ton dernier test date de ' + Math.max(1, Math.round(days)) + ' jour(s). Nous conseillons d\'étudier deux semaines avant de le refaire. Commencer maintenant ?', 'Your last test was ' + Math.max(1, Math.round(days)) + ' day(s) ago. We suggest studying for two weeks before retaking it. Start now?'))) return;
+    if(days < 14 && !uiConfirm(lT('آخر اختبار لك كان قبل ' + Math.max(1, Math.round(days)) + ' يوماً. ننصحك بالدراسة أسبوعين قبل إعادته. هل تريد البدء الآن؟', 'Ton dernier test date de ' + Math.max(1, Math.round(days)) + ' jour(s). Nous conseillons d\'étudier deux semaines avant de le refaire. Commencer maintenant ?', 'Your last test was ' + Math.max(1, Math.round(days)) + ' day(s) ago. We suggest studying for two weeks before retaking it. Start now?'))) return;
     PT.cur = 'A2'; PT.up = 0; PT.dn = 0; PT.log = []; PT.used = {}; PT.res = null; PT.view = 'run'; ptNext();
     if(!PT.q){ PT.view = 'intro'; toast(lT('لا توجد أسئلة كافية الآن.', 'Pas assez de questions pour le moment.', 'Not enough questions right now.'), 'err'); return; } render(); window.scrollTo(0, 0);
   },
@@ -14369,7 +14528,7 @@ const H = {
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
-  moreGo:id=>{ closeModal(); if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; render(); window.scrollTo(0,0); },
+  moreGo:id=>{ closeModal(); if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; hashPush(id); render(); window.scrollTo(0,0); },
   tab:(id,_el,_fromRoute)=>{ if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
@@ -14422,7 +14581,7 @@ document.addEventListener('input', e=>{
     else renderSetup();
     return;
   }
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global:{ fetch: safeFetch } });
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global:{ fetch: safeFetch }, auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   sb.auth.onAuthStateChange((ev, sess) => {
     if(ev === 'PASSWORD_RECOVERY') setTimeout(recoveryForm, 400);
     setTimeout(() => {
