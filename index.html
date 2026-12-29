@@ -3890,6 +3890,7 @@ async function bellLoad(){
   if(!state.teacher || !sb) return;
   let seen = lsGet(BELL_SEEN);
   if(!seen){ seen = new Date().toISOString(); lsSet(BELL_SEEN, seen); }
+  if(!students.length){ try{ await loadStudents(); }catch(e){ logErr('bellStudents', e); } }
   const [r, s, g, u] = await Promise.all([
     sb.from('results').select('id,student,student_id,quiz_id,score,total,created_at,graded,essay').gt('created_at', seen).order('created_at',{ascending:false}).limit(50),
     sb.from('submissions').select('id,student,student_id,assignment_id,created_at').gt('created_at', seen).order('created_at',{ascending:false}).limit(50),
@@ -3897,7 +3898,8 @@ async function bellLoad(){
     bell.noRpc ? Promise.resolve({ data:[], error:null }) : sb.rpc('unknown_accounts')
   ]);
   if(u.error) bell.noRpc = true;
-  const nm = id => ((students.find(x=>x.id===id)||{}).full_name) || '';
+  const nm = id => { const p = students.find(x=>x.id===id); return (p && p.full_name) ? String(p.full_name).trim() : ''; };
+  const stuName = x => { const stored = String((x && x.student) || '').trim(); const real = (stored && !/^(طالب|طالبة|student|élève|eleve|—|-)$/i.test(stored)) ? stored : ''; return nm(x && x.student_id) || real || ((x && x.student_id) ? 'طالب غير مسجّل' : 'طالب غير معروف الاسم'); };
   const items = [];
   const dis = new Set(bellDismissed());
   (Array.isArray(u.data) ? u.data : []).forEach(a => {
@@ -3905,9 +3907,9 @@ async function bellLoad(){
     if(Date.now() - new Date(a.created_at).getTime() < 3*60000) return; // إنشاء طالب جارٍ الآن
     items.push({ t:'unknown', id:a.id, time:a.created_at, a });
   });
-  (s.data||[]).forEach(x => items.push({ t:'sub', id:x.id, time:x.created_at, text:`${x.student || nm(x.student_id) || 'طالب'} سلّم واجباً: ${(assignments.find(a=>a.id===x.assignment_id)||{title:'واجب'}).title}` }));
-  (r.data||[]).forEach(x => items.push({ t:'quiz', id:x.id, time:x.created_at, rid:(x.essay && !x.graded) ? x.id : null, text:`${x.student || nm(x.student_id) || 'طالب'} أنهى اختباراً: ${(quizzes.find(z=>z.id===x.quiz_id)||{title:'اختبار'}).title} (${x.score}/${x.total})` + ((x.essay && !x.graded) ? ' — فيه أسئلة مقالية بانتظار تصحيحك' : '') }));
-  (g.data||[]).forEach(x => items.push({ t:'game', id:x.id, time:x.created_at, text:`${nm(x.student_id) || 'طالب'} لعب ${(GAME_DATA[x.game]||{}).title || x.game} ${x.level} (${x.correct}/${x.total})` }));
+  (s.data||[]).forEach(x => items.push({ t:'sub', id:x.id, time:x.created_at, text:`${stuName(x)} سلّم واجباً: ${(assignments.find(a=>a.id===x.assignment_id)||{title:'واجب'}).title}` }));
+  (r.data||[]).forEach(x => items.push({ t:'quiz', id:x.id, time:x.created_at, rid:(x.essay && !x.graded) ? x.id : null, text:`${stuName(x)} أنهى اختباراً: ${(quizzes.find(z=>z.id===x.quiz_id)||{title:'اختبار'}).title} (${x.score}/${x.total})` + ((x.essay && !x.graded) ? ' — فيه أسئلة مقالية بانتظار تصحيحك' : '') }));
+  (g.data||[]).forEach(x => items.push({ t:'game', id:x.id, time:x.created_at, text:`${nm(x.student_id) || 'طالب غير مسجّل'} لعب ${(GAME_DATA[x.game]||{}).title || x.game} ${x.level} (${x.correct}/${x.total})` }));
   items.sort((a,b)=> (a.t==='unknown'?0:1) - (b.t==='unknown'?0:1) || b.time.localeCompare(a.time));
   const prev = bell.items.length, hadUnknown = bell.items.filter(i=>i.t==='unknown').map(i=>i.id);
   bell.items = items; bell.last = Date.now(); bellBadge();
@@ -5168,7 +5170,7 @@ function renderGames0(v){
     v.innerHTML = `<h2 class="st"><span>${I('sparkle')} ألعاب تفاعلية <small>Jeux interactifs</small></span>${snd}</h2>
       ${state.teacher ? `<div class="gtbar"><button class="add" data-a="giAdd">${I('plus','s')} إضافة سؤال</button><button class="add" style="background:var(--blue)" data-a="giImport">${I('upload','s')} رفع ملف JSON</button><button class="btn sec" data-a="giManage">${I('list','s')} أسئلتي (${gameItems.length})</button></div>` : ''}
       ${(() => { const ks = Object.keys(GAME_DATA), d0 = new Date(), k = ks[Math.floor(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 864e5) % ks.length], d = GAME_DATA[k]; return d ? `<div class="gday"><span class="gdi">🏆</span><div><b>${lT('تحدي اليوم','Défi du jour','Challenge of the day')}</b><span>${esc(d.title)}</span></div><button class="btn" data-a="gPick" data-id="${k}">${lT('ابدأ','Go','Go')}</button></div>` : ''; })()}
-      ${gamesSummary()}<div class="ggrid">${Object.keys(GAME_DATA).map(k=>{ const d = GAME_DATA[k], bl = gameBestLv(k), n = bl.filter(x=>x[1]).length;
+      ${gamesSummary()}${(!state.teacher && !(state.me && state.me.student)) ? `<div class="infobox">${lT('يمكنك اللعب الآن، لكن نتيجتك تُحفظ على هذا الجهاز فقط ولا تصل إلى المدرس. سجّل الدخول بحساب الطالب ليُحفظ تقدّمك ويتابعه المدرس.','Tu peux jouer maintenant, mais ton résultat reste sur cet appareil uniquement et n’arrive pas au professeur. Connecte-toi avec ton compte élève pour que ta progression soit enregistrée et suivie.','You can play now, but your result is saved on this device only and does not reach the teacher. Log in with your student account so your progress is saved and tracked.')}</div>` : ''}<div class="ggrid">${Object.keys(GAME_DATA).map(k=>{ const d = GAME_DATA[k], bl = gameBestLv(k), n = bl.filter(x=>x[1]).length;
         return `<button class="gc2" data-a="gPick" data-id="${k}"><div class="gtop"><div class="ib ${d.col}">${I(d.ic)}</div>${n ? `<span class="gdone">${I('check','s')} لعبتها</span>` : ''}</div><h3>${esc(d.title)}</h3><div class="gfr">${esc(d.fr)}</div><p>${esc(d.desc)}</p><div class="glvs" title="المستويات">${bl.map(([L,b])=>`<span class="${b?'on':''}">${L}${b?' · '+b:''}</span>`).join('')}</div><span class="gplay">${I('play','s')} العب</span></button>`; }).join('')}</div>`;
     return;
   }
@@ -5232,6 +5234,7 @@ function renderGames0(v){
       <h2>${pc===1?'ممتاز! علامة كاملة':pc>=.7?'أحسنت!':pc>=.4?'جيد، حاول مرة أخرى':'لا بأس، التدريب يصنع الإتقان'}</h2>
       <div class="gstats"><div><b>${G.ok}/${n}</b><span>إجابات صحيحة</span></div><div><b>${G.pts}</b><span>النقاط</span></div><div><b>${G.stat3?G.stat3[0]:G.maxStreak}</b><span>${G.stat3?G.stat3[1]:'أطول سلسلة'}</span></div><div><b>${G.tot}ث</b><span>الوقت</span></div></div>
       ${G.newBest?`<p class="gnb">🏆 رقم قياسي جديد على هذا الجهاز!</p>`:G.prevBest?`<p class="gsub">أفضل نتيجة سابقة: ${G.prevBest}</p>`:''}
+      ${(!state.teacher && !(state.me && state.me.student)) ? `<p class="gsub">${lT('هذه النتيجة محفوظة على هذا الجهاز فقط. سجّل الدخول بحساب الطالب قبل اللعب ليصل تقدّمك إلى المدرس.','Ce résultat est enregistré sur cet appareil uniquement. Connecte-toi avec ton compte élève avant de jouer pour que ta progression arrive au professeur.','This result is saved on this device only. Log in with your student account before playing so your progress reaches the teacher.')}</p>` : ''}
       <div class="gacts"><button class="gnext" data-a="gAgain">العب مرة أخرى</button><button class="chip" data-a="gLevels">${G.lessonId?'العودة للدرس':'تغيير المستوى'}</button>${G.lessonId?'':'<button class="chip" data-a="gMenu">كل الألعاب</button>'}</div></div>`;
   }
 }
