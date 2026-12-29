@@ -1226,6 +1226,51 @@ h2.st>span:first-child>.foic{margin:0}
 .tcx{display:flex;gap:3px;font-size:10px;color:#6b7280;margin-top:3px}.tcx span{flex:1 1 0;text-align:center;overflow:hidden;white-space:nowrap}
 #taBody td{white-space:nowrap}#taBody td:first-child{white-space:normal;min-width:130px}#taBody td .tag{white-space:nowrap}
 .tlg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0 2px}.tlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px}
+/* ===== Step 5 (29 Dec 2026): calm navy/gold watercolour identity — visual only ===== */
+:root{--blue:#1B3A63;--blue2:#2F5D8A;--red:#B8893B}
+body{background:
+ radial-gradient(900px 520px at 88% -6%,rgba(184,137,59,.16),transparent 62%),
+ radial-gradient(820px 560px at -12% 18%,rgba(27,58,99,.13),transparent 60%),
+ radial-gradient(700px 480px at 108% 72%,rgba(47,93,138,.10),transparent 60%),
+ radial-gradient(640px 420px at 8% 96%,rgba(232,213,166,.20),transparent 62%),
+ linear-gradient(180deg,#FAF7F0,#F4F0E6 55%,#FAF7F0) fixed}
+.hero{background:
+ radial-gradient(620px 340px at 88% -20%,rgba(232,213,166,.34),transparent 62%),
+ radial-gradient(560px 380px at -8% 118%,rgba(47,93,138,.55),transparent 62%),
+ linear-gradient(135deg,#0B1F3A 0%,#13305A 62%,#1B3A63 100%)}
+.card,.tile,.wcard,.featc,.podc{border-color:#E7DFCE}
+h2.st::before{background:linear-gradient(90deg,#0B1F3A,#B8893B 55%,#E8D5A6)}
+h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,#0B1F3A);color:#E8D5A6;stroke:#E8D5A6;box-shadow:0 3px 9px rgba(11,31,58,.22)}
+#nav button[data-id] .i,.moregrid button[data-id] .i{--tc:#13305A;background:linear-gradient(145deg,#1B3A63,#0B1F3A);color:#E8D5A6;stroke:#E8D5A6;box-shadow:0 2px 7px rgba(11,31,58,.28)}
+#nav button[data-id=delf] .i,.moregrid button[data-id=delf] .i,
+#nav button[data-id=booking] .i,.moregrid button[data-id=booking] .i{background:linear-gradient(145deg,#C9A24A,#B8893B);color:#0B1F3A;stroke:#0B1F3A}
+#nav button[data-id=live] .i,.moregrid button[data-id=live] .i{background:linear-gradient(145deg,#8A6420,#6E4F16);color:#FFF3D6;stroke:#FFF3D6}
+#bnav button.on{color:#0B1F3A}
+.c-blue,.c-red,.c-purple,.c-green,.c-orange,.c-teal{background:#EEF2F8;color:#13305A}
+.ico.c-blue,.ico.c-red,.ico.c-purple,.ico.c-green,.ico.c-orange,.ico.c-teal{background:linear-gradient(145deg,#EEF2F8,#F7F1DF);color:#13305A}
+.lv{background:#F4EAD0;color:#8A6420}
+.tag.ok{background:#E3F2E9;color:#14663C}
+.chip.on{background:#0B1F3A;border-color:#0B1F3A}
+.btn{background:#13305A}.btn.sec{background:#EEF2F8;color:#13305A}.btn.ok{background:#1E7A4C}
+.lcard{border-inline-start-color:#B8893B}
+.lc0,.lc1,.lc2,.lc3,.lc4,.lc5{--lc:#B8893B}
+.pnew{background:#B8893B;color:#0B1F3A;box-shadow:0 3px 10px rgba(184,137,59,.4)}
+.mascot img{max-width:132px;filter:drop-shadow(0 8px 14px rgba(11,31,58,.20))}
+.fo-cover{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;min-height:104px;border-radius:var(--r);margin:0 0 14px;padding:18px 22px;color:#fff;box-shadow:var(--shadow);
+ background:
+ radial-gradient(480px 240px at 92% -30%,rgba(232,213,166,.42),transparent 62%),
+ radial-gradient(420px 260px at -6% 130%,rgba(47,93,138,.65),transparent 62%),
+ radial-gradient(300px 180px at 58% 118%,rgba(184,137,59,.30),transparent 64%),
+ linear-gradient(125deg,#0B1F3A 0%,#13305A 58%,#1B3A63 100%)}
+.fo-cover::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border:1px solid rgba(232,213,166,.4);border-radius:50%}
+.fo-cover-ic{display:grid;place-items:center;width:58px;height:58px;flex:none;border-radius:18px;background:rgba(232,213,166,.16);border:1px solid rgba(232,213,166,.55);color:#E8D5A6}
+.fo-cover-ic .i{width:32px;height:32px;stroke:#E8D5A6}
+.fo-cover-tx{display:flex;flex-direction:column;line-height:1.25;z-index:1}
+.fo-cover-tx b{font-size:24px;font-weight:800}
+.fo-cover-tx small{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#E8D5A6;font-weight:700}
+.tricolor{background:linear-gradient(90deg,#0B1F3A,#B8893B 55%,#E8D5A6)}
+.fo-cover-mascot{position:absolute;inset-inline-end:18px;bottom:4px;height:86px;width:auto;opacity:.96;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));pointer-events:none}
+@media(max-width:640px){.fo-cover{min-height:88px;padding:14px 16px;gap:12px}.fo-cover-ic{width:48px;height:48px;border-radius:15px}.fo-cover-ic .i{width:27px;height:27px}.fo-cover-tx b{font-size:20px}.fo-cover-mascot{height:72px;inset-inline-end:8px;opacity:.9}}
 </style>
 </head>
 <body>
@@ -1265,6 +1310,10 @@ h2.st>span:first-child>.foic{margin:0}
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 15h10v6H7z"/></symbol>
   <symbol id="i-class" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-delf" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8h10M7 12h6"/><circle cx="16.5" cy="12.5" r="2"/><path d="M15.5 14.2L14.5 20l2-1.4 2 1.4-1-5.8"/></symbol>
+  <symbol id="i-reel" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/><path d="M11 18.8h2"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M6 6a8.5 8.5 0 0 0 0 12M18 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-podcast" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
   <symbol id="i-userplus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></symbol>
 </svg>
 
@@ -1544,7 +1593,7 @@ function renderLive(v){
   const card = p => {
     const r = rm(p), nm = LIVE_PROV[p][0], col = LIVE_PROV[p][1], ok = r && r.url;
     return `<div class="card" style="padding:16px;margin-top:12px;border-inline-start:5px solid ${col}"><h3 style="margin:0 0 8px" dir="ltr">${nm}</h3>
-    ${ok ? `<div class="actions"><a class="btn lg" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${I('video','s')} ${lT('ادخل الحصة','Entrer dans le cours','Join the class')}</a><button class="btn sec" data-a="liveCopyU" data-id="${p}">${lT('نسخ الرابط','Copier le lien','Copy link')}</button></div>
+    ${ok ? `<div class="actions"><a class="btn lg" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${I('live','s')} ${lT('ادخل الحصة','Entrer dans le cours','Join the class')}</a><button class="btn sec" data-a="liveCopyU" data-id="${p}">${lT('نسخ الرابط','Copier le lien','Copy link')}</button></div>
       ${r.passcode ? `<p class="note" style="margin:10px 0 0">${lT('كلمة المرور','Mot de passe','Passcode')}: <b dir="ltr" style="user-select:all">${esc(r.passcode)}</b> <button class="btn sec" data-a="liveCopyP" data-id="${p}">${lT('نسخ','Copier','Copy')}</button></p>` : ''}`
       : `<p class="note">${lT('لم يحدد المعلم رابط هذه الغرفة بعد.','Le professeur n’a pas encore défini le lien de cette salle.','The teacher has not set this room link yet.')}</p>`}
     ${T ? `<details style="margin-top:12px"><summary><b>${lT('تعديل الرابط','Modifier le lien','Edit link')}</b></summary>
@@ -1552,7 +1601,7 @@ function renderLive(v){
       <label class="f">${lT('كلمة المرور (اختياري)','Mot de passe (facultatif)','Passcode (optional)')}</label><input class="in" id="lr_pw_${p}" dir="ltr" value="${esc((r && r.passcode) || '')}">
       <div class="actions"><button class="btn" data-a="liveSave" data-id="${p}">${lT('حفظ','Enregistrer','Save')}</button>${r ? `<button class="btn del" data-a="liveDel" data-id="${p}">${lT('حذف','Supprimer','Delete')}</button>` : ''}</div></details>` : ''}</div>`;
   };
-  v.innerHTML = `<h2 class="st"><span>${I('video')} ${lT('الحصة المباشرة','Cours en direct','Live class')}</span></h2>
+  v.innerHTML = `<h2 class="st"><span>${I('live')} ${lT('الحصة المباشرة','Cours en direct','Live class')}</span></h2>
    <div class="infobox">${lT('اختر المنصة التي سيتم عليها الحصة وادخل بالرابط. اتبع تعليمات المعلم.','Choisis la plateforme du cours et entre avec le lien. Suis les consignes du professeur.','Pick the platform used for the class and join with the link. Follow your teacher’s instructions.')}</div>
    ${LIVE.err ? `<div class="errbox">${esc(LIVE.err)}</div>` : ''}${!LIVE.rooms ? skel() : ''}
    ${card('zoho')}${card('bbb')}
@@ -1582,7 +1631,7 @@ const LIVEH = {
   }
 };
 
-const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد مستواك'],['delf','book','DELF'],['files','book','الدروس'],['videos','video','الفيديوهات'],['reels','play','ريلز'],['podcast','play','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['booking','user','احجز درساً']];
+const TABS = [['home','home','الرئيسية'],['placement','chart','حدّد مستواك'],['delf','delf','DELF'],['files','book','الدروس'],['videos','video','الفيديوهات'],['reels','reel','ريلز'],['podcast','podcast','البودكاست'],['quizzes','quiz','الاختبارات'],['links','link','الروابط'],['contact','send','تواصل معي'],['games','sparkle','الألعاب'],['vocab','vocab','المفردات'],['grammar','gram','القواعد'],['booking','user','احجز درساً']];
 
 const BNAV_MAIN = ['home','files','games','quizzes'];   // تبويبات الشريط السفلي في الهاتف، والباقي في «المزيد»
 const ytIdOf = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
@@ -1631,7 +1680,7 @@ function renderShell0(){
   }
   if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
-  if(state.teacher || (state.me && state.me.student)) tabs.push(['live','video','الحصة المباشرة']);
+  if(state.teacher || (state.me && state.me.student)) tabs.push(['live','live','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
   const _ord = ['home','placement','delf','podcast','files','videos','reels','quizzes','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
@@ -1745,7 +1794,7 @@ function reelCard(it){
     <b dir="auto">${esc(it.title)}</b><small>${esc(it.level || 'A1')} · ${fmtDate(it.created_at)}</small>
     ${state.teacher && it._src !== 'link' ? `<button class="btn del" data-a="delItem" data-id="${it.id}">${I('trash','s')} حذف</button>` : ''}</div>`;
 }
-const mascotHtml = () => `<span class="mascot">${imgT('mascot', lT('تميمة الموقع','Mascotte du site','Site mascot'))}</span>`;
+const mascotHtml = () => `<span class="mascot"><img src="images/mascot.svg" alt="${esc(lT('تميمة الموقع','Mascotte du site','Site mascot'))}" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
 const exNo = z => { const m = String(z.title || '').match(/\d+/); return m ? +m[0] : 1e9; };
 const quizKind = z => (z && z.questions && z.questions[0] && z.questions[0].kd) || '';
 const QK_LBL = () => lT('إملاء وتسميع كلمات','Dictée et mots','Dictation & word recall');
@@ -1772,7 +1821,7 @@ function quizCard(z){
     ${my && my.last && my.last.graded === false ? `<div class="qres"><span class="pc">⏳</span><small>بانتظار تصحيح الأسئلة المقالية — الدرجة الحالية <bdi dir="ltr">${my.last.score}/${my.last.total}</bdi></small></div>` : my ? `<div class="qres"><span class="pc"><bdi dir="ltr">${pc}%</bdi></span><div class="pb"><i style="width:${pc}%"></i></div><small><bdi dir="ltr">${my.best.score}/${my.best.total}</bdi> · أفضل نتيجة</small></div>` : ''}
     <div class="tags">
       ${clsTag(z)}${legacyTag(z.class_id, z.attach_path)}
-      ${quizKind(z) ? `<span class="tag ok">✍️ ${QK_LBL()}</span>` : ''}<span class="tag">${I('calendar','s')} ${lT('نزل في','Publié le','Released')} ${fmtDate(z.created_at)}</span>
+      ${quizKind(z) ? `<span class="tag ok">${I('assign','s')} ${QK_LBL()}</span>` : ''}<span class="tag">${I('calendar','s')} ${lT('نزل في','Publié le','Released')} ${fmtDate(z.created_at)}</span>
       <span class="tag">${I('list','s')} ${z.questions.length} سؤال</span>
       ${(z.attach_path||z.ext_url)?`<span class="tag">${I('link','s')} مرفقات</span>`:''}
       ${z.time_limit_min ? `<span class="tag warn">${I('clock','s')} ${z.time_limit_min} دقيقة</span>` : `<span class="tag">${I('clock','s')} بلا وقت محدد</span>`}
@@ -1898,7 +1947,7 @@ function render0(){
   }
   if(state.tab==='reels'){
     const rl = mediaList(true).filter(match);
-    v.innerHTML = err + `<h2 class="st"><span>${I('play')} ريلز</span><small>${rl.length} ${lT('ريل','reel','reel')}</small></h2>
+    v.innerHTML = err + `<h2 class="st"><span>${I('reel')} ريلز</span><small>${rl.length} ${lT('ريل','reel','reel')}</small></h2>
       ${filterBar(`<button class="add" data-a="addReel">${I('plus','s')} إضافة ريل</button>`)}
       ${rl.length?`<div class="reelgrid">${rl.map(reelCard).join('')}</div>`:emptyBox('video','c-purple','لا توجد ريلز بعد','', addHint('إضافة ريل','addReel'))}`; return;
   }
@@ -1909,7 +1958,7 @@ function render0(){
   if(state.tab==='quizzes'){
     const base = quizzes.filter(match), nD = base.filter(quizKind).length, qk = state.qk === 'dictee' ? 'dictee' : state.qk === 'quiz' ? 'quiz' : 'all', qs = state.qs || 'order';
     const list = qk === 'dictee' ? base.filter(quizKind) : qk === 'quiz' ? base.filter(z => !quizKind(z)) : base;
-    const qBar = `<div class="chips" style="margin:-6px 0 10px"><button class="chip ${qk==='all'?'on':''}" data-a="qk" data-id="all">${lT('كل الاختبارات','Tous les quiz','All quizzes')} (${base.length})</button><button class="chip ${qk==='quiz'?'on':''}" data-a="qk" data-id="quiz">${lT('الاختبارات فقط','Quiz seulement','Quizzes only')} (${base.length - nD})</button><button class="chip ${qk==='dictee'?'on':''}" data-a="qk" data-id="dictee">✍️ ${QK_LBL()} (${nD})</button></div>
+    const qBar = `<div class="chips" style="margin:-6px 0 10px"><button class="chip ${qk==='all'?'on':''}" data-a="qk" data-id="all">${lT('كل الاختبارات','Tous les quiz','All quizzes')} (${base.length})</button><button class="chip ${qk==='quiz'?'on':''}" data-a="qk" data-id="quiz">${lT('الاختبارات فقط','Quiz seulement','Quizzes only')} (${base.length - nD})</button><button class="chip ${qk==='dictee'?'on':''}" data-a="qk" data-id="dictee">${I('assign','s')} ${QK_LBL()} (${nD})</button></div>
       <div class="chips" style="margin:-6px 0 18px"><button class="chip ${qs==='order'?'on':''}" data-a="qsort" data-id="order">${lT('بالترتيب','Dans l\'ordre','In order')}</button><button class="chip ${qs==='new'?'on':''}" data-a="qsort" data-id="new">${lT('الأحدث أولاً','Plus récents','Newest first')}</button><button class="chip ${qs==='old'?'on':''}" data-a="qsort" data-id="old">${lT('الأقدم أولاً','Plus anciens','Oldest first')}</button></div>`;
     v.innerHTML = err + `<h2 class="st"><span>${I('quiz')} ${lT('الاختبارات','Quiz','Quizzes')}</span><small>${list.length} ${lT('اختبار','quiz','quizzes')}</small></h2>
       ${state.teacher ? '' : qaSummary()}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
@@ -12648,11 +12697,11 @@ async function renderAiAdmin(v, err){
 }
 function aiAdminDraw(v, err){
   v = v || document.getElementById('view'); err = err || '';
-  if(!AID.d){ v.innerHTML = err + `<h2 class="st"><span>🤖 المساعد الذكي</span></h2><div class="errbox">${AID.err === 'net' ? 'تعذّر الاتصال بالمساعد. تأكد أن الـ Function منشورة.' : 'تعذّر تحميل الإعدادات (' + esc(AID.err) + ')'}</div><button class="btn" data-a="aiAdmRefresh">إعادة المحاولة</button>`; return; }
+  if(!AID.d){ v.innerHTML = err + `<h2 class="st"><span>${I('sparkle')} المساعد الذكي</span></h2><div class="errbox">${AID.err === 'net' ? 'تعذّر الاتصال بالمساعد. تأكد أن الـ Function منشورة.' : 'تعذّر تحميل الإعدادات (' + esc(AID.err) + ')'}</div><button class="btn" data-a="aiAdmRefresh">إعادة المحاولة</button>`; return; }
   const d = AID.d, s = d.settings || {}, w = d.week || {};
   const rows = (d.reports || []).map(r => { const x = r.ai_explanation_cache || {}; return `<div class="card airep"><p><b>السؤال:</b> <span lang="fr" dir="ltr">${esc(x.q_text || '')}</span></p><p><b>إجابة الطالب:</b> <span lang="fr" dir="ltr">${esc(x.wrong_text || '')}</span> · <b>الصحيحة:</b> <span lang="fr" dir="ltr">${esc(x.right_text || '')}</span></p>${r.reason ? `<p><b>سبب البلاغ:</b> ${esc(r.reason)}</p>` : ''}<label class="cap" for="air_${esc(r.cache_key.slice(0, 8))}">الشرح (يمكنك تعديله قبل الاعتماد)</label><textarea class="in" id="air_${esc(r.cache_key.slice(0, 8))}" rows="4">${esc(x.reason_ar || '')}</textarea><div class="gacts"><button class="btn" data-a="aiAdmReview" data-id="${esc(r.cache_key)}|approved">اعتماد بعد التعديل</button><button class="btn sec" data-a="aiAdmReview" data-id="${esc(r.cache_key)}|rejected">رفض الشرح (يُحذف من العرض)</button></div></div>`; }).join('');
   const tops = (d.top || []).map(r => { const id = esc(r.cache_key), ap = r.status === 'approved', lg = /[\u0600-\u06FF]/.test(r.reason_ar || '') ? 'ع' : (/\b(the|is|you|your)\b/i.test(r.reason_ar || '') ? 'EN' : 'FR'); return `<div class="card airep"><p><b>السؤال:</b> <span lang="fr" dir="ltr">${esc(r.q_text || '')}</span> <small>(${esc(r.level || '')})</small></p><p><b>إجابة الطالب:</b> <span lang="fr" dir="ltr">${esc(r.wrong_text || '')}</span> · <b>الصحيحة:</b> <span lang="fr" dir="ltr">${esc(r.right_text || '')}</span></p><p class="cap">طُلب ${(r.hits || 0) + 1} مرة · لغة الشرح: ${lg} · ${ap ? '✓ معتمد' : '🤖 ذكاء اصطناعي'}</p><label class="cap" for="aiw_${id.slice(0, 8)}">الشرح</label><textarea class="in" id="aiw_${id.slice(0, 8)}" rows="4">${esc(r.reason_ar || '')}</textarea><div class="gacts"><button class="btn" data-a="aiAdmTop" data-id="${id}">${ap ? 'حفظ التعديل' : 'اعتماد شرحي'}</button></div></div>`; }).join('');
-  v.innerHTML = err + `<h2 class="st"><span>🤖 المساعد الذكي <small>«اشرح لي غلطي»</small></span></h2>
+  v.innerHTML = err + `<h2 class="st"><span>${I('sparkle')} المساعد الذكي <small>«اشرح لي غلطي»</small></span></h2>
    <div class="card aiadm"><div class="aistat"><div><b>${d.today || 0}</b><span>شروح حيّة اليوم</span></div><div><b>${w.cache || 0}</b><span>من الكاش (7 أيام)</span></div><div><b>${(w.groq || 0) + (w.cloudflare || 0)}</b><span>من المزوّد (7 أيام)</span></div><div><b>${(w.error || 0)}</b><span>أخطاء (7 أيام)</span></div><div><b>${(w.limit || 0)}</b><span>رُفضت بالحد (7 أيام)</span></div></div>
    <label class="aitog"><input type="checkbox" id="ai_on" ${s.live_enabled ? 'checked' : ''}> تشغيل الشرح الحيّ بالذكاء الاصطناعي</label>
    <label class="cap" for="ai_per">حد الشروح الحيّة لكل طالب يومياً (0 إلى 50)</label><input class="in" id="ai_per" type="number" min="0" max="50" value="${s.per_student_daily ?? 5}">
@@ -12914,7 +12963,7 @@ function wsDraw(v, err){
       <label class="cap" for="wsn_${id}">ملاحظتك الرسمية للطالب</label><textarea class="in" id="wsn_${id}" rows="3" dir="auto" maxlength="1000">${esc(r.teacher_note || '')}</textarea>
       <label class="cap" for="wsg_${id}">درجتك الرسمية من 10 (مستقلة عن تقدير الذكاء الاصطناعي)</label><input class="in" id="wsg_${id}" type="number" min="0" max="10" step="0.5" inputmode="decimal" value="${r.teacher_grade != null ? esc(r.teacher_grade) : ''}">
       <div class="gacts"><button class="btn" type="button" data-a="wsRev" data-id="${id}">${r.status === 'reviewed' ? 'حفظ التعديل' : 'اعتمد وأرسل للطالب'}</button></div></div>`; };
-  v.innerHTML = (err || '') + `<h2 class="st"><span>✍️ كتابات الطلاب</span></h2><p class="cap">يرى كل طالب كتابته فقط، وتراها أنت هنا. الدرجة والملاحظة الرسميتان لك وحدك، ولا يعتمدهما الذكاء الاصطناعي.</p>
+  v.innerHTML = (err || '') + `<h2 class="st"><span>${I('assign')} كتابات الطلاب</span></h2><p class="cap">يرى كل طالب كتابته فقط، وتراها أنت هنا. الدرجة والملاحظة الرسميتان لك وحدك، ولا يعتمدهما الذكاء الاصطناعي.</p>
     ${WSA.err ? `<div class="errbox">${esc(WSA.err)}</div>` : ''}<div class="gacts"><button class="btn ${WSA.f === 'sub' ? '' : 'sec'}" data-a="wsFilter" data-id="sub">بانتظار المراجعة (${sub.length})</button><button class="btn ${WSA.f === 'rev' ? '' : 'sec'}" data-a="wsFilter" data-id="rev">تمت مراجعتها (${rev.length})</button><button class="btn sec" data-a="wsReload">تحديث</button></div>
     ${list.map(card).join('') || '<p class="cap">لا توجد كتابات هنا.</p>'}`;
 }
@@ -12957,7 +13006,7 @@ function plrDraw(v, err){
   const last = {}; rows.forEach(r => { if(!last[r.student_id]) last[r.student_id] = r; });
   const dist = {}; Object.values(last).forEach(r => { dist[r.start_level] = (dist[r.start_level] || 0) + 1; });
   const pc = (a) => a && a[1] ? Math.round(a[0] / a[1] * 100) + '%' : '—';
-  v.innerHTML = (err || '') + `<h2 class="st"><span>📊 نتائج تحديد المستوى</span></h2><p class="cap">نتائج الطلاب المسجّلين فقط. هي تقديرية للتوجيه وليست درجة رسمية.</p>${PLR.err ? `<div class="errbox">${esc(PLR.err)}</div>` : ''}
+  v.innerHTML = (err || '') + `<h2 class="st"><span>${I('chart')} نتائج تحديد المستوى</span></h2><p class="cap">نتائج الطلاب المسجّلين فقط. هي تقديرية للتوجيه وليست درجة رسمية.</p>${PLR.err ? `<div class="errbox">${esc(PLR.err)}</div>` : ''}
     <div class="gacts"><select class="in" data-a="plrCls" aria-label="الصف"><option value="all">كل الصفوف</option>${classes.map(c => `<option value="${esc(c.id)}"${PLR.cls === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><button class="btn sec" data-a="plrReload">تحديث</button></div>
     <p><b>آخر مستوى مقترح لكل طالب:</b> ${Object.keys(dist).sort().map(k => `<span dir="ltr">${esc(k)}</span>: ${dist[k]}`).join(' · ') || 'لا شيء بعد'}</p>
     ${rows.map(r => { const s = students.find(x => x.id === r.student_id) || {}, c = classes.find(x => x.id === s.class_id) || {}, sc = r.scores || {};
@@ -13367,7 +13416,7 @@ function dlXSum(pr){
   return `<div class="infobox wrbox"><b>${lT('نتيجتك التقديرية في المهارتين المصحّحتين آلياً', 'Ton estimation pour les deux compétences corrigées automatiquement', 'Your estimate for the two auto-marked skills')}</b><p dir="ltr">${lT('الفهم الشفهي', 'Compréhension de l\'oral', 'Listening')}: ${o === null ? '—' : o + ' / 25'} · ${lT('فهم المكتوب', 'Compréhension des écrits', 'Reading')}: ${e === null ? '—' : e + ' / 25'}${ok ? ' · <b>' + (o + e) + ' / 50</b>' : ''}</p><p class="cap">${lT('في الامتحان الرسمي يلزم 5/25 على الأقل في كل مهارة، والنجاح 50/100 في المجموع. الإنتاجان (الكتابي والشفهي) يقيّمهما معلمك، ولا يُحتسبان آلياً.', 'À l\'examen officiel : au moins 5/25 par compétence et 50/100 au total. Les deux productions sont évaluées par ton professeur, pas automatiquement.', 'In the official exam you need at least 5/25 per skill and 50/100 overall. The two productions are assessed by your teacher, not automatically.')}</p></div>`;
 }
 function delfPage(){
-  const head = `<h2 class="st"><span>${I('book')} DELF</span></h2>`, pr = dlProg();
+  const head = `<h2 class="st"><span>${I('delf')} DELF</span></h2>`, pr = dlProg();
   if(DL.view === 'home'){
     return head + `<div class="card" style="padding:16px"><p style="line-height:1.9;margin:0 0 8px">${lT('دروس تحضيرية لاختبار DELF بمحتوى أصلي: كل درس عرض تعليمي ثم اختبار قصير بشكل الامتحان. مستوى A1 كامل بمهاراته الأربع وامتحانين تجريبيين، ومستوى A2 قيد الإضافة (الفهم الشفهي وفهم المكتوب جاهزان).', 'Des leçons de préparation au DELF au contenu original : chaque leçon est une présentation suivie d\'un court quiz au format de l\'examen. A1 est complet (quatre compétences et deux examens blancs) ; A2 est en cours d\'ajout (écoute et lecture prêtes).', 'Original DELF preparation lessons: each lesson is a presentation followed by a short exam-style quiz. A1 is complete (four skills and two mock exams); A2 is being added (listening and reading ready).')}</p>
       <div class="acts" style="display:flex;gap:8px">${['A1', 'A2'].map(L => `<button class="btn${DL.lvl === L ? '' : ' sec'}" type="button" data-a="dlfLvl" data-id="${L}">${L}</button>`).join('')}</div></div>
@@ -13746,7 +13795,7 @@ function uiTr(root){
   root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(el => ['aria-label','title','placeholder'].forEach(a => { const x = el.getAttribute(a); if(x){ const y = uiT(x); if(y !== x) el.setAttribute(a, y); } }));
 }
 function uiSwitch(){
-  return `<button class="gsbtn" data-a="gsOpen" aria-label="${lT('بحث','Rechercher','Search')}" data-notr>🔍</button><span class="ulang" data-notr role="group" aria-label="Language">${[['fr','Français','FR'],['en','English','EN'],['ar','عربي','عربي']].map(([k,l,sh]) => `<button class="${UL === k ? 'on' : ''}" data-a="uiLang" data-id="${k}" ${UL === k ? 'aria-pressed="true"' : 'aria-pressed="false"'}><span class="lf" lang="${k}">${l}</span><span class="ls">${sh}</span></button>`).join('')}</span>`;
+  return `<button class="gsbtn" data-a="gsOpen" aria-label="${lT('بحث','Rechercher','Search')}" data-notr>${I('search','s')}</button><span class="ulang" data-notr role="group" aria-label="Language">${[['fr','Français','FR'],['en','English','EN'],['ar','عربي','عربي']].map(([k,l,sh]) => `<button class="${UL === k ? 'on' : ''}" data-a="uiLang" data-id="${k}" ${UL === k ? 'aria-pressed="true"' : 'aria-pressed="false"'}><span class="lf" lang="${k}">${l}</span><span class="ls">${sh}</span></button>`).join('')}</span>`;
 }
 function uiShell(){
   const a = document.getElementById('auth'); if(a) a.insertAdjacentHTML('afterbegin', uiSwitch());
@@ -13869,7 +13918,14 @@ const COVERS = {
   vocab:['vocab', () => lT('المفردات','Vocabulaire','Vocabulary')],
   grammar:['grammar', () => lT('القواعد','Grammaire','Grammar')],
   podcast:['podcast', () => lT('البودكاست','Podcast','Podcast')],
-  booking:['booking', () => lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')]
+  booking:['booking', () => lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')],
+  delf:['', () => 'DELF', 'delf'],
+  reels:['', () => lT('ريلز','Reels','Reels'), 'reel'],
+  videos:['', () => lT('الفيديوهات','Vidéos','Videos'), 'video'],
+  links:['', () => lT('روابط مفيدة','Liens utiles','Useful links'), 'link'],
+  contact:['', () => lT('تواصل معي','Contact','Contact me'), 'send'],
+  live:['', () => lT('الحصة المباشرة','Cours en direct','Live class'), 'live'],
+  placement:['', () => lT('حدّد مستواك','Trouve ton niveau','Find your level'), 'chart']
 };
 function foCount(){
   try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -13894,6 +13950,9 @@ function coverHook(){
   const v = document.getElementById('view'); if(!v || v.querySelector('.cvr') || state.loading) return;
   const c = COVERS[state.tab]; if(!c) return;
   if((state.tab === 'vocab' && V.view !== 'menu') || (state.tab === 'grammar' && GRS.view !== 'menu')) return;
+  if(state.tab === 'delf' && typeof DL !== 'undefined' && DL.view !== 'home') return;
+  if(state.tab === 'placement' && typeof PT !== 'undefined' && (PT.view === 'run' || PT.view === 'write')) return;
+  if(c[2]){ v.insertAdjacentHTML('afterbegin', `<div class="fo-cover" aria-hidden="true"><span class="fo-cover-ic">${I(c[2])}</span><span class="fo-cover-tx"><b>${esc(c[1]())}</b><small>French Online</small></span><img class="fo-cover-mascot" src="images/mascot.svg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>`); return; }
   v.insertAdjacentHTML('afterbegin', `<div class="cvr ${state.tab === 'vocab' || state.tab === 'grammar' ? 'sm' : ''}">${imgT(c[0], c[1]())}</div>`);
 }
 const isVisitor = () => !state.me && !state.teacher;
@@ -14001,14 +14060,14 @@ function podCard(e){
 const podThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 function podPage(){
   const eps = podEps();
-  return `<h2 class="st"><span>${I('play')} ${lT('البودكاست','Podcast','Podcast')}</span><small>${eps.length} ${lT(eps.length >= 3 && eps.length <= 10 ? 'حلقات' : 'حلقة','épisodes','episodes')}</small></h2>
+  return `<h2 class="st"><span>${I('podcast')} ${lT('البودكاست','Podcast','Podcast')}</span><small>${eps.length} ${lT(eps.length >= 3 && eps.length <= 10 ? 'حلقات' : 'حلقة','épisodes','episodes')}</small></h2>
    <div class="fbar" style="margin:0 0 14px">${state.teacher ? `<button class="add" data-a="addPod">${I('plus','s')} ${lT('إضافة حلقة','Ajouter un épisode','Add an episode')}</button>` : ''}<a class="btn sec" href="${POD_CH}" target="_blank" rel="noopener noreferrer">${I('ext','s')} ${lT('القناة على يوتيوب','Chaîne YouTube','YouTube channel')}</a></div>
    <div class="grid">${eps.map(podCard).join('')}</div>`;
 }
 function podHome(){
   const eps = podEps(); if(!eps.length) return '';
   const e = eps[0];
-  return `<h2 class="st"><span>${I('play')} ${lT('أحدث حلقة بودكاست','Dernier épisode du podcast','Latest podcast episode')}</span><button class="more" data-a="tab" data-id="podcast">${lT('عرض الكل','Tout voir','View all')}</button></h2>
+  return `<h2 class="st"><span>${I('podcast')} ${lT('أحدث حلقة بودكاست','Dernier épisode du podcast','Latest podcast episode')}</span><button class="more" data-a="tab" data-id="podcast">${lT('عرض الكل','Tout voir','View all')}</button></h2>
    <div class="card podhome"><button class="pthumb" data-a="podPlay" data-id="${e.id}" aria-label="${lT('تشغيل','Lire','Play')}"><img src="${podThumb(e.id)}" alt="" loading="lazy"><span class="pplay">${I('play')}</span></button>
     <div class="body"><h3>${lT('الحلقة','Épisode','Episode')} ${e.n} · ${podTitle(e)}</h3><p style="font-size:13.5px;color:var(--muted)">${esc(e.desc)}</p>
     <div class="acts"><button class="btn" data-a="podPlay" data-id="${e.id}">${I('play','s')} ${lT('تشغيل','Lire','Play')}</button><a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${I('ext','s')} YouTube</a></div></div></div>`;
