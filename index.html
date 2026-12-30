@@ -1463,7 +1463,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.30-p89</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.30-p90</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -13080,7 +13080,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.30-p89';
+const APP_VER = 'v2026.12.30-p90';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -14870,7 +14870,8 @@ const POD_DEF = [
  { n:5, fr:'Les couleurs !', ar:'الألوان حوالينا بالفرنسية', id:'viwAiu03UHM', desc:'Episode 5: الألوان حوالينا بالفرنسية — colours around us in French', dur:'', at:'2026-12-25T13:07:40+00:00' },
  { n:6, fr:'Ma journée', ar:'احكي يومك كله بالفرنساوي من الصحيان للنوم', id:'v5D5uHV4KHw', desc:'Episode 6: احكي يومك كله بالفرنساوي من الصحيان للنوم — talk about your whole day in French', dur:'', at:'2026-12-25T13:10:06+00:00' },
  { n:7, fr:"Qu'est-ce que tu aimes ?", ar:'إنت بتحب إيه؟', id:'YSRCWsUfGX8', desc:"Episode 7: إنت بتحب إيه؟ — say what you like in French: J'aime… / J'adore… / Je déteste…", dur:'', at:'2026-12-25T13:10:38+00:00' },
- { n:8, fr:"Qu'est-ce que tu fais dans la vie ?", ar:'بتشتغل إيه؟', id:'OWEP0pD_Uyg', desc:'Episode 8: بتشتغل إيه؟ — jobs and professions in French: Les métiers', dur:'', at:'2026-12-25T13:11:04+00:00' }
+ { n:8, fr:"Qu'est-ce que tu fais dans la vie ?", ar:'بتشتغل إيه؟', id:'OWEP0pD_Uyg', desc:'Episode 8: بتشتغل إيه؟ — jobs and professions in French: Les métiers', dur:'', at:'2026-12-25T13:11:04+00:00' },
+ { n:9, fr:'Où habites-tu ?', ar:'إنت ساكن فين؟', id:'KlRdb1L3l2U', desc:'Episode 9: إنت ساكن فين؟ — Où habites-tu ? habiter, à + ville, en + pays', dur:'2:12', at:'2026-12-30T18:10:00+00:00' }
 ];
 const POD_SH = [
  { id:'UypmkWQxWlQ', t:'قدّم نفسك بالفرنساوي في 3 جمل' },
@@ -14879,7 +14880,7 @@ const POD_SH = [
  { id:'3DADfjtQpFw', t:'قدّم عيلتك بالفرنساوي! Voici ma famille' }
 ];
 const podYid = u => { const i = embedInfo(u); return i && i.type === 'youtube' ? i.embed.split('/').pop() : null; };
-/* المصدر الوحيد لحلقات البودكاست الكاملة: الحلقات 1–8 في POD_DEF + أي حلقة جديدة يضيفها المدرس من قسم البودكاست (cat=بودكاست، ليست مقتطفاً ولا شورتاً).
+/* المصدر الوحيد لحلقات البودكاست الكاملة: الحلقات 1–9 في POD_DEF + أي حلقة جديدة يضيفها المدرس من قسم البودكاست (cat=بودكاست، ليست مقتطفاً ولا شورتاً).
    هذه القائمة نفسها تغذّي قسم البودكاست وقسم الفيديوهات، بلا تكرار (نفس معرف يوتيوب مرة واحدة). */
 function podEps(){
   const eps = POD_DEF.map(e => Object.assign({ lv:'A1', db:null, url:'https://youtu.be/' + e.id }, e));
