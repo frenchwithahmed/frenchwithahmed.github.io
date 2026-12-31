@@ -1465,7 +1465,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p92</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p93</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1547,6 +1547,9 @@ const configured = !SUPABASE_URL.includes('PASTE') && !SUPABASE_KEY.includes('PA
 let sb = null;
 let state = { tab:'home', level:'all', cat:'all', cls:'all', q:'', teacher:false, me:null, uid:null, loading:true, err:'', authErr:'' };
 let items = [], quizzes = [], assignments = [], links = [], classes = [], students = [], counts = { q:{}, a:{} };
+/* Books visibility sync state (see Bonjour module): ok=false until the
+   book_visibility table/RPC answer; then nothing is visible to non-teachers. */
+let BON_VIS = { loaded:false, loading:false, ok:false, err:'', rows:{}, grant:{}, deny:{}, pending:{} };
 
 /* ---- ملفات المحتوى: عام (media) أو خاص بصف (media_class، مساره يبدأ برقم الصف) ---- */
 const PRIV_BUCKET = 'media_class';
@@ -1674,6 +1677,7 @@ async function loadAll0(){
   await refreshCounts();
   await resolveSigned();
   await loadGameItems();
+  await bonVisLoad();
   state.loading = false; render();
 }
 
@@ -1824,7 +1828,7 @@ function renderShell0(){
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
   if(state.teacher){ tabs.push(['books','book','الكتب']); tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
-  else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
+  else { if(bonAnyVisible()) tabs.push(['books','book','الكتب']); if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']); }
   if(state.teacher || (state.me && state.me.student)) tabs.push(['live','live','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
   const _ord = ['home','placement','delf','podcast','files','books','videos','reels','quizzes','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
@@ -2043,7 +2047,7 @@ function render0(){
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = mediaList(false);
   if(state.tab==='assignments') state.tab = 'quizzes';   /* Step 4: قسم الواجبات أُزيل؛ البيانات التاريخية باقية في النتائج/المتابعة */
-  if(((state.tab==='people' || state.tab==='track' || state.tab==='results' || state.tab==='books') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
+  if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='books' && !state.teacher && !bonAnyVisible()) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
   if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
   if(state.tab==='games') return renderGames(v);
@@ -5348,7 +5352,7 @@ function gameNext(){
     G.view = 'end'; G.tot = Math.round((Date.now()-G.tot)/1000);
     const b = getBest(); G.newBest = G.pts > b; if(G.newBest) setBest(G.pts);
     G.prevBest = b; if(G.ok === G.qs.length) beep('win');
-    if(G.game === 'bonjour' && G.bonjour){ try{ const k = bonBestKey(G.bonjour.book, (G.bonjour.spanEnd && G.bonjour.spanEnd > G.bonjour.lesson + 1) ? 'r' + G.bonjour.lesson + '_' + G.bonjour.spanEnd : G.bonjour.lesson);
+    if(G.game === 'bonjour' && G.bonjour){ try{ const k = bonBestKey(G.bonjour.book, (G.bonjour.spanEnd && G.bonjour.spanEnd > G.bonjour.lesson + 1) ? 'r' + G.bonjour.lesson + '_' + G.bonjour.spanEnd : G.bonjour.lesson, G.bonjour.series);
       if(G.pts > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, String(G.pts)); }catch(e){} }
     gSaveScore();
   } else { G.i++; G.pick = null; G.timedOut = false; G.t0 = Date.now(); G.sel = []; G.val = ''; G.close = ''; G.hg = { g:[], wrong:0 }; }
@@ -5357,7 +5361,7 @@ function gameNext(){
 /* أفضل نتيجة محفوظة على هذا الجهاز لكل مستوى (نفس مفاتيح اللعبة الحالية) */
 function gameBestLv(k){ return GAME_LEVELS.map(([L]) => { let b = 0; try{ b = +localStorage.getItem('fo_best_' + k + '_' + L) || 0; }catch(e){} return [L, b]; }); }
 function gamesSummary(){
-  const ks = Object.keys(GAME_DATA).filter(k=>k!=='bonjour'||state.teacher), played = ks.filter(k => gameBestLv(k).some(x => x[1])).length;
+  const ks = Object.keys(GAME_DATA).filter(k=>k!=='bonjour'||bonAnyVisible()), played = ks.filter(k => gameBestLv(k).some(x => x[1])).length;
   return `<div class="gsum"><span class="dchip">${I('sparkle','s')} ${ks.length} ألعاب</span>${played ? `<span class="dchip">${I('check','s')} جرّبت ${played} منها على هذا الجهاز</span>` : ''}</div>`;
 }
 
@@ -5372,8 +5376,8 @@ function gHistAdd(){
 }
 function gHistHtml(){
   let h = []; try{ h = JSON.parse(localStorage.getItem('fo_ghist') || '[]'); }catch(e){}
-  if(!h.filter(x => state.teacher || x.g !== 'bonjour').length) return '';
-  const rows = h.filter(x => state.teacher || x.g !== 'bonjour').slice(0, 5).map(x => { const d = GAME_DATA[x.g]; return `<li><span dir="auto">${esc(d ? d.title : x.g)} · ${esc(String(x.lv || ''))}</span><b dir="ltr">${x.ok}/${x.n} · ⭐ ${x.pts}</b></li>`; }).join('');
+  if(!h.filter(x => bonAnyVisible() || x.g !== 'bonjour').length) return '';
+  const rows = h.filter(x => bonAnyVisible() || x.g !== 'bonjour').slice(0, 5).map(x => { const d = GAME_DATA[x.g]; return `<li><span dir="auto">${esc(d ? d.title : x.g)} · ${esc(String(x.lv || ''))}</span><b dir="ltr">${x.ok}/${x.n} · ⭐ ${x.pts}</b></li>`; }).join('');
   return `<div class="ghist"><p class="gsub">${lT('آخر نتائجك على هذا الجهاز','Tes derniers résultats sur cet appareil','Your latest results on this device')}</p><ul style="list-style:none;margin:0;padding:0">${rows}</ul></div>`;
 }
 function gSnapshot(){
@@ -5412,25 +5416,328 @@ const BONJOUR_BOOKS = [
   { n:5, lessons:8,  level:'B1', from:16 },
   { n:6, lessons:12, level:'B2', from:0 }
 ];
+/* Second series «Bonjour en français»: real lesson titles/order extracted
+   from the actual HTML books (sommaires of books 3-6; books 1-2 rendered
+   lesson by lesson). Titles/order only — every activity, vocabulary list,
+   question and presentation is original in-site content (site VOC unit
+   matched to each lesson topic). No book files/pages/PDFs are published. */
+const BEF_BOOKS = [
+  { n:1, level:'A1', lessonsData:[
+    ["L'alphabet français","الحروف الفرنسية","a1-greet"],
+    ["Vocabulaire : Aa – Dd","مفردات الحروف A إلى D","a1-greet"],
+    ["Vocabulaire : Ee – Gg","مفردات الحروف E إلى G","a1-greet"],
+    ["Vocabulaire : Hh – Kk","مفردات الحروف H إلى K","a1-greet"],
+    ["Vocabulaire : Ll – Oo","مفردات الحروف L إلى O","a1-greet"],
+    ["Vocabulaire : Pp – Ss","مفردات الحروف P إلى S","a1-greet"],
+    ["Vocabulaire : Tt – Ww","مفردات الحروف T إلى W","a1-greet"],
+    ["Vocabulaire : Xx – Zz","مفردات الحروف X إلى Z","a1-greet"],
+    ["Les couleurs","الألوان","a1-col"],
+    ["Les nombres","الأعداد","a1-num"],
+    ["Les salutations","التحيات","a1-greet"],
+    ["Les articles scolaires","الأدوات المدرسية","a1-school"]
+  ]},
+  { n:2, level:'A1', lessonsData:[
+    ["Bonjour !","مرحباً!","a1-greet"],
+    ["Qui est-ce ?","من هذا؟","a1-pron"],
+    ["Les nombres","الأعداد","a1-num"],
+    ["Lis et répète","اقرأ وكرر","a1-class"],
+    ["Présente-toi !","قدّم نفسك!","a1-greet"],
+    ["Moi ? C'est…","أنا؟ أنا…","a1-etre"],
+    ["Au zoo : lecture","في حديقة الحيوان: قراءة","a1-animals"],
+    ["J'ai un chat","عندي قطة","a1-avoir"],
+    ["Apprenons avec les photos : les objets de l'école","نتعلم بالصور: أدوات المدرسة","a1-school"],
+    ["Ma chambre","غرفتي","a1-home"],
+    ["Les couleurs : masculin et féminin","الألوان: المذكر والمؤنث","a1-colf"],
+    ["Qui es-tu ?","من أنت؟","a1-animals"],
+    ["Qu'est-ce que tu fais ?","ماذا تفعل؟","a1-verbs"],
+    ["Tu joues avec moi ?","هل تلعب معي؟","a1-hobby"],
+    ["C'est un robot","هذا روبوت","a1-ce"],
+    ["Qu'est-ce que tu veux pour ton anniversaire ?","ماذا تريد في عيد ميلادك؟","a1-fetes"],
+    ["Qu'est-ce que tu veux ?","ماذا تريد؟","a1-hobby"],
+    ["Les vêtements","الملابس","a2-clothes"]
+  ]},
+  { n:3, level:'A2', lessonsData:[
+    ["C'est mon livre, c'est ton cahier","هذا كتابي، وهذا دفترك","a1-school"],
+    ["Qu'est-ce que tu fais ?","ماذا تفعل؟","a1-verbs"],
+    ["La nourriture","الطعام","a1-food"],
+    ["Qu'est-ce que tu aimes ?","ماذا تحب؟","a1-hobby"],
+    ["Qu'est-ce que tu aimes faire ?","ماذا تحب أن تفعل؟","a2-sport"],
+    ["Le petit déjeuner","الفطور","a1-gastro"],
+    ["Qu'est-ce que tu prends au petit déjeuner ?","ماذا تأخذ في الفطور؟","a1-food"],
+    ["Qu'est-ce qu'ils prennent au petit déjeuner ?","ماذا يأخذون في الفطور؟","a1-cafe"],
+    ["Qu'est-ce que tu fais lundi ?","ماذا تفعل يوم الاثنين؟","a1-days"],
+    ["Où vas-tu ?","إلى أين تذهب؟","a2-city"],
+    ["Les moyens de transport","وسائل المواصلات","a2-transport"],
+    ["Les parties du corps humain","أجزاء جسم الإنسان","a2-health"],
+    ["Tu as mal où ?","أين يؤلمك؟","a1-feel"],
+    ["Où est … ?","أين يوجد…؟","a1-home"],
+    ["Qu'est-ce que tu fais chaque jour ?","ماذا تفعل كل يوم؟","a2-time"],
+    ["Quelle heure est-il ?","كم الساعة؟","a1-days"],
+    ["Les matières scolaires","المواد الدراسية","a2-school"],
+    ["Les pièces de la maison","غرف البيت","a1-home"],
+    ["Ils sont comment ?","كيف هم؟ (الوصف)","a2-adj"]
+  ]},
+  { n:4, level:'B1', lessonsData:[
+    ["Quel temps fait-il ?","كيف الطقس؟","a2-weather"],
+    ["Il pleut, prends ton parapluie !","إنها تمطر، خذ مظلتك!","a2-weather"],
+    ["L'impératif — Les adjectifs démonstratifs","الأمر وأسماء الإشارة","a1-pron"],
+    ["Les saisons de l'année","فصول السنة","a1-months"],
+    ["Quel temps fait-il aujourd'hui ? — Le futur proche","طقس اليوم والمستقبل القريب","a2-weather"],
+    ["Comment vas-tu ? — Le masculin et le féminin des noms","كيف حالك؟ والمذكر والمؤنث","a1-feel"],
+    ["Qu'est-ce que tu vas faire ?","ماذا ستفعل؟","a1-verbs"],
+    ["Qu'est-ce que tu vas apprendre à faire ?","ماذا ستتعلم أن تفعل؟","a2-verbs"],
+    ["Ma famille — L'interrogation","عائلتي والاستفهام","a1-fam"],
+    ["Mon père est… Ma mère est… — Les métiers","أبي… أمي… والمهن","a2-jobs"],
+    ["Mon père travaille à l'hôpital — Ma mère travaille au journal","عمل الوالدين","b1-work"],
+    ["Au marché des légumes et des fruits — Les articles partitifs","في سوق الخضار والفاكهة","a1-shops"],
+    ["Le présent — L'interrogation","المضارع والاستفهام","a2-verbs"],
+    ["De quelle couleur est… ? — Les adjectifs de couleurs, le pluriel","ما لون…؟ والألوان والجمع","a1-col"],
+    ["Un sandwich au fromage, s'il vous plaît ! — Les verbes du 2e groupe","ساندويتش جبن، من فضلك!","a1-cafe"],
+    ["Omar sera aviateur — Le futur simple","عمر سيكون طياراً والمستقبل البسيط","a2-jobs"]
+  ]},
+  { n:5, level:'B1', lessonsData:[
+    ["Au magasin de vêtements","في محل الملابس","a2-clothes"],
+    ["Qu'est-ce que tu portes ?","ماذا ترتدي؟","a2-clothes"],
+    ["Grammaire : le présent","قواعد: المضارع","a2-verbs"],
+    ["Les adjectifs possessifs","صفات الملكية","a1-pron"],
+    ["Les animaux","الحيوانات","a1-animals"],
+    ["Qu'est-ce que les animaux mangent ?","ماذا تأكل الحيوانات؟","a1-animals"],
+    ["Une visite au zoo","زيارة إلى حديقة الحيوان","a1-animals"],
+    ["Le passé composé","الماضي المركب","a2-verbs"],
+    ["Quelle heure est-il ?","كم الساعة؟","a2-time"],
+    ["Ma maison","بيتي","a1-home"],
+    ["Où habites-tu ?","أين تسكن؟","a2-city"],
+    ["Les sports","الرياضات","a2-sport"],
+    ["Jouer – faire","لعب – ممارسة (مع الرياضة)","a2-sport"],
+    ["Les bienfaits du sport","فوائد الرياضة","a2-sport"]
+  ]},
+  { n:6, level:'B2', lessonsData:[
+    ["Rappelle-toi ! — Le présent","تذكّر! والمضارع","a2-verbs"],
+    ["Les villes de France (1) — nombres ordinaux, futur proche, négation","مدن فرنسا (1)","a1-paris"],
+    ["Les villes de France (2) — pronoms sujets et d'objets directs","مدن فرنسا (2)","a2-regions"],
+    ["Qu'est-ce que vous avez apporté de France ? — Le passé composé","ماذا أحضرتم من فرنسا؟","a2-travel"],
+    ["Les monuments en Égypte — La ponctuation","المعالم في مصر وعلامات الترقيم","a1-paris"],
+    ["Découvrez les villes en Arabie Saoudite — La négation (suite)","اكتشفوا مدن السعودية","a1-countries"],
+    ["Où pars-tu pendant les vacances ? — L'imparfait","إلى أين تسافر في العطلة؟","a2-travel"],
+    ["Que faire pendant les vacances ? — Les genres de phrases","ماذا نفعل في العطلة؟","a1-hobby"],
+    ["Projets de vacances — futur simple, démonstratifs, pronoms d'objet indirect","مشاريع العطلة","b1-projet"],
+    ["Qu'est-ce que tu veux être plus tard ? — L'interrogation","ماذا تريد أن تكون لاحقاً؟","a2-jobs"],
+    ["Chez le médecin","عند الطبيب","a2-health"],
+    ["J'aime mon école — matières scolaires, possessifs, prépositions de lieu","أحب مدرستي","a2-school"]
+  ]}
+];
+BEF_BOOKS.forEach(b => { b.lessons = b.lessonsData.length; });
+const BON_SERIES = [
+  { id:'t', name:'Bonjour tout le monde', books:BONJOUR_BOOKS },
+  { id:'f', name:'Bonjour', sub:'دروس الكتب الحقيقية بترتيبها', books:BEF_BOOKS }
+];
+function bonSeriesOf(id){ return BON_SERIES.find(x => x.id === id) || BON_SERIES[0]; }
+function bonCurSeries(){ return bonSeriesOf((typeof G !== 'undefined' && G.bonSeries) || 't'); }
+function bonCurBooks(){ return bonCurSeries().books; }
+function bonBookTitle(book){ const sr = bonCurSeries(); return 'Bonjour ' + book.n; }
+function bonPfx(series){ return series === 'f' ? 'f' : ''; }
+function bonBookScope(b, series){ return bonPfx(series) + 'b' + b; }
+function bonLessonScope(b, l, series){ return bonPfx(series) + 'l' + b + '_' + l; }
+function bonRevScope(b, a, z, series){ return bonPfx(series) + 'r' + b + '_' + a + '_' + z; }
 function bonUnit(book, lesson){
+  if(book.lessonsData){
+    const L = book.lessonsData[lesson]; if(!L) return null;
+    let unit = null;
+    if(typeof VOC !== 'undefined') for(const lv of Object.keys(VOC)){ unit = (VOC[lv] || []).find(u => u.id === L[2]); if(unit) break; }
+    if(!unit) return null;
+    return { ar:L[1], fr:L[0], w:unit.w };
+  }
   const units = (typeof VOC !== 'undefined' && VOC[book.level]) || [];
   if(!units.length) return null;
   return units[(book.from + lesson) % units.length];
 }
-const bonBestKey = (b, l) => 'fo_bonjour_best_' + b + '_' + l;
-const bonAssign = () => { try{ return JSON.parse(localStorage.getItem('fo_bonjour_assign') || '{}'); }catch(e){ return {}; } };
-const bonAssignGet = (b, l) => bonAssign()[b + '_' + l] || { mode:'private', cls:'' };
-function bonAssignSet(b, l, mode, cls){
-  if(!state.teacher) return;
-  const a = bonAssign(); a[b + '_' + l] = { mode, cls:cls || '', at:Date.now() };
-  try{ localStorage.setItem('fo_bonjour_assign', JSON.stringify(a)); }catch(e){}
+const bonBestKey = (b, l, series) => 'fo_bonjour_best_' + (series === 'f' ? 'f' : '') + b + '_' + l;
+/* ---- Books visibility controls (per book / lesson / revision) ----
+   Modes: private (default, teacher only) | classes (specific class(es),
+   signed-in students of those classes) | students (all signed-in students)
+   | public (everyone, including guests). A lesson/revision with no explicit
+   setting inherits its book's setting; an explicit private lesson overrides
+   a wider book setting.
+   Sync: Supabase table book_visibility (RLS: only the teacher writes; a row
+   is readable only by viewers it entitles) + RPC book_visibility_for_me()
+   returning the scopes granted/denied to the current viewer, so restrictive
+   overrides are honoured without exposing other classes' assignments.
+   Fallback until that SQL is run once in Supabase: teacher choices are kept
+   as a local draft on this device only and NOTHING becomes visible to
+   students/guests (fail-closed, exactly as before). No book files/PDFs are
+   involved: only the original in-site activities/presentations/questions. */
+function bonVisLocal(){ try{ return JSON.parse(localStorage.getItem('fo_bonjour_vis_draft') || '{}'); }catch(e){ return {}; } }
+function bonVisLocalSet(o){ try{ localStorage.setItem('fo_bonjour_vis_draft', JSON.stringify(o)); }catch(e){} }
+function bonVisMigrate(){ /* old preparation choices -> local draft (this device only) */
+  try{
+    if(localStorage.getItem('fo_bonjour_vis_draft')) return;
+    const old = JSON.parse(localStorage.getItem('fo_bonjour_assign') || '{}'), out = {};
+    Object.keys(old).forEach(k => {
+      const m = k.match(/^([1-6])_(.+)$/); if(!m) return;
+      const a = old[k] || {};
+      const scope = /^r\d+_\d+$/.test(m[2]) ? 'r' + m[1] + '_' + m[2].slice(1) : 'l' + m[1] + '_' + m[2];
+      if(a.mode === 'students') out[scope] = { mode:'students', classes:[] };
+      else if(a.mode === 'class' && a.cls) out[scope] = { mode:'classes', classes:[String(a.cls)] };
+      else if(a.mode === 'private') out[scope] = { mode:'private', classes:[] };
+    });
+    if(Object.keys(out).length) bonVisLocalSet(out);
+  }catch(e){}
 }
-/* Assignment choices below are teacher-side preparation saved on this device
-   only. Until they are linked server-side (database), Bonjour stays
-   teacher-only for every guest/student, whatever is in local storage. */
-const bonVisibleToStudent = (b, l) => false;
-const bonGuard = () => { if(state.teacher) return true;
-  toast(lT('قسم خاص بالمدرس','Section réservée au professeur','Teacher-only section'),'err'); return false; };
+async function bonVisLoad(){
+  BON_VIS.loading = true;
+  try{
+    if(!sb) throw new Error('no database connection');
+    if(state.teacher){
+      bonVisMigrate();
+      const r = await sb.from('book_visibility').select('*');
+      if(r.error) throw r.error;
+      BON_VIS.rows = {};
+      (r.data || []).forEach(x => { BON_VIS.rows[x.scope] = { mode:x.mode, classes:(x.class_ids || []).map(String) }; });
+      BON_VIS.grant = {}; BON_VIS.deny = {};
+      Object.keys(BON_VIS.rows).forEach(sc => { if(BON_VIS.rows[sc].mode !== 'private') BON_VIS.grant[sc] = BON_VIS.rows[sc].mode; });
+    } else {
+      const r = await sb.rpc('book_visibility_for_me');
+      if(r.error) throw r.error;
+      const d = r.data || {};
+      BON_VIS.grant = {}; BON_VIS.deny = {}; BON_VIS.rows = {};
+      (d.grant || []).forEach(x => { if(x && x.scope) BON_VIS.grant[x.scope] = x.mode || 'public'; });
+      (d.deny || []).forEach(sc => { BON_VIS.deny[sc] = true; });
+    }
+    BON_VIS.ok = true; BON_VIS.err = '';
+  }catch(e){
+    BON_VIS.ok = false; BON_VIS.err = errMsg(e); BON_VIS.grant = {}; BON_VIS.deny = {};
+    if(!state.teacher) BON_VIS.rows = {};
+  }
+  BON_VIS.loaded = true; BON_VIS.loading = false;
+}
+function bonVisSetting(scope){ /* teacher UI: explicit setting, or null = inherit/default */
+  if(BON_VIS.pending[scope]) return { mode:'classes', classes:[] };
+  if(BON_VIS.ok) return BON_VIS.rows[scope] || null;
+  return bonVisLocal()[scope] || null;
+}
+function bonVisModeLabel(mode){
+  return mode === 'public' ? lT('عام — يراه الجميع','Public — tout le monde','Public — everyone')
+    : mode === 'students' ? lT('كل الطلاب','Tous les élèves','All students')
+    : mode === 'classes' ? lT('صفوف محددة','Classes choisies','Specific classes')
+    : lT('خاص بي فقط','Privé — professeur uniquement','Private — only me');
+}
+function bonScopeVisible(scope, bookScope){
+  if(state.teacher) return true;
+  if(!BON_VIS.ok) return false;
+  if(BON_VIS.grant[scope]) return true;
+  if(BON_VIS.deny[scope]) return false;
+  return !!(bookScope && BON_VIS.grant[bookScope]);
+}
+function bonLessonVisible(b, l, series){ series = series || ((typeof G !== 'undefined' && G.bonSeries) || 't'); return bonScopeVisible(bonLessonScope(b, l, series), bonBookScope(b, series)); }
+function bonRevVisible(b, a, z, series){
+  series = series || ((typeof G !== 'undefined' && G.bonSeries) || 't');
+  if(state.teacher) return true;
+  if(bonScopeVisible(bonRevScope(b, a, z, series), bonBookScope(b, series))) return true;
+  if(!(z > a)) return false;
+  for(let l = a; l < z; l++) if(!bonLessonVisible(b, l, series)) return false;
+  return true;
+}
+function bonBookVisible(b, series){
+  series = series || ((typeof G !== 'undefined' && G.bonSeries) || 't');
+  if(state.teacher) return true;
+  if(!BON_VIS.ok) return false;
+  if(BON_VIS.grant[bonBookScope(b, series)]) return true;
+  const bk = bonSeriesOf(series).books.find(x => x.n === b);
+  if(bk) for(let l = 0; l < bk.lessons; l++) if(bonLessonVisible(b, l, series)) return true;
+  return Object.keys(BON_VIS.grant).some(sc => sc.startsWith(bonPfx(series) + 'r' + b + '_'));
+}
+function bonAnyVisible(){ return !!state.teacher || (BON_VIS.ok && Object.keys(BON_VIS.grant).length > 0); }
+const bonVisibleToStudent = (b, l, series) => bonLessonVisible(b, l, series);
+function bonGuard(){
+  if(state.teacher || bonAnyVisible()) return true;
+  toast(lT('قسم خاص بالمدرس','Section réservée au professeur','Teacher-only section'),'err'); return false;
+}
+function bonGuardLesson(b, l, series){
+  if(bonLessonVisible(b, l, series)) return true;
+  toast(lT('هذا الدرس غير متاح لك','Cette leçon ne t’est pas ouverte','This lesson is not available to you'),'err'); return false;
+}
+function bonGuardBook(b, series){
+  if(bonBookVisible(b, series)) return true;
+  toast(lT('هذا الكتاب غير متاح لك','Ce livre ne t’est pas ouvert','This book is not available to you'),'err'); return false;
+}
+function bonGuardRev(b, a, z, series){
+  if(bonRevVisible(b, a, z, series)) return true;
+  toast(lT('هذه المراجعة غير متاحة لك','Cette révision ne t’est pas ouverte','This revision is not available to you'),'err'); return false;
+}
+async function bonVisSave(scope, setting){ /* setting null = inherit (delete the row) */
+  if(!state.teacher) return false;
+  delete BON_VIS.pending[scope];
+  if(!BON_VIS.ok){
+    const d = bonVisLocal();
+    if(setting) d[scope] = setting; else delete d[scope];
+    bonVisLocalSet(d);
+    toast('حُفظ كمسودة على هذا الجهاز فقط — لن يراه الطلاب حتى يُفعَّل الربط بقاعدة البيانات','err');
+    render(); return false;
+  }
+  try{
+    let r;
+    if(!setting) r = await sb.from('book_visibility').delete().eq('scope', scope);
+    else r = await sb.from('book_visibility').upsert({ scope, mode:setting.mode, class_ids:setting.classes || [], updated_at:new Date().toISOString() });
+    if(r.error) throw r.error;
+    if(setting) BON_VIS.rows[scope] = setting; else delete BON_VIS.rows[scope];
+    BON_VIS.grant = {};
+    Object.keys(BON_VIS.rows).forEach(sc => { if(BON_VIS.rows[sc].mode !== 'private') BON_VIS.grant[sc] = BON_VIS.rows[sc].mode; });
+    const d = bonVisLocal();
+    if(d[scope]){ delete d[scope]; bonVisLocalSet(d); }
+    toast('تم حفظ الظهور ومزامنته على كل الأجهزة','ok');
+    render(); return true;
+  }catch(e){ toast('تعذر حفظ الظهور: ' + errMsg(e),'err'); render(); return false; }
+}
+async function bonVisSyncDrafts(){
+  if(!state.teacher || !BON_VIS.ok) return;
+  const d = bonVisLocal(), scopes = Object.keys(d);
+  if(!scopes.length){ toast('لا توجد مسودات محلية للمزامنة','ok'); return; }
+  try{
+    const rows = scopes.filter(sc => d[sc].mode !== 'classes' || (d[sc].classes || []).length)
+      .map(sc => ({ scope:sc, mode:d[sc].mode, class_ids:d[sc].classes || [], updated_at:new Date().toISOString() }));
+    if(rows.length){
+      const r = await sb.from('book_visibility').upsert(rows);
+      if(r.error) throw r.error;
+    }
+    bonVisLocalSet({});
+    await bonVisLoad();
+    toast('تمت مزامنة إعدادات الظهور المحلية (' + rows.length + ')','ok');
+  }catch(e){ toast('تعذرت المزامنة: ' + errMsg(e),'err'); }
+  render();
+}
+function bonVisEffectiveText(scope, bookScope){
+  const cur = bonVisSetting(scope);
+  if(cur) return bonVisModeLabel(cur.mode) + (cur.mode === 'classes' && cur.classes.length
+    ? ' (' + cur.classes.map(id => { const c = (typeof classes !== 'undefined' ? classes : []).find(x => String(x.id) === String(id)); return c ? c.name : 'صف'; }).join('، ') + ')' : '');
+  if(bookScope){
+    const bk = bonVisSetting(bookScope);
+    return 'حسب إعداد الكتاب: ' + bonVisModeLabel(bk ? bk.mode : 'private');
+  }
+  return bonVisModeLabel('private');
+}
+function bonVisControl(scope, opts){
+  const cur = bonVisSetting(scope);
+  const mode = cur ? cur.mode : (opts.inherit ? 'inherit' : 'private');
+  const sel = (cur && cur.classes) || [];
+  const chip = (m, label) => `<button class="chip ${mode === m ? 'on' : ''}" data-a="gBonVisMode" data-id="${scope}|${m}">${label}</button>`;
+  const clsList = (typeof classes !== 'undefined' ? classes : []);
+  return `<div class="gprog"><b>👁️ ${opts.title}</b>
+    <p class="gsub">الظهور الحالي: <b>${esc(bonVisEffectiveText(scope, opts.bookScope))}</b></p>
+    <div class="gacts" style="flex-wrap:wrap">${opts.inherit ? chip('inherit','حسب إعداد الكتاب') : ''}${chip('private','🔒 خاص بي فقط')}${chip('classes','👥 صفوف محددة')}${chip('students','🎓 كل الطلاب')}${chip('public','🌍 عام — الجميع')}</div>
+    ${mode === 'classes' ? `<div class="gacts" style="flex-wrap:wrap;margin-top:6px">${clsList.length
+      ? clsList.map(c => `<button class="chip ${sel.includes(String(c.id)) ? 'on' : ''}" data-a="gBonVisClass" data-id="${scope}|${esc(String(c.id))}">${sel.includes(String(c.id)) ? '✓ ' : ''}${esc(c.name)}</button>`).join('')
+      : '<small>لا توجد صفوف بعد — أنشئ صفاً من «الصفوف والطلاب» أولاً.</small>'}</div>
+      <small>اختر صفاً واحداً أو أكثر؛ يظهر المحتوى لطلاب الصفوف المختارة فقط بعد تسجيل دخولهم.</small>` : ''}
+    <small>${BON_VIS.ok
+      ? 'يُحفظ في قاعدة البيانات ويتزامن على كل الأجهزة فوراً. الأنشطة والعروض والأسئلة فقط هي التي تظهر — لا ملفات كتب.'
+      : '⚠️ الربط بقاعدة البيانات غير مفعَّل بعد: اختيارك يُحفظ مسودة على هذا الجهاز فقط، ولا يراه أي طالب أو زائر حتى يُشغَّل سكربت التفعيل مرة واحدة في Supabase.'}</small></div>`;
+}
+function bonVisBanner(){
+  if(!state.teacher) return '';
+  if(!BON_VIS.ok) return `<div class="errbox">⚠️ <b>مزامنة الظهور غير مفعَّلة بعد.</b> إعداداتك تُحفظ مسودة على هذا الجهاز فقط، والكتب تبقى خاصة بك ولا يراها أي طالب أو زائر. للتفعيل: شغّل سكربت <b dir="ltr">book-visibility.sql</b> مرة واحدة في Supabase (SQL Editor)، ثم اضغط «إعادة المحاولة». <button class="chip" data-a="gBonVisReload">إعادة المحاولة</button></div>`;
+  const n = Object.keys(bonVisLocal()).length;
+  return `<p class="gsub">✅ الظهور متزامن عبر قاعدة البيانات على كل الأجهزة.${n ? ` عندك ${n} إعداد محلي قديم لم يُزامَن بعد. <button class="chip" data-a="gBonVisSync">مزامنة الإعدادات المحلية الآن</button>` : ''}</p>`;
+}
 /* Revision blocks: every 3-4 lessons (12=3x4, 19=3x5+4, 16=3x4+4, 8=4+4). */
 function bonBlocks(book){
   const out = []; let start = 0, left = book.lessons;
@@ -5446,14 +5753,16 @@ const BON_THEMES = [
   ['#4A2A00','#F08A24','#FFF1C9','☀️'],['#102A5A','#1B9AD6','#BDE0FE','✈️'],
   ['#40102E','#E0559A','#FFD6E8','🌸'],['#1F2A12','#5B8C3E','#EAF5D6','🍎']];
 const bonTheme = (bookN, lesson) => BON_THEMES[(bookN * 3 + lesson) % BON_THEMES.length];
-function bonDoneCount(book){
+function bonDoneCount(book, series){
   let c = 0;
-  for(let l = 0; l < book.lessons; l++){ try{ if(+localStorage.getItem(bonBestKey(book.n, l))) c++; }catch(e){} }
+  for(let l = 0; l < book.lessons; l++){ try{ if(+localStorage.getItem(bonBestKey(book.n, l, series))) c++; }catch(e){} }
   return c;
 }
-function bonStart(bookN, lesson, mode, spanEnd){
-  if(!state.teacher && !bonVisibleToStudent(bookN, lesson)) return;
-  const book = BONJOUR_BOOKS.find(b => b.n === bookN); if(!book) return;
+function bonStart(bookN, lesson, mode, spanEnd, series){
+  series = series || ((typeof G !== 'undefined' && G.bonSeries) || 't');
+  const _spanEnd = Math.min(99, Math.max(lesson + 1, spanEnd || lesson + 1));
+  if(!state.teacher && !(_spanEnd > lesson + 1 ? bonRevVisible(bookN, lesson, _spanEnd, series) : bonLessonVisible(bookN, lesson, series))) return;
+  const book = bonSeriesOf(series).books.find(b => b.n === bookN); if(!book) return;
   const unit = bonUnit(book, lesson); if(!unit || !unit.w || unit.w.length < 4) return;
   const end = Math.min(book.lessons, Math.max(lesson + 1, spanEnd || lesson + 1));
   const spanUnits = Array.from({length:end - lesson}, (_, k) => bonUnit(book, lesson + k)).filter(Boolean);
@@ -5486,7 +5795,7 @@ function bonStart(bookN, lesson, mode, spanEnd){
   if(phrase) qs.push(gMapQ('order', { w:phrase[0].replace(/[.!?]$/,''), h:phrase[1] }));
   else qs.push(meaningQ(pick[3] || pick[0]));
   const target = (mode === 'exam' || mode === 'revisionExam') ? 15 : mode === 'revision' ? 12 : mode === 'quiz' ? 10 : 8;
-  try{ const mine = (typeof gameItems !== 'undefined' ? gameItems : [])
+  try{ const mine = (series === 'f' ? [] : (typeof gameItems !== 'undefined' ? gameItems : []))
       .filter(x => x.game === 'bonjour' && x.data && +x.data.book === bookN && +x.data.lesson > lesson && +x.data.lesson <= end)
       .map(x => ({ kind:'mcq', q:x.data.q, o:x.data.o, a:x.data.a, e:x.data.e || '' }))
       .filter(q => q.q && Array.isArray(q.o) && q.o.length === 4);
@@ -5496,7 +5805,7 @@ function bonStart(bookN, lesson, mode, spanEnd){
     qs.push(extra % 3 === 0 ? meaningQ(w) : extra % 3 === 1 ? reverseQ(w)
       : { kind:'fill', q:'أكمل: ' + w[1] + ' = ___', acc:[w[0].replace(/^(le|la|les|l')\s*/i,'')], a:1, e:w[0] + ' = ' + w[1] }); }
   G.game = 'bonjour'; G.lessonId = null; G.lessonPool = null;
-  G.bonjour = { book:bookN, lesson, spanEnd:end, title:unit.ar || '', fr:unit.fr || '', mode:mode || 'game' }; G.exam = (mode === 'exam' || mode === 'revisionExam');
+  G.bonjour = { book:bookN, lesson, spanEnd:end, series, title:unit.ar || '', fr:unit.fr || '', mode:mode || 'game' }; G.exam = (mode === 'exam' || mode === 'revisionExam');
   G.mem = null; G.m = null; G.sel = []; G.val = ''; G.close = ''; G.stat3 = null;
   G.hg = { g:[], wrong:0 }; G.wrong = []; G.timedOut = false;
   Object.assign(G, { saved:false, _histDone:false, view:'play', level:book.level,
@@ -5504,16 +5813,29 @@ function bonStart(bookN, lesson, mode, spanEnd){
   render(); window.scrollTo(0,0);
 }
 function bonjourHtml(v, snd){
-  if(!state.teacher && !Object.keys(bonAssign()).some(k => { const [b,l] = k.split('_'); return bonVisibleToStudent(+b, +l); })) return false;
+  if(!state.teacher && !bonAnyVisible()) return false;
+  if(!state.teacher){
+    const _bk = G.bonBook || 1;
+    if((G.view === 'play' || G.view === 'end') && G.game === 'bonjour' && G.bonjour
+      && !((G.bonjour.spanEnd || 0) > G.bonjour.lesson + 1
+        ? bonRevVisible(G.bonjour.book, G.bonjour.lesson, G.bonjour.spanEnd, G.bonjour.series)
+        : bonLessonVisible(G.bonjour.book, G.bonjour.lesson, G.bonjour.series))) G.view = 'menu';
+    if(['bonjourLesson','bonjourVocab','bonjourPres'].includes(G.view) && !bonLessonVisible(_bk, G.bonLesson || 0))
+      G.view = bonBookVisible(_bk) ? 'bonjourLessons' : 'bonjour';
+    if(G.view === 'bonjourRevision' && !bonRevVisible(_bk, G.bonRevStart || 0, G.bonRevEnd || 0))
+      G.view = bonBookVisible(_bk) ? 'bonjourLessons' : 'bonjour';
+    if((G.view === 'bonjourLessons' || G.view === 'bonjourBookHtml') && !bonBookVisible(_bk)) G.view = 'bonjour';
+    if(G.view === 'bonjourBookHtml' && G.bonHtmlPage >= 0 && !bonLessonVisible(_bk, G.bonHtmlPage)) G.bonHtmlPage = -1;
+  }
 
   if(G.view === 'bonjourLesson'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
     const l = G.bonLesson || 0, u = bonUnit(book, l);
     const words = u ? u.w.filter(w => w && w[0]) : [];
-    let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l)) || 0; }catch(e){}
+    let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l, G.bonSeries)) || 0; }catch(e){}
     const card = (act, icon, ar, fr, en, dar, dfr, den) => `<button class="gc2" data-a="${act}"><div class="gtop"><span style="font-size:30px">${icon}</span></div><h3>${lT(ar,fr,en)}</h3><p>${lT(dar,dfr,den)}</p><span class="gplay">${lT('ابدأ','Commencer','Start')}</span></button>`;
-    v.innerHTML = `<h2 class="st"><span>📚 Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1}</span>${snd}</h2>
-      <p class="gsub"><b>${esc(u ? u.ar : '')}</b> · <span dir="ltr">${esc(u ? u.fr : '')}</span>${best ? ' · ⭐ ' + best : ''}<br><small>🔒 ${lT('قسم خاص بك وحدك — لا يراه الطلاب ولا الزوار.','Section réservée à vous seul.','Private to you only — students and guests cannot see it.')}</small></p>
+    v.innerHTML = `<h2 class="st"><span>📚 ${bonBookTitle(book)} · ${lT('الدرس','Leçon','Lesson')} ${l+1}</span>${snd}</h2>
+      <p class="gsub"><b>${esc(u ? u.ar : '')}</b> · <span dir="ltr">${esc(u ? u.fr : '')}</span>${best ? ' · ⭐ ' + best : ''}<br>${state.teacher ? `<small>👁️ الظهور: ${esc(bonVisEffectiveText(bonLessonScope(book.n, l, G.bonSeries), bonBookScope(book.n, G.bonSeries)))}</small>` : `<small>👁️ ${lT('متاح لك من المدرس','Ouvert pour toi par le professeur','Opened for you by the teacher')}</small>`}</p>
       <div class="gacts" style="flex-wrap:wrap">
         <button class="gnext" data-a="gBonGame">🎮 ${lT('الألعاب','Jeux','Games')}</button>
         <button class="chip" data-a="gBonVocab">🔊 ${lT('المفردات','Vocabulaire','Vocabulary')}</button>
@@ -5531,32 +5853,20 @@ function bonjourHtml(v, snd){
       </div>
       <h3 style="margin:16px 0 8px">🔊 ${lT('مفردات الدرس','Vocabulaire de la leçon','Lesson vocabulary')} (${words.length})</h3>
       <div class="ghist"><ul style="list-style:none;margin:0;padding:0">${words.map((w,k) => `<li style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b dir="ltr">${esc(w[0])}</b><br><small>${esc(gcl()==='en' && w[2] ? w[2] : w[1] || '')}</small></span><span><button class="chip" data-a="gBonSay" data-id="${k}" aria-label="${lT('استمع','Écouter','Listen')}">🔊</button> <button class="chip" data-a="gBonSaySlow" data-id="${k}" aria-label="${lT('ببطء','Lentement','Slowly')}">🐢</button></span></li>`).join('')}</ul></div>
-      <h3 style="margin:16px 0 8px">🖥️ ${lT('عروض الدرس التقديمية (خاصة بالمدرس)','Présentations de la leçon (professeur)','Lesson presentations (teacher-only)')}</h3>
+      <h3 style="margin:16px 0 8px">🖥️ ${lT('عروض الدرس التقديمية','Présentations de la leçon','Lesson presentations')}</h3>
       <p class="gsub">${lT('عرضان داخل الموقع مولّدان من مفردات الدرس بشكل بصري مختلف لكل درس.','Deux présentations générées dans le site à partir du vocabulaire, avec un thème visuel propre à chaque leçon.','Two in-site presentations generated from the lesson vocabulary, each lesson with its own visual theme.')}</p>
       <div class="ggrid">
       ${card('gBonPresExplain','🖥️','عرض الشرح','Présentation d’explication','Explanation presentation','شرائح شرح: موضوع الدرس ومفرداته بالفرنسية والعربية والإنجليزية مع النطق.','Diapositives : thème et vocabulaire avec prononciation.','Slides: lesson topic and vocabulary in French, Arabic and English, with pronunciation.')}
       ${card('gBonPresRevise','🔁','عرض المراجعة والتفاعل','Présentation de révision interactive','Revision and interaction presentation','شرائح تذكّر تفاعلية: المعنى أولاً ثم اكشف الكلمة، وبعدها لعبة أو اختبار.','Rappel interactif : le sens d’abord, puis révèle le mot.','Interactive recall slides: meaning first, then reveal the word, then a game or quiz.')}
       </div>
-      ${state.teacher ? (() => { const a = bonAssignGet(book.n, l);
-        const classes = (typeof state !== 'undefined' && state.classes) || [];
-        return `<div class="gprog"><b>🔒 ${lT('النشر والإسناد','Publication et attribution','Publish and assign')}</b>
-        <p class="gsub">${a.mode==='private' ? 'خاص بك فقط — الطلاب لا يرونه.' : a.mode==='students' ? 'مجهّز للنشر لكل الطلاب عند التفعيل.' : 'مجهّز للإسناد لصف محدد عند التفعيل.'}</p>
-        <div class="gacts">
-          <button class="chip ${a.mode==='private'?'on':''}" data-a="gBonAssign" data-id="private">خاص بي فقط</button>
-          <button class="chip ${a.mode==='students'?'on':''}" data-a="gBonAssign" data-id="students">جهّز لكل الطلاب</button>
-          <select class="in" id="bonCls" style="max-width:220px" aria-label="الصف">
-            <option value="">اختر صفاً…</option>
-            ${classes.map(c => `<option value="${esc(String(c.id))}" ${String(a.cls)===String(c.id)?'selected':''}>${esc(c.name || c.title || String(c.id))}</option>`).join('')}
-          </select>
-          <button class="chip ${a.mode==='class'?'on':''}" data-a="gBonAssignClass">جهّز للصف</button>
-        </div><small>الافتراضي: خاص بي فقط. هذه اختيارات تجهيزية تُحفظ على جهازك فقط: الدرس يبقى خاصاً بك ولا يراه أي طالب أو زائر حتى نربط الإسناد بقاعدة البيانات ونفعّله.</small></div>`; })() : ''}
+      ${state.teacher ? bonVisControl(bonLessonScope(book.n, l, G.bonSeries), { inherit:true, bookScope:bonBookScope(book.n, G.bonSeries), title:lT('ظهور هذا الدرس','Visibilité de cette leçon','Visibility of this lesson') }) : ''}
       <div class="gacts"><button class="chip" data-a="gBonBook" data-id="${book.n}">← ${lT('دروس الكتاب','Leçons du livre','Book lessons')}</button>
       <button class="chip" data-a="gBonHtml" data-id="${book.n}">📖 ${lT('الكتاب HTML','Livre HTML','HTML book')}</button>
       ${(() => { const [a,b] = bonBlockOf(book, l); return `<button class="chip" data-a="gBonRevision" data-id="${a}_${b}">🔁 ${lT('مراجعة الدروس','Révision des leçons','Revision of lessons')} ${a+1}–${b}</button>`; })()}</div>`;
     return true;
   }
   if(G.view === 'bonjourPres'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
     const l = G.bonLesson || 0, u = bonUnit(book, l);
     const words = u ? u.w.filter(w => w && w[0]) : [];
     const mode = G.bonPresMode === 'revise' ? 'revise' : 'explain';
@@ -5568,7 +5878,7 @@ function bonjourHtml(v, snd){
     let body;
     if(slide === 0){
       body = shell(`<div style="font-size:54px">${icon}</div>
-        <div style="color:${acc};font-weight:800">Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1} · ${book.level}</div>
+        <div style="color:${acc};font-weight:800">${bonBookTitle(book)} · ${lT('الدرس','Leçon','Lesson')} ${l+1} · ${book.level}</div>
         <h2 style="margin:0;font-size:clamp(26px,5vw,42px)">${esc(u ? u.ar : '')}</h2>
         <div dir="ltr" style="font-size:clamp(20px,4vw,32px);font-weight:700">${esc(u ? u.fr : '')}</div>
         <p style="margin:0;opacity:.92">${mode === 'explain' ? lT('عرض الشرح — مفردات الدرس ونطقها','Présentation d’explication','Explanation presentation') : lT('عرض المراجعة والتفاعل — تذكّر ثم اكشف','Révision interactive','Interactive revision')} · 🔒 ${lT('خاص بالمدرس','Professeur uniquement','Teacher-only')}</p>`);
@@ -5586,7 +5896,7 @@ function bonjourHtml(v, snd){
           : `<div style="background:rgba(255,255,255,.14);border-radius:14px;padding:12px"><span style="font-size:clamp(18px,4vw,26px);font-weight:700">${esc(w[1] || '')}</span><br>${G.bonReveal ? `<b dir="ltr" style="font-size:clamp(20px,4vw,30px)">${esc(w[0])}</b> <button class="chip" data-a="gBonSay" data-id="${k}" aria-label="${lT('استمع','Écouter','Listen')}">🔊</button>` : '<b style="font-size:26px;opacity:.8">؟ ؟ ؟</b>'}</div>`).join('')}</div>
         ${mode === 'revise' && !G.bonReveal ? `<div><button class="gnext" data-a="gBonPresReveal">👁️ ${lT('اكشف الكلمات','Révéler les mots','Reveal the words')}</button></div>` : ''}`);
     }
-    v.innerHTML = `<h2 class="st"><span>${mode === 'explain' ? '🖥️' : '🔁'} Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1}</span>${snd}</h2>
+    v.innerHTML = `<h2 class="st"><span>${mode === 'explain' ? '🖥️' : '🔁'} ${bonBookTitle(book)} · ${lT('الدرس','Leçon','Lesson')} ${l+1}</span>${snd}</h2>
       ${body}
       <div class="gacts" style="justify-content:space-between;margin-top:12px">
         <button class="chip" data-a="gBonPresPrev" ${slide === 0 ? 'disabled' : ''}>→ ${lT('السابق','Précédent','Previous')}</button>
@@ -5597,36 +5907,25 @@ function bonjourHtml(v, snd){
     return true;
   }
   if(G.view === 'bonjourRevision'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
     const a = G.bonRevStart || 0, b = G.bonRevEnd || a + 3;
     const units = Array.from({length:b - a}, (_, k) => bonUnit(book, a + k)).filter(Boolean);
     const nWords = new Set(units.flatMap(u => u.w).filter(w => w && w[0]).map(w => w[0])).size;
-    let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, 'r' + a + '_' + b)) || 0; }catch(e){}
+    let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, 'r' + a + '_' + b, G.bonSeries)) || 0; }catch(e){}
     const card = (act, icon, ar, fr, en, dar, dfr, den) => `<button class="gc2" data-a="${act}"><div class="gtop"><span style="font-size:30px">${icon}</span></div><h3>${lT(ar,fr,en)}</h3><p>${lT(dar,dfr,den)}</p><span class="gplay">${lT('ابدأ','Commencer','Start')}</span></button>`;
-    v.innerHTML = `<h2 class="st"><span>🔁 Bonjour ${book.n} · ${lT('مراجعة الدروس','Révision des leçons','Revision of lessons')} ${a+1}–${b}</span>${snd}</h2>
-      <p class="gsub">${units.map((u, k) => `<b>${a+k+1}.</b> ${esc(u.ar)}`).join(' · ')}<br>${nWords} ${lT('كلمة من هذه الدروس','mots de ces leçons','words from these lessons')}${best ? ' · ⭐ ' + best : ''}<br><small>🔒 ${lT('خاصة بالمدرس افتراضياً؛ لا يراها الطلاب أو الزوار حتى يُربط الإسناد بقاعدة البيانات ويُفعَّل.','Réservée au professeur par défaut.','Teacher-only by default; students and guests cannot see it until assignment is linked to the database and activated.')}</small></p>
-      ${state.teacher ? (() => { const asg = bonAssignGet(book.n, 'r' + a + '_' + b);
-        const classes = (typeof state !== 'undefined' && state.classes) || [];
-        return `<div class="gprog"><b>🔒 ${lT('النشر والإسناد (تجهيزي)','Publication et attribution','Publish and assign (preparation)')}</b>
-        <p class="gsub">${asg.mode==='private' ? 'خاص بك فقط — الطلاب لا يرونه.' : asg.mode==='students' ? 'مجهّز للنشر لكل الطلاب عند التفعيل.' : 'مجهّز للإسناد لصف محدد عند التفعيل.'}</p>
-        <div class="gacts">
-          <button class="chip ${asg.mode==='private'?'on':''}" data-a="gBonRevAssign" data-id="private">خاص بي فقط</button>
-          <button class="chip ${asg.mode==='students'?'on':''}" data-a="gBonRevAssign" data-id="students">جهّز لكل الطلاب</button>
-          <select class="in" id="bonRevCls" style="max-width:220px" aria-label="الصف"><option value="">اختر صفاً…</option>
-            ${classes.map(c => `<option value="${esc(String(c.id))}" ${String(asg.cls)===String(c.id)?'selected':''}>${esc(c.name || c.title || String(c.id))}</option>`).join('')}
-          </select>
-          <button class="chip ${asg.mode==='class'?'on':''}" data-a="gBonRevAssignClass">جهّز للصف</button>
-        </div></div>`; })() : ''}
+    v.innerHTML = `<h2 class="st"><span>🔁 ${bonBookTitle(book)} · ${lT('مراجعة الدروس','Révision des leçons','Revision of lessons')} ${a+1}–${b}</span>${snd}</h2>
+      <p class="gsub">${units.map((u, k) => `<b>${a+k+1}.</b> ${esc(u.ar)}`).join(' · ')}<br>${nWords} ${lT('كلمة من هذه الدروس','mots de ces leçons','words from these lessons')}${best ? ' · ⭐ ' + best : ''}<br>${state.teacher ? `<small>👁️ الظهور: ${esc(bonVisEffectiveText(bonRevScope(book.n, a, b, G.bonSeries), bonBookScope(book.n, G.bonSeries)))}</small>` : `<small>👁️ ${lT('متاحة لك من المدرس','Ouverte pour toi par le professeur','Opened for you by the teacher')}</small>`}</p>
+      ${state.teacher ? bonVisControl(bonRevScope(book.n, a, b, G.bonSeries), { inherit:true, bookScope:bonBookScope(book.n, G.bonSeries), title:lT('ظهور هذه المراجعة','Visibilité de cette révision','Visibility of this revision') }) : ''}
       <div class="ggrid">
       ${card('gBonRevGame','🎮','لعبة مراجعة متنوعة','Jeu de révision varié','Varied revision game','12 سؤالاً من مفردات هذه الدروس مجتمعة: معنى، دخيلة، حروف، أداة، استماع وترتيب.','12 questions sur ces leçons.','12 questions covering these lessons together: meaning, odd one out, letters, article, listening and ordering.')}
       ${card('gBonRevExam','🎓','امتحان مراجعة تفاعلي','Examen de révision interactif','Interactive revision exam','15 سؤالاً من غير تلميحات من هذه الدروس، والنتيجة والتقدير في النهاية.','15 questions sans indices sur ces leçons.','15 questions with no hints covering these lessons, score and grade at the end.')}
       </div>
-      <div class="gacts">${units.map((u, k) => `<button class="chip" data-a="gBonLesson" data-id="${a+k}">${lT('الدرس','Leçon','Lesson')} ${a+k+1}</button>`).join('')}
+      <div class="gacts">${units.map((u, k) => (state.teacher || bonLessonVisible(book.n, a + k)) ? `<button class="chip" data-a="gBonLesson" data-id="${a+k}">${lT('الدرس','Leçon','Lesson')} ${a+k+1}</button>` : '').join('')}
       <button class="chip" data-a="gBonBook" data-id="${book.n}">← ${lT('دروس الكتاب','Leçons du livre','Book lessons')}</button></div>`;
     return true;
   }
   if(G.view === 'bonjourVocab'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
     const l = G.bonLesson || 0, u = bonUnit(book, l);
     const words = u ? u.w.filter(w => w && w[0]) : [];
     v.innerHTML = `<h2 class="st"><span>🔊 ${lT('مفردات الدرس','Vocabulaire de la leçon','Lesson vocabulary')} ${l+1}</span>${snd}</h2>
@@ -5640,43 +5939,56 @@ function bonjourHtml(v, snd){
     return true;
   }
   if(G.view === 'bonjourLessons'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
-    v.innerHTML = `<h2 class="st"><span>📚 Bonjour ${book.n} <small>${book.level}</small></span>${snd}</h2>
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
+    v.innerHTML = `<h2 class="st"><span>📚 ${bonBookTitle(book)} <small>${book.level}</small></span>${snd}</h2>
       <p class="gsub">${lT('اختر الدرس: لكل درس ألعاب ومفردات واختبار وامتحان وعرضا شرح ومراجعة، وبعد كل 3–4 دروس مراجعة شاملة. أو تصفّح الكتاب كله كصفحات HTML.','Choisis la leçon : jeux, vocabulaire, quiz, examen et présentations, ou feuillette le livre HTML.','Choose a lesson: every lesson has games, vocabulary, a quiz, an exam and two presentations, plus a revision block every 3-4 lessons — or browse the whole book as HTML pages.')}</p>
       <div class="gacts"><button class="gnext" data-a="gBonHtml" data-id="${book.n}">📖 ${lT('افتح الكتاب HTML','Ouvrir le livre HTML','Open the HTML book')}</button></div>
+      ${state.teacher ? bonVisControl(bonBookScope(book.n, G.bonSeries), { inherit:false, title:lT('ظهور الكتاب كله','Visibilité du livre entier','Visibility of the whole book') }) : ''}
       <div class="glv">${(() => { const blocks = bonBlocks(book); const items = [];
         for(let l = 0; l < book.lessons; l++){ const u = bonUnit(book, l);
-          let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l)) || 0; }catch(e){}
-          if(state.teacher || bonVisibleToStudent(book.n, l))
-            items.push(`<button class="glvb" data-a="gBonLesson" data-id="${l}"><b>${lT('الدرس','Leçon','Lesson')} ${l+1}</b><span>${esc(u ? u.ar : '')}</span><small dir="ltr">${esc(u ? u.fr : '')}</small><small>${best ? '⭐ ' + best : lT('لم تلعب بعد','Pas encore joué','Not played yet')}</small></button>`);
+          let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l, G.bonSeries)) || 0; }catch(e){}
+          if(state.teacher || bonLessonVisible(book.n, l))
+            items.push(`<button class="glvb" data-a="gBonLesson" data-id="${l}"><b>${lT('الدرس','Leçon','Lesson')} ${l+1}</b><span>${esc(u ? u.ar : '')}</span><small dir="ltr">${esc(u ? u.fr : '')}</small><small>${best ? '⭐ ' + best : lT('لم تلعب بعد','Pas encore joué','Not played yet')}</small>${state.teacher ? `<small>👁️ ${esc(bonVisEffectiveText(bonLessonScope(book.n, l, G.bonSeries), bonBookScope(book.n, G.bonSeries)))}</small>` : ''}</button>`);
           const blk = blocks.find(([x, y]) => y === l + 1);
-          if(blk && state.teacher){ let rb = 0; try{ rb = +localStorage.getItem(bonBestKey(book.n, 'r' + blk[0] + '_' + blk[1])) || 0; }catch(e){}
+          if(blk && (state.teacher || bonRevVisible(book.n, blk[0], blk[1]))){ let rb = 0; try{ rb = +localStorage.getItem(bonBestKey(book.n, 'r' + blk[0] + '_' + blk[1], G.bonSeries)) || 0; }catch(e){}
             items.push(`<button class="glvb" data-a="gBonRevision" data-id="${blk[0]}_${blk[1]}" style="background:linear-gradient(145deg,#0B1F3A,#2F6DB5);color:#fff;border-color:#D9A31F"><b>🔁 ${lT('مراجعة الدروس','Révision des leçons','Revision of lessons')} ${blk[0]+1}–${blk[1]}</b><span>${lT('أسئلة وألعاب من هذه الدروس مجتمعة','Questions et jeux sur ces leçons','Questions and games covering these lessons together')}</span><small>12 ${lT('سؤالاً','questions','questions')} · 🎓 15</small><small>${rb ? '⭐ ' + rb : lT('لم تلعب بعد','Pas encore joué','Not played yet')}</small></button>`); }
         } return items.join(''); })()}</div>
       <button class="chip" data-a="gBonjour">← ${lT('كل الكتب','Tous les livres','All books')}</button>`;
     return true;
   }
   if(G.view === 'bonjour'){
-    v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب — Bonjour tout le monde','Livres — Bonjour tout le monde','Books — Bonjour tout le monde')} <small>🔒 ${lT('خاص بالمدرس فقط','Professeur uniquement','Teacher only')}</small></span>${snd}</h2>
-      <p class="gsub">${lT('ستة كتب لا يراها إلا أنت. افتح أي كتاب لتصفّحه ككتاب HTML داخل الموقع (غلاف وفهرس وصفحات دروس)، أو ادخل دروسه مباشرة: لكل درس ألعاب ومفردات واختبار قصير وامتحان تفاعلي وعرضا شرح ومراجعة، ومراجعة شاملة بعد كل 3–4 دروس. الإسناد افتراضياً خاص بك فقط.','Six livres visibles par vous seul : lecteur HTML (couverture, sommaire, pages de leçons) ou accès direct aux leçons avec jeux, vocabulaire, quiz, examen et présentations.','Six books visible only to you: open any book as an in-site HTML book (cover, contents, lesson pages), or go straight to its lessons — every lesson has games, vocabulary, a quiz, an interactive exam and two presentations, plus a revision block every 3-4 lessons. Assignment is private by default.')}</p>
-      <div class="ggrid">${BONJOUR_BOOKS.map(b => `<div class="gc2" style="cursor:default"><div class="gtop"><span style="font-size:34px">📕</span><span class="gdone">🔒 ${lT('خاص','Privé','Private')}</span></div><h3 dir="ltr">Bonjour ${b.n}</h3><div class="gfr">${b.level} · ${b.lessons} ${lT('درساً','leçons','lessons')} · ${bonDoneCount(b)}/${b.lessons} ${lT('أنجزتها','terminées','done')}</div><p>${lT('دروس · ألعاب · مفردات · اختبار · امتحان · عرضا شرح ومراجعة','Leçons · jeux · vocabulaire · quiz · examen · présentations','Lessons · games · vocabulary · quiz · exam · presentations')}</p><div class="gacts"><button class="gnext" data-a="gBonHtml" data-id="${b.n}">📖 ${lT('افتح الكتاب','Ouvrir le livre','Open the book')}</button><button class="chip" data-a="gBonBook" data-id="${b.n}">${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div></div>`).join('')}</div>
+    const _seriesHtml = BON_SERIES.map(sr => {
+      const _books = sr.books.filter(b => state.teacher || bonBookVisible(b.n, sr.id));
+      if(!_books.length) return '';
+      return `<h3 style="margin:18px 0 8px" dir="ltr">📚 ${esc(sr.name)}${sr.sub ? ` <small dir="rtl">— ${esc(sr.sub)}</small>` : ''}</h3>
+      <div class="ggrid">${_books.map(b => { const _scope = bonBookScope(b.n, sr.id);
+        const _mode = state.teacher ? ((bonVisSetting(_scope) || {}).mode || 'private') : (BON_VIS.grant[_scope] || 'classes');
+        return `<div class="gc2" style="cursor:default"><div class="gtop"><span style="font-size:34px">📕</span><span class="gdone">${_mode === 'private' ? '🔒' : '👁️'} ${esc(bonVisModeLabel(_mode))}</span></div><h3 dir="ltr">${esc(sr.name)} ${b.n}</h3><div class="gfr">${b.level} · ${b.lessons} ${lT('درساً','leçons','lessons')} · ${bonDoneCount(b, sr.id)}/${b.lessons} ${lT('أنجزتها','terminées','done')}</div><p>${lT('دروس · ألعاب · مفردات · اختبار · امتحان · عرضا شرح ومراجعة','Leçons · jeux · vocabulaire · quiz · examen · présentations','Lessons · games · vocabulary · quiz · exam · presentations')}</p><div class="gacts"><button class="gnext" data-a="gBonHtml" data-id="${sr.id}${b.n}">📖 ${lT('افتح الكتاب','Ouvrir le livre','Open the book')}</button><button class="chip" data-a="gBonBook" data-id="${sr.id}${b.n}">${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div>${state.teacher ? `<details style="margin-top:10px" ${(BON_VIS.pending[_scope] || _mode === 'classes') ? 'open' : ''}><summary><b>👁️ ${lT('ظهور الكتاب','Visibilité du livre','Book visibility')}: ${esc(bonVisEffectiveText(_scope))}</b></summary>${bonVisControl(_scope, { inherit:false, title:lT('ظهور ','Visibilité de ','Visibility of ') + sr.name + ' ' + b.n })}</details>` : ''}</div>`; }).join('')}</div>`;
+    }).join('');
+    v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب','Livres','Books')}${state.teacher ? '' : ` <small>👁️ ${lT('المتاح لك','Ouvert pour toi','Available to you')}</small>`}</span>${snd}</h2>
+      ${bonVisBanner()}
+      <p class="gsub">${state.teacher
+        ? lT('سلسلتان: «Bonjour tout le monde» كما هي، وكتب «Bonjour 1–6» بدروس الكتب الحقيقية بترتيبها. تحكّم في ظهور كل كتاب وكل درس — خاص بك فقط (الافتراضي)، أو صفوف محددة، أو كل الطلاب، أو عام للجميع. إعداد الدرس يقدَّم على إعداد الكتاب.','Deux séries de livres, visibilité par livre et par leçon.','Two series: Bonjour tout le monde as before, and Bonjour 1–6 with the real book lessons in order. Control visibility per book and per lesson — private (default), specific classes, all students, or public. A lesson setting overrides the book setting.')
+        : lT('الكتب والدروس التي فتحها لك المدرس: ألعاب ومفردات واختبارات وعروض لكل درس.','Les livres ouverts pour toi par le professeur.','The books and lessons your teacher opened for you: games, vocabulary, quizzes and presentations for each lesson.')}</p>
+      ${_seriesHtml}
       ${state.tab==='books' ? '' : `<button class="chip" data-a="gMenu">← ${lT('كل الألعاب','Tous les jeux','All games')}</button>`}`;
     return true;
   }
   if(G.view === 'bonjourBookHtml'){
-    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const book = bonCurBooks().find(b => b.n === G.bonBook) || bonCurBooks()[0];
     const page = (typeof G.bonHtmlPage === 'number') ? G.bonHtmlPage : -1;
-    const toc = `<div class="gacts" style="flex-wrap:wrap"><button class="chip ${page<0?'on':''}" data-a="gBonHtml" data-id="${book.n}">📕 ${lT('الغلاف والفهرس','Couverture et sommaire','Cover and contents')}</button>${Array.from({length:book.lessons}, (_, l) => `<button class="chip ${page===l?'on':''}" data-a="gBonHtmlLesson" data-id="${l}">${l+1}</button>`).join('')}</div>`;
+    const _vis = Array.from({length:book.lessons}, (_, l) => l).filter(l => state.teacher || bonLessonVisible(book.n, l));
+    const toc = `<div class="gacts" style="flex-wrap:wrap"><button class="chip ${page<0?'on':''}" data-a="gBonHtml" data-id="${book.n}">📕 ${lT('الغلاف والفهرس','Couverture et sommaire','Cover and contents')}</button>${_vis.map(l => `<button class="chip ${page===l?'on':''}" data-a="gBonHtmlLesson" data-id="${l}">${l+1}</button>`).join('')}</div>`;
     if(page < 0){
-      v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب','Livres','Books')} · Bonjour ${book.n} <small>🔒 ${lT('خاص بالمدرس','Professeur uniquement','Teacher only')}</small></span>${snd}</h2>
+      v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب','Livres','Books')} · ${bonBookTitle(book)} ${state.teacher ? `<small>👁️ ${esc(bonVisEffectiveText(bonBookScope(book.n, G.bonSeries)))}</small>` : ''}</span>${snd}</h2>
         <div style="background:linear-gradient(145deg,#0B1F3A,#2F6DB5);color:#fff;border-radius:20px;padding:34px 22px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)">
           <div style="font-size:64px">📕</div>
-          <h2 dir="ltr" style="margin:6px 0;font-size:clamp(28px,5vw,44px)">Bonjour tout le monde ${book.n}</h2>
+          <h2 dir="ltr" style="margin:6px 0;font-size:clamp(28px,5vw,44px)">${bonCurSeries().name} ${book.n}</h2>
           <p style="margin:0;opacity:.92">${book.level} · ${book.lessons} ${lT('درساً','leçons','lessons')} · ${lT('عرض HTML داخل الموقع بمحتوى أصلي من مفردات الدروس','Lecteur HTML avec contenu original','In-site HTML book with original lesson content')}</p>
-          <div class="gacts" style="justify-content:center;margin-top:16px"><button class="gnext" data-a="gBonHtmlLesson" data-id="0">📖 ${lT('ابدأ القراءة — الدرس 1','Commencer — leçon 1','Start reading — lesson 1')}</button><button class="chip" data-a="gBonBook" data-id="${book.n}">🎮 ${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div>
+          <div class="gacts" style="justify-content:center;margin-top:16px">${_vis.length ? `<button class="gnext" data-a="gBonHtmlLesson" data-id="${_vis[0]}">📖 ${lT('ابدأ القراءة — الدرس','Commencer — leçon','Start reading — lesson')} ${_vis[0] + 1}</button>` : ''}<button class="chip" data-a="gBonBook" data-id="${book.n}">🎮 ${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div>
         </div>
         <h3 style="margin:18px 0 8px">📑 ${lT('فهرس الدروس','Sommaire','Contents')}</h3>
-        <div class="glv">${Array.from({length:book.lessons}, (_, l) => { const u = bonUnit(book, l); return `<button class="glvb" data-a="gBonHtmlLesson" data-id="${l}"><b>${lT('الدرس','Leçon','Lesson')} ${l+1}</b><span>${esc(u ? u.ar : '')}</span><small dir="ltr">${esc(u ? u.fr : '')}</small><small>${u ? u.w.filter(w => w && w[0]).length : 0} ${lT('كلمة','mots','words')}</small></button>`; }).join('')}</div>
+        <div class="glv">${_vis.map(l => { const u = bonUnit(book, l); return `<button class="glvb" data-a="gBonHtmlLesson" data-id="${l}"><b>${lT('الدرس','Leçon','Lesson')} ${l+1}</b><span>${esc(u ? u.ar : '')}</span><small dir="ltr">${esc(u ? u.fr : '')}</small><small>${u ? u.w.filter(w => w && w[0]).length : 0} ${lT('كلمة','mots','words')}</small></button>`; }).join('')}</div>
         <button class="chip" data-a="gBonjour">← ${lT('كل الكتب','Tous les livres','All books')}</button>`;
       return true;
     }
@@ -5688,7 +6000,7 @@ function bonjourHtml(v, snd){
       const rot = k % opts.length, shown = opts.slice(rot).concat(opts.slice(0, rot));
       return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${k+1}. ${lT('ما معنى','Que veut dire','What does')} <span dir="ltr">« ${esc(w[0])} »</span> ؟</b><div class="gacts" style="flex-wrap:wrap;margin-top:6px">${shown.map(o => `<span class="chip" style="cursor:default">${esc(o)}</span>`).join('')}</div><details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">${lT('إظهار الإجابة','Voir la réponse','Show answer')}</summary><b>${esc(w[1] || '')}</b>${w[2] ? ` · <span dir="ltr">${esc(w[2])}</span>` : ''}</details></div>`;
     }).join('');
-    v.innerHTML = `<h2 class="st"><span>📖 Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1} / ${book.lessons}</span>${snd}</h2>
+    v.innerHTML = `<h2 class="st"><span>📖 ${bonBookTitle(book)} · ${lT('الدرس','Leçon','Lesson')} ${l+1} / ${book.lessons}</span>${snd}</h2>
       ${toc}
       <div class="card" style="padding:22px;margin-top:12px">
         <h2 style="margin:0 0 4px;color:var(--navy)">${esc(u ? u.ar : '')}</h2>
@@ -5709,9 +6021,9 @@ function bonjourHtml(v, snd){
         </div>
       </div>
       <div class="gacts" style="justify-content:space-between;margin-top:12px">
-        <button class="chip" data-a="gBonHtmlLesson" data-id="${l-1}" ${l===0?'disabled':''}>→ ${lT('الدرس السابق','Leçon précédente','Previous lesson')}</button>
+        ${(() => { const pv = _vis.filter(x => x < l).pop(); return `<button class="chip" data-a="gBonHtmlLesson" data-id="${pv == null ? l : pv}" ${pv == null ? 'disabled' : ''}>→ ${lT('الدرس السابق','Leçon précédente','Previous lesson')}</button>`; })()}
         <button class="chip" data-a="gBonBook" data-id="${book.n}">📑 ${lT('دروس الكتاب','Leçons du livre','Book lessons')}</button>
-        <button class="chip" data-a="gBonHtmlLesson" data-id="${l+1}" ${l>=book.lessons-1?'disabled':''}>${lT('الدرس التالي','Leçon suivante','Next lesson')} ←</button>
+        ${(() => { const nx = _vis.find(x => x > l); return `<button class="chip" data-a="gBonHtmlLesson" data-id="${nx == null ? l : nx}" ${nx == null ? 'disabled' : ''}>${lT('الدرس التالي','Leçon suivante','Next lesson')} ←</button>`; })()}
       </div>`;
     return true;
   }
@@ -5727,7 +6039,7 @@ function renderGames(v){
 }
 function renderGames0(v){
   const snd = `<span class="gtools"><button class="gsnd glang" data-a="gLang" data-notr aria-label="Language">${G.lang==='en'?'عربي':'EN'}</button><button class="gsnd" data-a="gSound" aria-label="الصوت" aria-pressed="${G.snd?'true':'false'}">${G.snd?'🔊':'🔇'}</button></span>`;
-  if(!state.teacher && String(G.view).startsWith('bonjour') && !Object.keys(bonAssign()).some(k=>{const [b,l]=k.split('_');return bonVisibleToStudent(+b,+l);})) G.view='menu';
+  if(!state.teacher && String(G.view).startsWith('bonjour') && !bonAnyVisible()) G.view='menu';
   if(bonjourHtml(v, snd)) return;
   if(G.view==='menu'){
     v.innerHTML = `<h2 class="st"><span>${I('sparkle')} ألعاب تفاعلية <small>Jeux interactifs</small></span>${snd}</h2>
@@ -5735,7 +6047,7 @@ function renderGames0(v){
       ${state.teacher ? `<div class="gtbar"><button class="add" data-a="giAdd">${I('plus','s')} إضافة سؤال</button><button class="add" style="background:var(--blue)" data-a="giImport">${I('upload','s')} رفع ملف JSON</button><button class="btn sec" data-a="giManage">${I('list','s')} أسئلتي (${gameItems.length})</button></div>` : ''}
       ${(() => { const ks = Object.keys(GAME_DATA).filter(k=>k!=='bonjour'&&k!=='review'), d0 = new Date(); let k = ks[Math.floor(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 864e5) % ks.length]; if(k === 'listen' && !window.speechSynthesis) k = 'mcq'; const d = GAME_DATA[k]; return d ? `<div class="gday"><span class="gdi">🏆</span><div><b>${lT('تحدي اليوم','Défi du jour','Challenge of the day')}</b><span>${esc(d.title)}</span></div><button class="btn" data-a="gPick" data-id="${k}">${lT('ابدأ','Go','Go')}</button></div>` : ''; })()}
       ${(() => { const nm = gPlayerName(), stu = state.me && state.me.student; if(stu || state.teacher) return nm ? `<p class="gsub" data-notr>${lT('أهلاً بك','Bienvenue','Welcome')}، <b dir="auto">${esc(nm)}</b> 👋</p>` : ''; return `<div class="gname"><label class="gsub" for="gname">${lT('اسمك (اختياري)','Ton nom (optionnel)','Your name (optional)')}</label><input id="gname" class="in" data-notr maxlength="40" autocomplete="name" value="${esc(nm)}"></div>`; })()}
-      ${gProgressHtml()}${gHistHtml()}${gamesSummary()}${(!state.teacher && !(state.me && state.me.student)) ? `<div class="infobox">${lT('يمكنك اللعب الآن، لكن نتيجتك تُحفظ على هذا الجهاز فقط ولا تصل إلى المدرس. سجّل الدخول بحساب الطالب ليُحفظ تقدّمك ويتابعه المدرس.','Tu peux jouer maintenant, mais ton résultat reste sur cet appareil uniquement et n’arrive pas au professeur. Connecte-toi avec ton compte élève pour que ta progression soit enregistrée et suivie.','You can play now, but your result is saved on this device only and does not reach the teacher. Log in with your student account so your progress is saved and tracked.')}</div>` : ''}<div class="ggrid">${Object.keys(GAME_DATA).filter(k=>k!=='bonjour'||state.teacher||Object.keys(bonAssign()).some(x=>{const [b,l]=x.split('_');return bonVisibleToStudent(+b,+l);})).map(k=>{ const d = GAME_DATA[k], bl = gameBestLv(k), n = bl.filter(x=>x[1]).length;
+      ${gProgressHtml()}${gHistHtml()}${gamesSummary()}${(!state.teacher && !(state.me && state.me.student)) ? `<div class="infobox">${lT('يمكنك اللعب الآن، لكن نتيجتك تُحفظ على هذا الجهاز فقط ولا تصل إلى المدرس. سجّل الدخول بحساب الطالب ليُحفظ تقدّمك ويتابعه المدرس.','Tu peux jouer maintenant, mais ton résultat reste sur cet appareil uniquement et n’arrive pas au professeur. Connecte-toi avec ton compte élève pour que ta progression soit enregistrée et suivie.','You can play now, but your result is saved on this device only and does not reach the teacher. Log in with your student account so your progress is saved and tracked.')}</div>` : ''}<div class="ggrid">${Object.keys(GAME_DATA).filter(k=>k!=='bonjour'||bonAnyVisible()).map(k=>{ const d = GAME_DATA[k], bl = gameBestLv(k), n = bl.filter(x=>x[1]).length;
         return `<button class="gc2" data-a="gPick" data-id="${k}"><div class="gtop"><div class="ib ${d.col}">${I(d.ic)}</div>${n ? `<span class="gdone">${I('check','s')} لعبتها</span>` : ''}</div><h3>${esc(d.title)}</h3><div class="gfr">${esc(d.fr)}</div><p>${esc(d.desc)}</p><div class="glvs" title="المستويات">${bl.map(([L,b])=>`<span class="${b?'on':''}">${L}${b?' · '+b:''}</span>`).join('')}</div><span class="gplay">${I('play','s')} العب</span></button>`; }).join('')}</div>`;
     return;
   }
@@ -5838,44 +6150,49 @@ function lessonBack(){
 const GH = {
   ...GIH,
   lessonGame:(id)=>lessonGame(id), lessonBack:()=>lessonBack(),
-  gPick:id=>{ if(id==='bonjour'){ if(!state.teacher && !Object.keys(bonAssign()).some(k => { const [b,l] = k.split('_'); return bonVisibleToStudent(+b, +l); })){ toast(lT('قسم خاص بالمدرس','Section réservée au professeur','Teacher-only section'),'err'); return; } G.view='bonjour'; render(); return; } if(!GAME_DATA[id]) return; G.lessonId = null; G.lessonPool = null; if(id==='listen' && !window.speechSynthesis){ toast(trText('جهازك أو متصفحك لا يدعم النطق الصوتي'),'err'); return; } G.game = id; G.view = 'level'; render(); },
+  gPick:id=>{ if(id==='bonjour'){ if(!bonGuard()) return; G.view='bonjour'; render(); return; } if(!GAME_DATA[id]) return; G.lessonId = null; G.lessonPool = null; if(id==='listen' && !window.speechSynthesis){ toast(trText('جهازك أو متصفحك لا يدعم النطق الصوتي'),'err'); return; } G.game = id; G.view = 'level'; render(); },
   gLvl:id=>gameStart(id),
   gBonjour:()=>{ if(!bonGuard()) return; G.view='bonjour'; render(); },
-  gBonBook:id=>{ if(!bonGuard()) return; G.bonBook = +id; G.view='bonjourLessons'; render(); },
-  gBonHtml:id=>{ if(!bonGuard()) return; G.bonBook = +id; G.bonHtmlPage = -1; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
-  gBonHtmlLesson:id=>{ if(!bonGuard()) return; const bk = BONJOUR_BOOKS.find(x => x.n === G.bonBook) || BONJOUR_BOOKS[0]; const l = Math.min(Math.max(+id || 0, 0), bk.lessons - 1); G.bonHtmlPage = l; G.bonLesson = l; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
-  gBonLesson:id=>{ if(!bonGuard()) return; G.bonLesson = +id; G.view='bonjourLesson'; render(); },
-  gBonLessonHub:()=>{ if(!bonGuard()) return; G.view='bonjourLesson'; render(); },
-  gBonGame:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonLesson || 0, 'game'); },
-  gBonQuiz:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonLesson || 0, 'quiz'); },
-  gBonExam:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonLesson || 0, 'exam'); },
-  gBonVocab:()=>{ if(!bonGuard()) return; G.view='bonjourVocab'; render(); },
-  gBonPresExplain:()=>{ if(!bonGuard()) return; G.bonPresMode='explain'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
-  gBonPresRevise:()=>{ if(!bonGuard()) return; G.bonPresMode='revise'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
-  gBonPresNext:()=>{ if(!bonGuard()) return; G.bonSlide=(G.bonSlide||0)+1; G.bonReveal=false; render(); },
-  gBonPresPrev:()=>{ if(!bonGuard()) return; G.bonSlide=Math.max(0,(G.bonSlide||0)-1); G.bonReveal=false; render(); },
-  gBonPresReveal:()=>{ if(!bonGuard()) return; G.bonReveal=true; render(); },
-  gBonRevision:id=>{ if(!bonGuard()) return; const [a,b]=String(id).split('_').map(Number); G.bonRevStart=a||0; G.bonRevEnd=b||(a||0)+3; G.view='bonjourRevision'; render(); window.scrollTo(0,0); },
-  gBonRevGame:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonRevStart || 0, 'revision', G.bonRevEnd); },
-  gBonRevExam:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonRevStart || 0, 'revisionExam', G.bonRevEnd); },
-  gBonRevAssign:id=>{ if(!bonGuard()) return; bonAssignSet(G.bonBook || 1, 'r' + (G.bonRevStart||0) + '_' + (G.bonRevEnd||0), id, ''); render(); },
-  gBonRevAssignClass:()=>{ if(!bonGuard()) return; const sel = document.getElementById('bonRevCls');
-    if(!sel || !sel.value){ toast('اختر الصف أولاً','err'); return; }
-    bonAssignSet(G.bonBook || 1, 'r' + (G.bonRevStart||0) + '_' + (G.bonRevEnd||0), 'class', sel.value); render(); },
-  gBonAssign:id=>{ bonAssignSet(G.bonBook || 1, G.bonLesson || 0, id, ''); render(); },
-  gBonAssignClass:()=>{ const sel = document.getElementById('bonCls');
-    if(!sel || !sel.value){ toast('اختر الصف أولاً','err'); return; }
-    bonAssignSet(G.bonBook || 1, G.bonLesson || 0, 'class', sel.value); render(); },
-  gBonSay:id=>{ const b = BONJOUR_BOOKS.find(x => x.n === G.bonBook) || BONJOUR_BOOKS[0];
+  gBonBook:id=>{ const m = String(id).match(/^([tf])(\d)$/); const sr = m ? m[1] : 't', n = m ? +m[2] : +id; if(!bonGuardBook(n, sr)) return; G.bonSeries = sr; G.bonBook = n; G.view='bonjourLessons'; render(); },
+  gBonHtml:id=>{ const m = String(id).match(/^([tf])(\d)$/); const sr = m ? m[1] : 't', n = m ? +m[2] : +id; if(!bonGuardBook(n, sr)) return; G.bonSeries = sr; G.bonBook = n; G.bonHtmlPage = -1; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
+  gBonHtmlLesson:id=>{ const bk = bonCurBooks().find(x => x.n === G.bonBook) || bonCurBooks()[0]; const l = Math.min(Math.max(+id || 0, 0), bk.lessons - 1); if(!bonGuardLesson(bk.n, l)) return; G.bonHtmlPage = l; G.bonLesson = l; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
+  gBonLesson:id=>{ if(!bonGuardLesson(G.bonBook || 1, +id)) return; G.bonLesson = +id; G.view='bonjourLesson'; render(); },
+  gBonLessonHub:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.view='bonjourLesson'; render(); },
+  gBonGame:()=>{ if(bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) bonStart(G.bonBook || 1, G.bonLesson || 0, 'game', null, G.bonSeries); },
+  gBonQuiz:()=>{ if(bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) bonStart(G.bonBook || 1, G.bonLesson || 0, 'quiz', null, G.bonSeries); },
+  gBonExam:()=>{ if(bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) bonStart(G.bonBook || 1, G.bonLesson || 0, 'exam', null, G.bonSeries); },
+  gBonVocab:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.view='bonjourVocab'; render(); },
+  gBonPresExplain:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonPresMode='explain'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
+  gBonPresRevise:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonPresMode='revise'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
+  gBonPresNext:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonSlide=(G.bonSlide||0)+1; G.bonReveal=false; render(); },
+  gBonPresPrev:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonSlide=Math.max(0,(G.bonSlide||0)-1); G.bonReveal=false; render(); },
+  gBonPresReveal:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonReveal=true; render(); },
+  gBonRevision:id=>{ const [a,b]=String(id).split('_').map(Number); if(!bonGuardRev(G.bonBook || 1, a || 0, b || (a || 0) + 3)) return; G.bonRevStart=a||0; G.bonRevEnd=b||(a||0)+3; G.view='bonjourRevision'; render(); window.scrollTo(0,0); },
+  gBonRevGame:()=>{ if(bonGuardRev(G.bonBook || 1, G.bonRevStart || 0, G.bonRevEnd || 0)) bonStart(G.bonBook || 1, G.bonRevStart || 0, 'revision', G.bonRevEnd, G.bonSeries); },
+  gBonRevExam:()=>{ if(bonGuardRev(G.bonBook || 1, G.bonRevStart || 0, G.bonRevEnd || 0)) bonStart(G.bonBook || 1, G.bonRevStart || 0, 'revisionExam', G.bonRevEnd, G.bonSeries); },
+  gBonVisMode:async id=>{ if(!state.teacher) return; const [scope, mode] = String(id).split('|');
+    if(mode === 'inherit') return bonVisSave(scope, null);
+    if(mode === 'classes'){ const cur = bonVisSetting(scope); const sel = (cur && cur.classes) || [];
+      if(!sel.length){ BON_VIS.pending[scope] = true; toast('اختر صفاً واحداً أو أكثر ليظهر له هذا المحتوى','ok'); render(); return; }
+      return bonVisSave(scope, { mode:'classes', classes:sel }); }
+    return bonVisSave(scope, { mode, classes:[] }); },
+  gBonVisClass:async id=>{ if(!state.teacher) return; const parts = String(id).split('|'); const scope = parts[0], cid = parts.slice(1).join('|');
+    const cur = bonVisSetting(scope); let sel = ((cur && cur.classes) || []).map(String);
+    sel = sel.includes(cid) ? sel.filter(x => x !== cid) : sel.concat([cid]);
+    if(!sel.length){ toast('اختر صفاً واحداً على الأقل، أو غيّر نوع الظهور','err'); render(); return; }
+    return bonVisSave(scope, { mode:'classes', classes:sel }); },
+  gBonVisSync:()=>bonVisSyncDrafts(),
+  gBonVisReload:async ()=>{ await bonVisLoad(); toast(BON_VIS.ok ? 'تم تفعيل مزامنة الظهور' : 'ما زال الربط غير مفعَّل — شغّل سكربت book-visibility.sql في Supabase أولاً', BON_VIS.ok ? 'ok' : 'err'); render(); },
+  gBonSay:id=>{ if(!bonLessonVisible(G.bonBook || 1, G.bonLesson || 0)) return; const b = bonCurBooks().find(x => x.n === G.bonBook) || bonCurBooks()[0];
     const u = bonUnit(b, G.bonLesson || 0); const w = u && u.w.filter(x => x && x[0])[+id]; if(w) speak(w[0], .9); },
-  gBonSaySlow:id=>{ const b = BONJOUR_BOOKS.find(x => x.n === G.bonBook) || BONJOUR_BOOKS[0];
+  gBonSaySlow:id=>{ if(!bonLessonVisible(G.bonBook || 1, G.bonLesson || 0)) return; const b = bonCurBooks().find(x => x.n === G.bonBook) || bonCurBooks()[0];
     const u = bonUnit(b, G.bonLesson || 0); const w = u && u.w.filter(x => x && x[0])[+id]; if(w) speak(w[0], .55); },
   gRound:id=>{ G.roundN = +id; try{ localStorage.setItem('fo_gn', String(G.roundN)); }catch(e){} render(); },
   gSpeed:()=>{ G.speed = !G.speed; try{ localStorage.setItem('fo_gspeed', G.speed?'1':'0'); }catch(e){} render(); },
   gShare:async()=>{ const txt = 'French Online 🎮 ' + GAME_DATA[G.game].title + ' · ' + G.level + ' · ' + G.ok + '/' + G.qs.length + ' · ⭐ ' + G.pts + ' — https://frenchwithahmed.github.io/#/games';
     try{ if(navigator.share){ await navigator.share({ text:txt }); return; } throw 0; }
     catch(e){ try{ await navigator.clipboard.writeText(txt); toast(lT('نُسخت نتيجتك، الصقها أين تشاء','Résultat copié, colle-le où tu veux','Result copied — paste it anywhere'), 'ok'); }catch(_){} } }, gAns:id=>gameAnswer(id), gNext:gameNext,
-  gAgain:()=>{ if(G.game==='bonjour' && G.bonjour) return bonStart(G.bonjour.book, G.bonjour.lesson, G.bonjour.mode, G.bonjour.spanEnd); gameStart(G.level); }, gLang:()=>{ G.lang = G.lang==='en'?'ar':'en'; try{ localStorage.setItem('fo_lang', G.lang); }catch(e){} render(); }, gTile:id=>scrTile(id), gKey:id=>hgKey(id), gSpeak:()=>speak(G.qs[G.i].w,.9), gSlow:()=>speak(G.qs[G.i].w,.55), gMem:id=>memPick(id), gBack:scrBack, gClear:scrClear, gFill:fillCheck, gML:id=>matchPick('l',id), gMR:id=>matchPick('r',id),
+  gAgain:()=>{ if(G.game==='bonjour' && G.bonjour) return bonStart(G.bonjour.book, G.bonjour.lesson, G.bonjour.mode, G.bonjour.spanEnd, G.bonjour.series); gameStart(G.level); }, gLang:()=>{ G.lang = G.lang==='en'?'ar':'en'; try{ localStorage.setItem('fo_lang', G.lang); }catch(e){} render(); }, gTile:id=>scrTile(id), gKey:id=>hgKey(id), gSpeak:()=>speak(G.qs[G.i].w,.9), gSlow:()=>speak(G.qs[G.i].w,.55), gMem:id=>memPick(id), gBack:scrBack, gClear:scrClear, gFill:fillCheck, gML:id=>matchPick('l',id), gMR:id=>matchPick('r',id),
   gLevels:()=>{ if(G.lessonId) return lessonBack(); G.view='level'; render(); },
   gMenu:()=>{ gSpeedClear(); if(G.lessonId) return lessonBack(); if(state.tab==='books' && G.game==='bonjour'){ G.view='bonjourLesson'; render(); window.scrollTo(0,0); return; } G.view='menu'; G.game=null; render(); },
   gSound:()=>{ G.snd = !G.snd; try{ localStorage.setItem('fo_snd', G.snd?'1':'0'); }catch(e){} render(); }
@@ -13165,7 +13482,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.31-p92';
+const APP_VER = 'v2026.12.31-p93';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -14432,7 +14749,8 @@ function savedTab(){
   try{
     const id = localStorage.getItem('fo_tab') || '';
     if(!ROUTES[id]) return 'home';
-    if(['results','track','people','writings','plres','aiadmin','books'].includes(id) && !state.teacher) return 'home';
+    if(['results','track','people','writings','plres','aiadmin'].includes(id) && !state.teacher) return 'home';
+    if(id === 'books' && !state.teacher && !bonAnyVisible()) return 'home';
     if(id === 'mine' && !(state.me && state.me.student)) return 'home';
     if(id === 'live' && !(state.teacher || (state.me && state.me.student))) return 'home';
     return id;
@@ -15434,12 +15752,12 @@ const H = {
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.unshift(['books','book','الكتب']); m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
-    else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
+    else { if(bonAnyVisible()) m.unshift(['books','book','الكتب']); if(state.me && state.me.student) m.push(['mine','list','نتائجي']); }
     if(state.teacher || (state.me && state.me.student)) m.push(['live','live','الحصة المباشرة']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
-  moreGo:id=>{ closeModal(); if(id==='books'){ if(!state.teacher) return; G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; hashPush(id); render(); window.scrollTo(0,0); },
-  tab:(id,_el,_fromRoute)=>{ if(id==='books'){ if(!state.teacher){ id='home'; } else G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
+  moreGo:id=>{ closeModal(); if(id==='books'){ if(!state.teacher && !bonAnyVisible()) return; G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; hashPush(id); render(); window.scrollTo(0,0); },
+  tab:(id,_el,_fromRoute)=>{ if(id==='books'){ if(!state.teacher && !bonAnyVisible()){ id='home'; } else G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
