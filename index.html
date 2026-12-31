@@ -1288,6 +1288,7 @@ body{background:
 h2.st::before{background:linear-gradient(90deg,#0B1F3A,#B8893B 55%,#E8D5A6)}
 h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,#0B1F3A);color:#E8D5A6;stroke:#E8D5A6;box-shadow:0 3px 9px rgba(11,31,58,.22)}
 #nav button[data-id] .i,.moregrid button[data-id] .i{--tc:#13305A;background:linear-gradient(145deg,#1B3A63,#0B1F3A);color:#E8D5A6;stroke:#E8D5A6;box-shadow:0 2px 7px rgba(11,31,58,.28)}
+#nav button[data-id=books] .i,.moregrid button[data-id=books] .i,
 #nav button[data-id=delf] .i,.moregrid button[data-id=delf] .i,
 #nav button[data-id=booking] .i,.moregrid button[data-id=booking] .i{background:linear-gradient(145deg,#C9A24A,#B8893B);color:#0B1F3A;stroke:#0B1F3A}
 #nav button[data-id=live] .i,.moregrid button[data-id=live] .i{background:linear-gradient(145deg,#8A6420,#6E4F16);color:#FFF3D6;stroke:#FFF3D6}
@@ -1464,7 +1465,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p91</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p92</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1822,11 +1823,11 @@ function renderShell0(){
     const emp = { videos:() => !mediaList(false).length, reels:() => !mediaList(true).length, links:() => !links.length };
     tabs = tabs.filter(t => !(emp[t[0]] && emp[t[0]]()));
   }
-  if(state.teacher){ tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
+  if(state.teacher){ tabs.push(['books','book','الكتب']); tabs.push(['results','list','النتائج']); tabs.push(['track','chart','المتابعة']); tabs.push(['people','users','الصفوف والطلاب']); tabs.push(['writings','assign','كتابات الطلاب']); tabs.push(['plres','chart','نتائج المستوى']); tabs.push(['aiadmin','sparkle','المساعد الذكي']); }
   else if(state.me && state.me.student) tabs.push(['mine','list','نتائجي']);
   if(state.teacher || (state.me && state.me.student)) tabs.push(['live','live','الحصة المباشرة']);
   const _nv = $('#nav'); const _ps = _nv.scrollLeft;
-  const _ord = ['home','placement','delf','podcast','files','videos','reels','quizzes','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
+  const _ord = ['home','placement','delf','podcast','files','books','videos','reels','quizzes','games','vocab','grammar','links','contact','booking','live','mine','results','track','people','writings','plres','aiadmin']; const _grp = { files:'التعلّم', quizzes:'التدريب', mine:'متابعتي', results:'الإدارة' };
   tabs.sort((a, b) => _ord.indexOf(a[0]) - _ord.indexOf(b[0]));
   $('#nav').innerHTML = tabs.map(([k,ic,l]) => (_grp[k] ? `<span class="ngrp">${_grp[k]}</span>` : '') + `<button class="${state.tab===k?'on':''}" data-a="tab" data-id="${k}">${I(ic,'s')}${l}${(!state.teacher && !state.me && ['files','quizzes'].includes(k)) ? ' ' + I('lock','s') : ''}</button>`).join('');
   fitNav();
@@ -2032,7 +2033,7 @@ function renderSetup(){
 }
 function render(){ const _v = document.getElementById('view'); if(_v) _v.dir = ''; const _r = render0(); try{ if(window._foRouted && typeof ROUTES !== 'undefined' && ROUTES[state.tab] && !state.loading) localStorage.setItem('fo_tab', state.tab); }catch(e){} try{ coverHook(); }catch(e){} uiPost(); return _r; }
 function a11yFix(root){ try{ (root || document).querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(e => { if(e.closest('label') || (e.id && document.querySelector('label[for="' + e.id + '"]'))) return; const t = e.getAttribute('placeholder') || e.getAttribute('title') || (e.tagName === 'SELECT' && e.options[0] ? e.options[0].text : ''); if(t) e.setAttribute('aria-label', String(t).trim().slice(0, 80)); }); }catch(_){} }
-function uiPost(){ try{ a11yFix(); }catch(_){} const v = document.getElementById('view'); if(!v) return; if(UL !== 'ar' && state.tab === 'grammar' && GRS.view === 'lesson' && GRS.lang !== 'en') v.dir = 'rtl'; else if(UL !== 'ar' && state.tab !== 'games') v.dir = 'ltr'; uiTr(v); const _tb = document.getElementById('tbar'); if(_tb) uiTr(_tb); }
+function uiPost(){ try{ a11yFix(); }catch(_){} const v = document.getElementById('view'); if(!v) return; if(UL !== 'ar' && state.tab === 'grammar' && GRS.view === 'lesson' && GRS.lang !== 'en') v.dir = 'rtl'; else if(UL !== 'ar' && state.tab !== 'games' && state.tab !== 'books') v.dir = 'ltr'; uiTr(v); const _tb = document.getElementById('tbar'); if(_tb) uiTr(_tb); }
 function render0(){
   if(!configured || !sb) return renderSetup();
   renderShell();
@@ -2042,10 +2043,11 @@ function render0(){
   const err = (state.authErr ? `<div class="errbox">${esc(state.authErr)}<br>${retryAuthBtn()}</div>` : '') + (state.err ? `<div class="errbox">${esc(state.err)}<br><button class="btn sec" data-a="retryLoad" style="margin-top:8px">إعادة المحاولة</button></div>` : '');
   const files = items.filter(i=>i.kind==='file'), vids = mediaList(false);
   if(state.tab==='assignments') state.tab = 'quizzes';   /* Step 4: قسم الواجبات أُزيل؛ البيانات التاريخية باقية في النتائج/المتابعة */
-  if(((state.tab==='people' || state.tab==='track' || state.tab==='results') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
+  if(((state.tab==='people' || state.tab==='track' || state.tab==='results' || state.tab==='books') && !state.teacher) || (state.tab==='mine' && !(state.me && state.me.student))) state.tab = 'home';
   if(state.tab==='live' && (state.teacher || (state.me && state.me.student))) return renderLive(v);
   if(state.tab==='lvl') return renderLvl(v);
   if(state.tab==='games') return renderGames(v);
+  if(state.tab==='books'){ if(!String(G.view).startsWith('bonjour') && !((G.view==='play' || G.view==='end') && G.game==='bonjour')) G.view='bonjour'; return renderGames(v); }
   if(state.tab==='vocab') return renderVocab(v);
   if(state.tab==='grammar') return renderGrammar(v);
   if(state.tab==='track') return renderTrack(v, err);
@@ -5387,7 +5389,7 @@ function gRestore(){
   try{
     const raw = sessionStorage.getItem('fo_game_state'); if(!raw) return;
     const snap = JSON.parse(raw);
-    if(!snap || !GAME_DATA[snap.game] || !['level','play','end','bonjour','bonjourLessons','bonjourLesson','bonjourVocab','bonjourPres','bonjourRevision'].includes(snap.view)) return;
+    if(!snap || !GAME_DATA[snap.game] || !['level','play','end','bonjour','bonjourLessons','bonjourLesson','bonjourVocab','bonjourPres','bonjourRevision','bonjourBookHtml'].includes(snap.view)) return;
     if(Date.now() - (snap._at || 0) > 2 * 60 * 60 * 1000){ sessionStorage.removeItem('fo_game_state'); return; }
     if(snap.lessonId) return;   /* lesson games restart from their lesson, as before */
     const delta = Date.now() - (snap._at || Date.now());
@@ -5507,37 +5509,49 @@ function bonjourHtml(v, snd){
   if(G.view === 'bonjourLesson'){
     const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
     const l = G.bonLesson || 0, u = bonUnit(book, l);
+    const words = u ? u.w.filter(w => w && w[0]) : [];
     let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l)) || 0; }catch(e){}
     const card = (act, icon, ar, fr, en, dar, dfr, den) => `<button class="gc2" data-a="${act}"><div class="gtop"><span style="font-size:30px">${icon}</span></div><h3>${lT(ar,fr,en)}</h3><p>${lT(dar,dfr,den)}</p><span class="gplay">${lT('ابدأ','Commencer','Start')}</span></button>`;
     v.innerHTML = `<h2 class="st"><span>📚 Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1}</span>${snd}</h2>
-      <p class="gsub"><b>${esc(u ? u.ar : '')}</b> · <span dir="ltr">${esc(u ? u.fr : '')}</span>${best ? ' · ⭐ ' + best : ''}<br><small>🔒 قسم خاص بك. لإضافة أسئلتك: «إضافة سؤال» ثم اختر «Bonjour — سؤال خاص بالمدرس» وحدّد الكتاب والدرس.</small></p>
-      ${state.teacher ? (() => { const a = bonAssignGet(book.n, l);
-        const classes = (typeof state !== 'undefined' && state.classes) || [];
-        return `<div class="gprog"><b>🔒 ${lT('النشر والإسناد','Publication et attribution','Publish and assign')}</b>
-        <p class="gsub">${a.mode==='private' ? 'خاص بك فقط — الطلاب لا يرونه.' : a.mode==='students' ? 'منشور لكل الطلاب.' : 'مسند لصف محدد.'}</p>
-        <div class="gacts">
-          <button class="chip ${a.mode==='private'?'on':''}" data-a="gBonAssign" data-id="private">خاص بي فقط</button>
-          <button class="chip ${a.mode==='students'?'on':''}" data-a="gBonAssign" data-id="students">انشر لكل الطلاب</button>
-          <select class="in" id="bonCls" style="max-width:220px" aria-label="الصف">
-            <option value="">اختر صفاً…</option>
-            ${classes.map(c => `<option value="${esc(String(c.id))}" ${String(a.cls)===String(c.id)?'selected':''}>${esc(c.name || c.title || String(c.id))}</option>`).join('')}
-          </select>
-          <button class="chip ${a.mode==='class'?'on':''}" data-a="gBonAssignClass">أسند للصف</button>
-        </div><small>هذه اختيارات تجهيزية تُحفظ على جهازك فقط: الدرس يبقى خاصاً بك ولا يراه أي طالب أو زائر حتى نربط الإسناد بقاعدة البيانات ونفعّله.</small></div>`; })() : ''}
-      <h3 style="margin:14px 0 8px">🖥️ ${lT('عروض الدرس التقديمية (خاصة بالمدرس)','Présentations de la leçon (professeur)','Lesson presentations (teacher-only)')}</h3>
-      <p class="gsub">${lT('عرضان داخل الموقع مولّدان من مفردات الدرس بشكل بصري مختلف لكل درس. ملفات العروض المنفصلة تُضاف هنا لاحقاً عند تجهيزها.','Deux présentations générées dans le site à partir du vocabulaire, avec un thème visuel propre à chaque leçon.','Two in-site presentations generated from the lesson vocabulary, each lesson with its own visual theme. Separate presentation files will be added here when ready.')}</p>
-      <div class="ggrid">
-      ${card('gBonPresExplain','🖥️','عرض الشرح','Présentation d’explication','Explanation presentation','شرائح شرح: موضوع الدرس ومفرداته بالفرنسية والعربية والإنجليزية مع النطق.','Diapositives : thème et vocabulaire avec prononciation.','Slides: lesson topic and vocabulary in French, Arabic and English, with pronunciation.')}
-      ${card('gBonPresRevise','🔁','عرض المراجعة والتفاعل','Présentation de révision interactive','Revision and interaction presentation','شرائح تذكّر تفاعلية: المعنى أولاً ثم اكشف الكلمة، وبعدها لعبة أو اختبار.','Rappel interactif : le sens d’abord, puis révèle le mot.','Interactive recall slides: meaning first, then reveal the word, then a game or quiz.')}
+      <p class="gsub"><b>${esc(u ? u.ar : '')}</b> · <span dir="ltr">${esc(u ? u.fr : '')}</span>${best ? ' · ⭐ ' + best : ''}<br><small>🔒 ${lT('قسم خاص بك وحدك — لا يراه الطلاب ولا الزوار.','Section réservée à vous seul.','Private to you only — students and guests cannot see it.')}</small></p>
+      <div class="gacts" style="flex-wrap:wrap">
+        <button class="gnext" data-a="gBonGame">🎮 ${lT('الألعاب','Jeux','Games')}</button>
+        <button class="chip" data-a="gBonVocab">🔊 ${lT('المفردات','Vocabulaire','Vocabulary')}</button>
+        <button class="chip" data-a="gBonQuiz">📝 ${lT('اختبار قصير','Petit quiz','Short quiz')}</button>
+        <button class="chip" data-a="gBonExam">🎓 ${lT('امتحان تفاعلي','Examen interactif','Interactive exam')}</button>
+        <button class="chip" data-a="gBonPresExplain">🖥️ ${lT('عرض الشرح','Présentation','Explanation presentation')}</button>
+        <button class="chip" data-a="gBonPresRevise">🔁 ${lT('عرض المراجعة','Révision interactive','Revision presentation')}</button>
+        <button class="chip" data-a="gBonHtmlLesson" data-id="${l}">📖 ${lT('صفحة الدرس في الكتاب','Page du livre','Book page')}</button>
       </div>
-      <h3 style="margin:14px 0 8px">🎮 ${lT('أنشطة الدرس','Activités de la leçon','Lesson activities')}</h3>
+      <h3 style="margin:16px 0 8px">🎮 ${lT('ألعاب الدرس واختباراته','Jeux et tests de la leçon','Lesson games and tests')}</h3>
       <div class="ggrid">
       ${card('gBonGame','🎮','ألعاب متنوعة','Jeux variés','Varied games','8 أسئلة: معنى، دخيلة، حروف، أداة، استماع وترتيب.','8 questions : sens, intrus, lettres, article, écoute et ordre.','8 questions: meaning, odd one out, letters, article, listening and ordering.')}
       ${card('gBonQuiz','📝','اختبار قصير','Petit quiz','Short quiz','10 أسئلة اختيار وإكمال من مفردات الدرس.','10 questions à choix et à compléter sur le vocabulaire.','10 choice and fill-in questions on the lesson vocabulary.')}
       ${card('gBonExam','🎓','امتحان تفاعلي','Examen interactif','Interactive exam','15 سؤالاً من غير تلميحات، والنتيجة والتقدير في النهاية.','15 questions sans indices, note et mention à la fin.','15 questions with no hints, score and grade at the end.')}
-      ${card('gBonVocab','🔊','مفردات الدرس','Vocabulaire de la leçon','Lesson vocabulary','كل كلمات الدرس بالمعنى والنطق الصوتي.','Tous les mots avec le sens et la prononciation.','All the words with meaning and pronunciation.')}
       </div>
+      <h3 style="margin:16px 0 8px">🔊 ${lT('مفردات الدرس','Vocabulaire de la leçon','Lesson vocabulary')} (${words.length})</h3>
+      <div class="ghist"><ul style="list-style:none;margin:0;padding:0">${words.map((w,k) => `<li style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b dir="ltr">${esc(w[0])}</b><br><small>${esc(gcl()==='en' && w[2] ? w[2] : w[1] || '')}</small></span><span><button class="chip" data-a="gBonSay" data-id="${k}" aria-label="${lT('استمع','Écouter','Listen')}">🔊</button> <button class="chip" data-a="gBonSaySlow" data-id="${k}" aria-label="${lT('ببطء','Lentement','Slowly')}">🐢</button></span></li>`).join('')}</ul></div>
+      <h3 style="margin:16px 0 8px">🖥️ ${lT('عروض الدرس التقديمية (خاصة بالمدرس)','Présentations de la leçon (professeur)','Lesson presentations (teacher-only)')}</h3>
+      <p class="gsub">${lT('عرضان داخل الموقع مولّدان من مفردات الدرس بشكل بصري مختلف لكل درس.','Deux présentations générées dans le site à partir du vocabulaire, avec un thème visuel propre à chaque leçon.','Two in-site presentations generated from the lesson vocabulary, each lesson with its own visual theme.')}</p>
+      <div class="ggrid">
+      ${card('gBonPresExplain','🖥️','عرض الشرح','Présentation d’explication','Explanation presentation','شرائح شرح: موضوع الدرس ومفرداته بالفرنسية والعربية والإنجليزية مع النطق.','Diapositives : thème et vocabulaire avec prononciation.','Slides: lesson topic and vocabulary in French, Arabic and English, with pronunciation.')}
+      ${card('gBonPresRevise','🔁','عرض المراجعة والتفاعل','Présentation de révision interactive','Revision and interaction presentation','شرائح تذكّر تفاعلية: المعنى أولاً ثم اكشف الكلمة، وبعدها لعبة أو اختبار.','Rappel interactif : le sens d’abord, puis révèle le mot.','Interactive recall slides: meaning first, then reveal the word, then a game or quiz.')}
+      </div>
+      ${state.teacher ? (() => { const a = bonAssignGet(book.n, l);
+        const classes = (typeof state !== 'undefined' && state.classes) || [];
+        return `<div class="gprog"><b>🔒 ${lT('النشر والإسناد','Publication et attribution','Publish and assign')}</b>
+        <p class="gsub">${a.mode==='private' ? 'خاص بك فقط — الطلاب لا يرونه.' : a.mode==='students' ? 'مجهّز للنشر لكل الطلاب عند التفعيل.' : 'مجهّز للإسناد لصف محدد عند التفعيل.'}</p>
+        <div class="gacts">
+          <button class="chip ${a.mode==='private'?'on':''}" data-a="gBonAssign" data-id="private">خاص بي فقط</button>
+          <button class="chip ${a.mode==='students'?'on':''}" data-a="gBonAssign" data-id="students">جهّز لكل الطلاب</button>
+          <select class="in" id="bonCls" style="max-width:220px" aria-label="الصف">
+            <option value="">اختر صفاً…</option>
+            ${classes.map(c => `<option value="${esc(String(c.id))}" ${String(a.cls)===String(c.id)?'selected':''}>${esc(c.name || c.title || String(c.id))}</option>`).join('')}
+          </select>
+          <button class="chip ${a.mode==='class'?'on':''}" data-a="gBonAssignClass">جهّز للصف</button>
+        </div><small>الافتراضي: خاص بي فقط. هذه اختيارات تجهيزية تُحفظ على جهازك فقط: الدرس يبقى خاصاً بك ولا يراه أي طالب أو زائر حتى نربط الإسناد بقاعدة البيانات ونفعّله.</small></div>`; })() : ''}
       <div class="gacts"><button class="chip" data-a="gBonBook" data-id="${book.n}">← ${lT('دروس الكتاب','Leçons du livre','Book lessons')}</button>
+      <button class="chip" data-a="gBonHtml" data-id="${book.n}">📖 ${lT('الكتاب HTML','Livre HTML','HTML book')}</button>
       ${(() => { const [a,b] = bonBlockOf(book, l); return `<button class="chip" data-a="gBonRevision" data-id="${a}_${b}">🔁 ${lT('مراجعة الدروس','Révision des leçons','Revision of lessons')} ${a+1}–${b}</button>`; })()}</div>`;
     return true;
   }
@@ -5628,7 +5642,8 @@ function bonjourHtml(v, snd){
   if(G.view === 'bonjourLessons'){
     const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
     v.innerHTML = `<h2 class="st"><span>📚 Bonjour ${book.n} <small>${book.level}</small></span>${snd}</h2>
-      <p class="gsub">${lT('اختر الدرس. كل درس لعبة متنوعة وعرضان تقديميّان، وبعد كل 3–4 دروس مراجعة شاملة لها.','Choisis la leçon : jeu varié, deux présentations, et une révision toutes les 3-4 leçons.','Choose a lesson: a varied game, two presentations, and a revision block every 3-4 lessons.')}</p>
+      <p class="gsub">${lT('اختر الدرس: لكل درس ألعاب ومفردات واختبار وامتحان وعرضا شرح ومراجعة، وبعد كل 3–4 دروس مراجعة شاملة. أو تصفّح الكتاب كله كصفحات HTML.','Choisis la leçon : jeux, vocabulaire, quiz, examen et présentations, ou feuillette le livre HTML.','Choose a lesson: every lesson has games, vocabulary, a quiz, an exam and two presentations, plus a revision block every 3-4 lessons — or browse the whole book as HTML pages.')}</p>
+      <div class="gacts"><button class="gnext" data-a="gBonHtml" data-id="${book.n}">📖 ${lT('افتح الكتاب HTML','Ouvrir le livre HTML','Open the HTML book')}</button></div>
       <div class="glv">${(() => { const blocks = bonBlocks(book); const items = [];
         for(let l = 0; l < book.lessons; l++){ const u = bonUnit(book, l);
           let best = 0; try{ best = +localStorage.getItem(bonBestKey(book.n, l)) || 0; }catch(e){}
@@ -5642,10 +5657,62 @@ function bonjourHtml(v, snd){
     return true;
   }
   if(G.view === 'bonjour'){
-    v.innerHTML = `<h2 class="st"><span>📚 ${lT('ألعاب Bonjour tout le monde','Jeux Bonjour tout le monde','Bonjour tout le monde games')}</span>${snd}</h2>
-      <p class="gsub">${lT('ستة كتب، ولكل درس لعبة متنوعة أصلية وعرضا شرح ومراجعة، ومراجعة شاملة بعد كل 3–4 دروس.','Six livres : pour chaque leçon un jeu varié et deux présentations, plus une révision toutes les 3-4 leçons.','Six books: an original varied game and two presentations for every lesson, plus a revision block every 3-4 lessons.')}</p>
-      <div class="glv">${BONJOUR_BOOKS.map(b => `<button class="glvb" data-a="gBonBook" data-id="${b.n}"><b>Bonjour ${b.n}</b><span>${b.level}</span><small>${b.lessons} ${lT('درساً','leçons','lessons')}</small><small>${bonDoneCount(b)}/${b.lessons} ${lT('أنجزتها','terminées','done')}</small></button>`).join('')}</div>
-      <button class="chip" data-a="gMenu">← ${lT('كل الألعاب','Tous les jeux','All games')}</button>`;
+    v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب — Bonjour tout le monde','Livres — Bonjour tout le monde','Books — Bonjour tout le monde')} <small>🔒 ${lT('خاص بالمدرس فقط','Professeur uniquement','Teacher only')}</small></span>${snd}</h2>
+      <p class="gsub">${lT('ستة كتب لا يراها إلا أنت. افتح أي كتاب لتصفّحه ككتاب HTML داخل الموقع (غلاف وفهرس وصفحات دروس)، أو ادخل دروسه مباشرة: لكل درس ألعاب ومفردات واختبار قصير وامتحان تفاعلي وعرضا شرح ومراجعة، ومراجعة شاملة بعد كل 3–4 دروس. الإسناد افتراضياً خاص بك فقط.','Six livres visibles par vous seul : lecteur HTML (couverture, sommaire, pages de leçons) ou accès direct aux leçons avec jeux, vocabulaire, quiz, examen et présentations.','Six books visible only to you: open any book as an in-site HTML book (cover, contents, lesson pages), or go straight to its lessons — every lesson has games, vocabulary, a quiz, an interactive exam and two presentations, plus a revision block every 3-4 lessons. Assignment is private by default.')}</p>
+      <div class="ggrid">${BONJOUR_BOOKS.map(b => `<div class="gc2" style="cursor:default"><div class="gtop"><span style="font-size:34px">📕</span><span class="gdone">🔒 ${lT('خاص','Privé','Private')}</span></div><h3 dir="ltr">Bonjour ${b.n}</h3><div class="gfr">${b.level} · ${b.lessons} ${lT('درساً','leçons','lessons')} · ${bonDoneCount(b)}/${b.lessons} ${lT('أنجزتها','terminées','done')}</div><p>${lT('دروس · ألعاب · مفردات · اختبار · امتحان · عرضا شرح ومراجعة','Leçons · jeux · vocabulaire · quiz · examen · présentations','Lessons · games · vocabulary · quiz · exam · presentations')}</p><div class="gacts"><button class="gnext" data-a="gBonHtml" data-id="${b.n}">📖 ${lT('افتح الكتاب','Ouvrir le livre','Open the book')}</button><button class="chip" data-a="gBonBook" data-id="${b.n}">${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div></div>`).join('')}</div>
+      ${state.tab==='books' ? '' : `<button class="chip" data-a="gMenu">← ${lT('كل الألعاب','Tous les jeux','All games')}</button>`}`;
+    return true;
+  }
+  if(G.view === 'bonjourBookHtml'){
+    const book = BONJOUR_BOOKS.find(b => b.n === G.bonBook) || BONJOUR_BOOKS[0];
+    const page = (typeof G.bonHtmlPage === 'number') ? G.bonHtmlPage : -1;
+    const toc = `<div class="gacts" style="flex-wrap:wrap"><button class="chip ${page<0?'on':''}" data-a="gBonHtml" data-id="${book.n}">📕 ${lT('الغلاف والفهرس','Couverture et sommaire','Cover and contents')}</button>${Array.from({length:book.lessons}, (_, l) => `<button class="chip ${page===l?'on':''}" data-a="gBonHtmlLesson" data-id="${l}">${l+1}</button>`).join('')}</div>`;
+    if(page < 0){
+      v.innerHTML = `<h2 class="st"><span>📚 ${lT('الكتب','Livres','Books')} · Bonjour ${book.n} <small>🔒 ${lT('خاص بالمدرس','Professeur uniquement','Teacher only')}</small></span>${snd}</h2>
+        <div style="background:linear-gradient(145deg,#0B1F3A,#2F6DB5);color:#fff;border-radius:20px;padding:34px 22px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.25)">
+          <div style="font-size:64px">📕</div>
+          <h2 dir="ltr" style="margin:6px 0;font-size:clamp(28px,5vw,44px)">Bonjour tout le monde ${book.n}</h2>
+          <p style="margin:0;opacity:.92">${book.level} · ${book.lessons} ${lT('درساً','leçons','lessons')} · ${lT('عرض HTML داخل الموقع بمحتوى أصلي من مفردات الدروس','Lecteur HTML avec contenu original','In-site HTML book with original lesson content')}</p>
+          <div class="gacts" style="justify-content:center;margin-top:16px"><button class="gnext" data-a="gBonHtmlLesson" data-id="0">📖 ${lT('ابدأ القراءة — الدرس 1','Commencer — leçon 1','Start reading — lesson 1')}</button><button class="chip" data-a="gBonBook" data-id="${book.n}">🎮 ${lT('الدروس والأنشطة','Leçons et activités','Lessons and activities')}</button></div>
+        </div>
+        <h3 style="margin:18px 0 8px">📑 ${lT('فهرس الدروس','Sommaire','Contents')}</h3>
+        <div class="glv">${Array.from({length:book.lessons}, (_, l) => { const u = bonUnit(book, l); return `<button class="glvb" data-a="gBonHtmlLesson" data-id="${l}"><b>${lT('الدرس','Leçon','Lesson')} ${l+1}</b><span>${esc(u ? u.ar : '')}</span><small dir="ltr">${esc(u ? u.fr : '')}</small><small>${u ? u.w.filter(w => w && w[0]).length : 0} ${lT('كلمة','mots','words')}</small></button>`; }).join('')}</div>
+        <button class="chip" data-a="gBonjour">← ${lT('كل الكتب','Tous les livres','All books')}</button>`;
+      return true;
+    }
+    const l = Math.min(Math.max(page, 0), book.lessons - 1), u = bonUnit(book, l);
+    const words = u ? u.w.filter(w => w && w[0]) : [];
+    const qs = words.slice(0, 5).map((w, k) => {
+      const others = words.filter((x, j) => j !== k).slice(0, 3).map(x => x[1] || x[0]);
+      const opts = [w[1] || w[0], ...others];
+      const rot = k % opts.length, shown = opts.slice(rot).concat(opts.slice(0, rot));
+      return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${k+1}. ${lT('ما معنى','Que veut dire','What does')} <span dir="ltr">« ${esc(w[0])} »</span> ؟</b><div class="gacts" style="flex-wrap:wrap;margin-top:6px">${shown.map(o => `<span class="chip" style="cursor:default">${esc(o)}</span>`).join('')}</div><details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">${lT('إظهار الإجابة','Voir la réponse','Show answer')}</summary><b>${esc(w[1] || '')}</b>${w[2] ? ` · <span dir="ltr">${esc(w[2])}</span>` : ''}</details></div>`;
+    }).join('');
+    v.innerHTML = `<h2 class="st"><span>📖 Bonjour ${book.n} · ${lT('الدرس','Leçon','Lesson')} ${l+1} / ${book.lessons}</span>${snd}</h2>
+      ${toc}
+      <div class="card" style="padding:22px;margin-top:12px">
+        <h2 style="margin:0 0 4px;color:var(--navy)">${esc(u ? u.ar : '')}</h2>
+        <p dir="ltr" style="margin:0 0 14px;font-weight:700;color:var(--blue2)">${esc(u ? u.fr : '')} · ${book.level}</p>
+        <h3 style="margin:14px 0 8px">🔊 ${lT('مفردات الدرس','Vocabulaire de la leçon','Lesson vocabulary')} (${words.length})</h3>
+        <div class="ghist"><ul style="list-style:none;margin:0;padding:0">${words.map((w,k) => `<li style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b dir="ltr">${esc(w[0])}</b><br><small>${esc(w[1] || '')}${w[2] ? ' · ' + esc(w[2]) : ''}</small></span><span><button class="chip" data-a="gBonSay" data-id="${k}" aria-label="${lT('استمع','Écouter','Listen')}">🔊</button> <button class="chip" data-a="gBonSaySlow" data-id="${k}" aria-label="${lT('ببطء','Lentement','Slowly')}">🐢</button></span></li>`).join('')}</ul></div>
+        <h3 style="margin:18px 0 4px">📝 ${lT('أسئلة الدرس','Questions de la leçon','Lesson questions')}</h3>
+        ${qs}
+        <h3 style="margin:18px 0 8px">🎮 ${lT('أنشطة هذا الدرس','Activités de cette leçon','Activities for this lesson')}</h3>
+        <div class="gacts" style="flex-wrap:wrap">
+          <button class="gnext" data-a="gBonGame">🎮 ${lT('الألعاب','Jeux','Games')}</button>
+          <button class="chip" data-a="gBonVocab">🔊 ${lT('المفردات','Vocabulaire','Vocabulary')}</button>
+          <button class="chip" data-a="gBonQuiz">📝 ${lT('اختبار قصير','Petit quiz','Short quiz')}</button>
+          <button class="chip" data-a="gBonExam">🎓 ${lT('امتحان تفاعلي','Examen interactif','Interactive exam')}</button>
+          <button class="chip" data-a="gBonPresExplain">🖥️ ${lT('عرض الشرح','Présentation','Explanation presentation')}</button>
+          <button class="chip" data-a="gBonPresRevise">🔁 ${lT('عرض المراجعة','Révision interactive','Revision presentation')}</button>
+          <button class="chip" data-a="gBonLessonHub">📚 ${lT('صفحة الدرس الكاملة','Page complète','Full lesson page')}</button>
+        </div>
+      </div>
+      <div class="gacts" style="justify-content:space-between;margin-top:12px">
+        <button class="chip" data-a="gBonHtmlLesson" data-id="${l-1}" ${l===0?'disabled':''}>→ ${lT('الدرس السابق','Leçon précédente','Previous lesson')}</button>
+        <button class="chip" data-a="gBonBook" data-id="${book.n}">📑 ${lT('دروس الكتاب','Leçons du livre','Book lessons')}</button>
+        <button class="chip" data-a="gBonHtmlLesson" data-id="${l+1}" ${l>=book.lessons-1?'disabled':''}>${lT('الدرس التالي','Leçon suivante','Next lesson')} ←</button>
+      </div>`;
     return true;
   }
   return false;
@@ -5775,6 +5842,8 @@ const GH = {
   gLvl:id=>gameStart(id),
   gBonjour:()=>{ if(!bonGuard()) return; G.view='bonjour'; render(); },
   gBonBook:id=>{ if(!bonGuard()) return; G.bonBook = +id; G.view='bonjourLessons'; render(); },
+  gBonHtml:id=>{ if(!bonGuard()) return; G.bonBook = +id; G.bonHtmlPage = -1; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
+  gBonHtmlLesson:id=>{ if(!bonGuard()) return; const bk = BONJOUR_BOOKS.find(x => x.n === G.bonBook) || BONJOUR_BOOKS[0]; const l = Math.min(Math.max(+id || 0, 0), bk.lessons - 1); G.bonHtmlPage = l; G.bonLesson = l; G.view='bonjourBookHtml'; render(); window.scrollTo(0,0); },
   gBonLesson:id=>{ if(!bonGuard()) return; G.bonLesson = +id; G.view='bonjourLesson'; render(); },
   gBonLessonHub:()=>{ if(!bonGuard()) return; G.view='bonjourLesson'; render(); },
   gBonGame:()=>{ if(bonGuard()) bonStart(G.bonBook || 1, G.bonLesson || 0, 'game'); },
@@ -5808,7 +5877,7 @@ const GH = {
     catch(e){ try{ await navigator.clipboard.writeText(txt); toast(lT('نُسخت نتيجتك، الصقها أين تشاء','Résultat copié, colle-le où tu veux','Result copied — paste it anywhere'), 'ok'); }catch(_){} } }, gAns:id=>gameAnswer(id), gNext:gameNext,
   gAgain:()=>{ if(G.game==='bonjour' && G.bonjour) return bonStart(G.bonjour.book, G.bonjour.lesson, G.bonjour.mode, G.bonjour.spanEnd); gameStart(G.level); }, gLang:()=>{ G.lang = G.lang==='en'?'ar':'en'; try{ localStorage.setItem('fo_lang', G.lang); }catch(e){} render(); }, gTile:id=>scrTile(id), gKey:id=>hgKey(id), gSpeak:()=>speak(G.qs[G.i].w,.9), gSlow:()=>speak(G.qs[G.i].w,.55), gMem:id=>memPick(id), gBack:scrBack, gClear:scrClear, gFill:fillCheck, gML:id=>matchPick('l',id), gMR:id=>matchPick('r',id),
   gLevels:()=>{ if(G.lessonId) return lessonBack(); G.view='level'; render(); },
-  gMenu:()=>{ gSpeedClear(); if(G.lessonId) return lessonBack(); G.view='menu'; G.game=null; render(); },
+  gMenu:()=>{ gSpeedClear(); if(G.lessonId) return lessonBack(); if(state.tab==='books' && G.game==='bonjour'){ G.view='bonjourLesson'; render(); window.scrollTo(0,0); return; } G.view='menu'; G.game=null; render(); },
   gSound:()=>{ G.snd = !G.snd; try{ localStorage.setItem('fo_snd', G.snd?'1':'0'); }catch(e){} render(); }
 };
 document.addEventListener('input', e => {
@@ -13096,7 +13165,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.31-p91';
+const APP_VER = 'v2026.12.31-p92';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -14325,7 +14394,7 @@ Object.assign(DLFH, {
 
 
 /* ===== p75: روابط الأقسام (#/قسم) + عنوان ووصف لكل قسم ===== */
-const ROUTES = { home:'home', placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', quizzes:'quizzes', reels:'reels', live:'live', mine:'my-results', results:'results', track:'tracking', people:'classes', writings:'writings', plres:'placement-results', aiadmin:'ai-admin' };
+const ROUTES = { home:'home', placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', books:'books', quizzes:'quizzes', reels:'reels', live:'live', mine:'my-results', results:'results', track:'tracking', people:'classes', writings:'writings', plres:'placement-results', aiadmin:'ai-admin' };
 const SEO_T = {
   placement:[['حدّد مستواك في الفرنسية','Testez votre niveau de français','Find your French level'],['اختبار مستوى مجاني بأسئلة قواعد ومفردات وقراءة واستماع، يعطيك تقديراً تقريبياً لمستواك وخطة بداية.','Test de niveau gratuit : grammaire, vocabulaire, lecture et écoute, avec une estimation approximative et un plan de départ.','Free placement test with grammar, vocabulary, reading and listening: an approximate level and a starting plan.']],
   delf:[['DELF — تدريب على الامتحان','DELF — entraînement à l’examen','DELF — exam practice'],['دروس وتدريبات DELF أصلية: فهم شفهي ومكتوب وكتابة وتحدث مع امتحانات تجريبية في A1، وفهم شفهي ومكتوب في A2.','Leçons et exercices DELF originaux : A1 complet avec examens blancs, A2 en cours (compréhension orale et écrite).','Original DELF lessons and practice: full A1 with mock exams, A2 in progress (listening and reading).']],
@@ -14363,7 +14432,7 @@ function savedTab(){
   try{
     const id = localStorage.getItem('fo_tab') || '';
     if(!ROUTES[id]) return 'home';
-    if(['results','track','people','writings','plres','aiadmin'].includes(id) && !state.teacher) return 'home';
+    if(['results','track','people','writings','plres','aiadmin','books'].includes(id) && !state.teacher) return 'home';
     if(id === 'mine' && !(state.me && state.me.student)) return 'home';
     if(id === 'live' && !(state.teacher || (state.me && state.me.student))) return 'home';
     return id;
@@ -14545,13 +14614,13 @@ function uiDays(){ return UI_DAYS[UL] || DASH_DAYS; }
 LOC = UI_LOC[UL];
 try{ document.documentElement.setAttribute('dir', UL === 'ar' ? 'rtl' : 'ltr'); document.documentElement.setAttribute('lang', UL); }catch(e){}
 const UI_D = {
- fr: {'كتابات الطلاب':'Textes des élèves','نتائج المستوى':'Résultats de niveau','المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
+ fr: {'الكتب':'Livres','كتابات الطلاب':'Textes des élèves','نتائج المستوى':'Résultats de niveau','المساعد الذكي':'Assistant IA','حدّد مستواك':'Trouve ton niveau','الرئيسية':'Accueil','الدروس':'Cours','الفيديوهات':'Vidéos','الاختبارات':'Quiz','الواجبات':'Devoirs','الروابط':'Liens','تواصل معي':'Contact','الألعاب':'Jeux','المفردات':'Vocabulaire','القواعد':'Grammaire','نتائجي':'Mes résultats','النتائج':'Résultats','المتابعة':'Suivi','الصفوف والطلاب':'Classes et élèves','المزيد':'Plus','خروج':'Déconnexion','تسجيل الدخول':'Connexion',
   'ألعاب تفاعلية':'Jeux interactifs','العب':'Jouer','لعبتها':'Déjà joué','متابعة التعلّم':'Continuer à apprendre','مستوياتي':'Mes niveaux','تقدّم دروس القواعد والمفردات':'Progression en grammaire et vocabulaire','آخر أنشطتي':'Mes dernières activités','إحصائياتي':'Mes statistiques','نشاط الأسبوع':'Activité de la semaine',
   'تابع الدرس':'Reprendre la leçon','ابدأ':'Commencer','تابع التعلّم':'Continuer','دروس قواعد أنهيتها':'Leçons de grammaire terminées','كلمات تعرفها':'Mots connus','ألعاب لعبتها':'Jeux joués','اختبارات حللتها':'Quiz réalisés','الدرس التالي المقترح':'Prochaine leçon conseillée','آخر درس فتحته':'Dernière leçon ouverte','لم تنهِ اختباره بعد':'Quiz non terminé','مستواك الحالي':'Ton niveau actuel','مبتدئ':'Débutant','أساسي':'Élémentaire','متوسط':'Intermédiaire','اختبارات':'Quiz','ألعاب':'Jeux','درس قواعد':'leçons de grammaire','كلمة':'mots',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'Aucune activité ces 7 derniers jours. Fais un quiz ou joue à un jeu.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك.':'Pas encore d’activité. Tes résultats apparaîtront ici.','جارٍ التحميل…':'Chargement…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'Tu as terminé tous les quiz de grammaire. Bravo !',
   'اختر الإجابة الصحيحة':'Choisis la bonne réponse','صح أم خطأ':'Vrai ou faux','رتّب الحروف':'Mots mélangés','طابِق الكلمات':'Associer','أكمل الفراغ':'Complète la phrase','الكلمة الدخيلة':'L’intrus','رتّب الجملة':'Remets la phrase en ordre','لعبة الذاكرة':'Memory','استمع واختر':'Écoute et choisis','المشنقة':'Le pendu',
   'سؤال وأربع إجابات، اختر الصحيحة.':'Une question, quatre réponses : choisis la bonne.','عبارة واحدة: هل هي صحيحة أم خاطئة؟':'Une phrase : vraie ou fausse ?','رتّب الحروف المبعثرة لتكوّن الكلمة.':'Remets les lettres dans l’ordre pour former le mot.','صِل الكلمة الفرنسية بمعناها العربي.':'Associe le mot français à son sens en arabe.','اكتب الكلمة الناقصة في الجملة.':'Écris le mot manquant dans la phrase.','أي كلمة لا تنتمي إلى المجموعة؟':'Quel mot n’appartient pas au groupe ?','رتّب الكلمات لتكوّن جملة صحيحة.':'Remets les mots dans l’ordre pour former une phrase.','اقلب البطاقات وطابِق الكلمة بمعناها.':'Retourne les cartes et associe chaque mot à son sens.','استمع للكلمة بالفرنسية ثم اختر ما سمعته.':'Écoute le mot en français puis choisis ce que tu as entendu.','خمّن الكلمة الفرنسية حرفاً حرفاً قبل نفاد المحاولات.':'Devine le mot lettre par lettre avant la fin des essais.'},
- en: {'كتابات الطلاب':'Student writings','نتائج المستوى':'Placement results','المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
+ en: {'الكتب':'Books','كتابات الطلاب':'Student writings','نتائج المستوى':'Placement results','المساعد الذكي':'AI assistant','حدّد مستواك':'Find your level','الرئيسية':'Home','الدروس':'Lessons','الفيديوهات':'Videos','الاختبارات':'Quizzes','الواجبات':'Homework','الروابط':'Links','تواصل معي':'Contact me','الألعاب':'Games','المفردات':'Vocabulary','القواعد':'Grammar','نتائجي':'My results','النتائج':'Results','المتابعة':'Tracking','الصفوف والطلاب':'Classes & students','المزيد':'More','خروج':'Log out','تسجيل الدخول':'Log in',
   'ألعاب تفاعلية':'Interactive games','العب':'Play','لعبتها':'Played','متابعة التعلّم':'Continue learning','مستوياتي':'My levels','تقدّم دروس القواعد والمفردات':'Grammar and vocabulary progress','آخر أنشطتي':'Recent activity','إحصائياتي':'My statistics','نشاط الأسبوع':'This week’s activity',
   'تابع الدرس':'Resume lesson','ابدأ':'Start','تابع التعلّم':'Continue','دروس قواعد أنهيتها':'Grammar lessons completed','كلمات تعرفها':'Words you know','ألعاب لعبتها':'Games played','اختبارات حللتها':'Quizzes taken','الدرس التالي المقترح':'Suggested next lesson','آخر درس فتحته':'Last lesson opened','لم تنهِ اختباره بعد':'Quiz not finished yet','مستواك الحالي':'Your current level','مبتدئ':'Beginner','أساسي':'Elementary','متوسط':'Intermediate','اختبارات':'Quizzes','ألعاب':'Games','درس قواعد':'grammar lessons','كلمة':'words',
   'لا يوجد نشاط في آخر 7 أيام. حلّ اختباراً أو العب لعبة وسيظهر هنا.':'No activity in the last 7 days. Take a quiz or play a game.','لا توجد أنشطة بعد. ستظهر هنا نتائج اختباراتك وألعابك.':'No activity yet. Your results will appear here.','جارٍ التحميل…':'Loading…','أنهيت اختبارات جميع دروس القواعد. أحسنت!':'You finished all grammar quizzes. Well done!','Prêt à continuer ton aventure en français ?':'Ready to continue your French adventure?'}
@@ -15364,13 +15433,13 @@ const H = {
   ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH, ...DLFH, ...TAH, ...LIVEH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
-    if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
+    if(state.teacher){ m.unshift(['books','book','الكتب']); m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
     if(state.teacher || (state.me && state.me.student)) m.push(['live','live','الحصة المباشرة']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
-  moreGo:id=>{ closeModal(); if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; hashPush(id); render(); window.scrollTo(0,0); },
-  tab:(id,_el,_fromRoute)=>{ if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
+  moreGo:id=>{ closeModal(); if(id==='books'){ if(!state.teacher) return; G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; hashPush(id); render(); window.scrollTo(0,0); },
+  tab:(id,_el,_fromRoute)=>{ if(id==='books'){ if(!state.teacher){ id='home'; } else G.view='bonjour'; } if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
