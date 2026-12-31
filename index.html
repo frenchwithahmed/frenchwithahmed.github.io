@@ -1465,7 +1465,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p94</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p95</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -5663,6 +5663,106 @@ const BON_FILES = {
  6:{book:'1jegYHvoYF3fJ4xxwBb-39ETcPhQwoPb4', wb:'1UkX7lKaOKKeReKg9vlNqgvsITKPtFFWu'}
 };
 const bonFileBtns = n => state.teacher ? `<button class="chip" data-a="gBonFile" data-id="book${n}">📖 تصفح الكتاب (للمدرس)</button>${BON_FILES[n] && BON_FILES[n].wb ? `<button class="chip" data-a="gBonFile" data-id="wb${n}">📕 كراسة التدريبات (للمدرس)</button>` : ''}` : '';
+/* ---- p95: in-site private book viewer (teacher only) ----
+   Drive /preview renders HTML books as raw source code, so it is never used
+   for them. The original file lives in the PRIVATE Supabase bucket
+   'teacher-books' (teacher-only storage policies, see
+   teacher-books-storage.sql) and is fetched with the teacher's session, then
+   rendered here: books 3-6 are pages=[jpeg base64]+labels -> page viewer;
+   books 1-2 are Ruffle -> sandboxed blob iframe. Workbook PDFs use a
+   short-lived signed URL. Until a file is uploaded once, the view shows
+   download + pick-file steps only (never code). */
+const BON_BUCKET = 'teacher-books';
+const bonStorePath = f => f.kind === 'wb' ? 'workbook-' + f.n + '.pdf' : 'bonjour-' + f.n + '.html';
+let BON_VIEW = { key:'', status:'idle', type:'', pages:[], labels:[], idx:0, zoom:100, blobUrl:'', signedUrl:'', src:'', msg:'', file:null, uploading:false };
+function bonParseBook(html){
+  const m = String(html || '').match(/const pages=\[([\s\S]*?)\],labels=\[([\s\S]*?)\];/);
+  if(m){
+    const pages = [...m[1].matchAll(/"([A-Za-z0-9+/=]{100,})"/g)].map(x => x[1]);
+    const labels = [...m[2].matchAll(/"([^"]*)"/g)].map(x => x[1]);
+    if(pages.length) return { type:'pages', pages, labels };
+  }
+  if(/ruffle/i.test(html) && /const b64="/.test(html)) return { type:'ruffle', pages:[], labels:[] };
+  return null;
+}
+function bonViewSet(parsed, htmlText, src){
+  if(BON_VIEW.blobUrl){ try{ URL.revokeObjectURL(BON_VIEW.blobUrl); }catch(e){} BON_VIEW.blobUrl = ''; }
+  BON_VIEW.type = parsed.type; BON_VIEW.pages = parsed.pages; BON_VIEW.labels = parsed.labels;
+  BON_VIEW.idx = 0; BON_VIEW.zoom = 100; BON_VIEW.src = src; BON_VIEW.status = 'ready';
+  if(parsed.type === 'ruffle') BON_VIEW.blobUrl = URL.createObjectURL(new Blob([htmlText], { type:'text/html' }));
+}
+async function bonFileLoad(){
+  if(!state.teacher) return;
+  const f = G.bonFile || { kind:'book', n:1 }, key = f.kind + f.n;
+  if(BON_VIEW.key === key && (BON_VIEW.status === 'ready' || BON_VIEW.status === 'loading')) return;
+  BON_VIEW = { key, status:'loading', type:'', pages:[], labels:[], idx:0, zoom:100, blobUrl:'', signedUrl:'', src:'', msg:'', file:null, uploading:false };
+  render();
+  try{
+    if(!sb) throw new Error('لا اتصال بقاعدة البيانات');
+    if(f.kind === 'wb'){
+      const r = await sb.storage.from(BON_BUCKET).createSignedUrl(bonStorePath(f), 3600);
+      if(r.error || !r.data || !r.data.signedUrl) throw (r.error || new Error('not uploaded'));
+      BON_VIEW.signedUrl = r.data.signedUrl; BON_VIEW.type = 'pdf'; BON_VIEW.src = 'storage'; BON_VIEW.status = 'ready';
+    }else{
+      const r = await sb.storage.from(BON_BUCKET).download(bonStorePath(f));
+      if(r.error || !r.data) throw (r.error || new Error('not uploaded'));
+      const text = await r.data.text(), parsed = bonParseBook(text);
+      if(!parsed) throw new Error('صيغة ملف الكتاب غير معروفة');
+      bonViewSet(parsed, text, 'storage');
+    }
+  }catch(e){
+    BON_VIEW.status = 'missing';
+    BON_VIEW.msg = String((e && e.message) || e || '');
+    logErr('bonFileLoad', e);
+  }
+  if(G.view === 'bonjourBookFile' && state.teacher) render();
+}
+async function bonFileUpload(file){
+  const f = G.bonFile || { kind:'book', n:1 };
+  BON_VIEW.uploading = true; render();
+  try{
+    const r = await sb.storage.from(BON_BUCKET).upload(bonStorePath(f), file,
+      { upsert:true, contentType: f.kind === 'wb' ? 'application/pdf' : 'text/html', cacheControl:'3600' });
+    if(r.error) throw r.error;
+    BON_VIEW.src = 'storage'; BON_VIEW.msg = '';
+    toast('تم حفظ الكتاب في التخزين الخاص بالمدرس — سيفتح تلقائياً بعد ذلك', 'ok');
+  }catch(e){
+    BON_VIEW.msg = 'يعرض الآن من جهازك، لكن الحفظ في التخزين الخاص لم يكتمل (' + errMsg(e) + '). شغّل ملف teacher-books-storage.sql مرة واحدة في Supabase ثم اضغط «حفظ في التخزين الخاص».';
+    logErr('bonFileUpload', e);
+  }
+  BON_VIEW.uploading = false;
+  if(G.view === 'bonjourBookFile' && state.teacher) render();
+}
+async function bonFilePick(input){
+  if(!state.teacher) return;
+  const f = G.bonFile || { kind:'book', n:1 }, file = input.files && input.files[0];
+  if(!file) return;
+  const wantPdf = f.kind === 'wb';
+  if(wantPdf ? !/\.pdf$/i.test(file.name) : !/\.html?$/i.test(file.name)){
+    toast(wantPdf ? 'اختر ملف PDF الخاص بكراسة التدريبات' : 'اختر ملف HTML الخاص بالكتاب', 'err'); return;
+  }
+  if(file.size > 50 * 1024 * 1024){ toast('الملف أكبر من 50 ميجابايت', 'err'); return; }
+  BON_VIEW.file = file; BON_VIEW.msg = '';
+  try{
+    if(wantPdf){
+      if(BON_VIEW.blobUrl){ try{ URL.revokeObjectURL(BON_VIEW.blobUrl); }catch(e){} }
+      BON_VIEW.blobUrl = URL.createObjectURL(file); BON_VIEW.type = 'pdf'; BON_VIEW.src = 'local'; BON_VIEW.status = 'ready';
+    }else{
+      const text = await file.text(), parsed = bonParseBook(text);
+      if(!parsed){ toast('هذا الملف لا يبدو نسخة الكتاب الصحيحة', 'err'); return; }
+      bonViewSet(parsed, text, 'local');
+    }
+  }catch(e){ toast('تعذر قراءة الملف: ' + errMsg(e), 'err'); return; }
+  render();
+  bonFileUpload(file);
+}
+document.addEventListener('change', e => {
+  const t = e.target; if(!t) return;
+  if(t.id === 'bonFilePick') bonFilePick(t);
+  else if(t.id === 'bonPageSel' && state.teacher){
+    BON_VIEW.idx = Math.max(0, Math.min(BON_VIEW.pages.length - 1, +t.value || 0)); render();
+  }
+});
 const bonBestKey = (b, l, series) => 'fo_bonjour_best_' + (series === 'f' ? 'f' : '') + b + '_' + l;
 /* ---- Books visibility controls (per book / lesson / revision) ----
    Modes: private (default, teacher only) | classes (specific class(es),
@@ -6084,13 +6184,54 @@ function bonjourHtml(v, snd){
     if(!state.teacher){ G.view = 'bonjour'; return bonjourHtml(v, snd); }
     const f = G.bonFile || { kind:'book', n:1 };
     const id = (BON_FILES[f.n] || {})[f.kind];
-    const label = f.kind === 'wb' ? 'كراسة تدريبات Bonjour ' + f.n + ' (PDF)' : 'كتاب Bonjour tout le monde ' + f.n + ' — نسخة التابلت (HTML)';
+    const label = f.kind === 'wb' ? 'كراسة تدريبات Bonjour ' + f.n + ' (PDF)' : 'كتاب Bonjour tout le monde ' + f.n;
+    const bv = BON_VIEW;
+    let body = '';
+    if(bv.status === 'loading' || bv.status === 'idle'){
+      body = '<div class="loading"><div class="spin"></div><p class="gsub">جارٍ فتح الكتاب من التخزين الخاص بالمدرس…</p></div>';
+    }else if(bv.status === 'ready' && bv.type === 'pages'){
+      const i = Math.max(0, Math.min(bv.pages.length - 1, bv.idx));
+      body = `<div class="gacts" style="flex-wrap:wrap;align-items:center">
+        <button class="chip" data-a="gBonPagePrev" ${i === 0 ? 'disabled' : ''}>السابق</button>
+        <b>${esc(bv.labels[i] || ('صفحة ' + (i + 1)))} (${i + 1} / ${bv.pages.length})</b>
+        <button class="chip" data-a="gBonPageNext" ${i === bv.pages.length - 1 ? 'disabled' : ''}>التالي</button>
+        <select id="bonPageSel" class="in" style="width:auto" aria-label="اختر الصفحة">${bv.pages.map((_, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${esc(bv.labels[k] || ('صفحة ' + (k + 1)))}</option>`).join('')}</select>
+        <button class="chip" data-a="gBonZoomOut" ${bv.zoom <= 100 ? 'disabled' : ''}>تصغير −</button>
+        <b>${bv.zoom}%</b>
+        <button class="chip" data-a="gBonZoomIn" ${bv.zoom >= 300 ? 'disabled' : ''}>تكبير +</button>
+      </div>
+      <div id="bonPageWrap" style="overflow:auto;height:78vh;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center">
+        <img id="bonPageImg" alt="${esc(label)} — ${esc(bv.labels[i] || '')}" src="data:image/jpeg;base64,${bv.pages[i]}" style="width:${bv.zoom}%;max-width:none;display:block;margin:0 auto">
+      </div>`;
+    }else if(bv.status === 'ready' && bv.type === 'ruffle'){
+      body = `<iframe title="${esc(label)}" src="${esc(bv.blobUrl)}" sandbox="allow-scripts allow-pointer-lock" style="width:100%;height:78vh;border:1px solid var(--line);border-radius:16px;background:#0B1F3A" allow="autoplay"></iframe>`;
+    }else if(bv.status === 'ready' && bv.type === 'pdf'){
+      body = `<iframe title="${esc(label)}" src="${esc(bv.signedUrl || bv.blobUrl)}" style="width:100%;height:78vh;border:1px solid var(--line);border-radius:16px;background:#fff"></iframe>`;
+    }else{
+      /* Not in private storage yet: clear steps only. No Drive /preview for
+         HTML (it shows the file as raw code); PDF preview renders normally. */
+      body = `<div class="infobox">
+        <b>الكتاب لم يُحفظ بعد في التخزين الخاص بالمدرس — خطوة واحدة فقط:</b>
+        <ol style="margin:8px 0;padding-inline-start:22px;line-height:1.9">
+          <li>نزّل ملف ${f.kind === 'wb' ? 'كراسة التدريبات (PDF)' : 'الكتاب (HTML)'} من Google Drive الخاص بك بالزر التالي.</li>
+          <li>اختر الملف الذي نزّلته في خانة الاختيار تحت — سيُعرض هنا فوراً كصفحات، ويُحفظ في التخزين الخاص بالمدرس.</li>
+          <li>بعدها يفتح «تصفح الكتاب» تلقائياً داخل الموقع في كل مرة، للمدرس فقط.</li>
+        </ol>
+        ${id ? `<div class="gacts" style="flex-wrap:wrap">
+          <a class="gnext" href="https://drive.google.com/uc?id=${id}&export=download" target="_blank" rel="noopener noreferrer">⬇ تنزيل ${f.kind === 'wb' ? 'الكراسة' : 'الكتاب'} من Drive</a>
+          <a class="chip" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener noreferrer">فتح في Google Drive ↗</a>
+        </div>` : ''}
+        <label class="f" for="bonFilePick">اختر ملف ${f.kind === 'wb' ? 'الكراسة (PDF)' : 'الكتاب (HTML)'} من جهازك</label>
+        <input class="in" type="file" id="bonFilePick" accept="${f.kind === 'wb' ? '.pdf,application/pdf' : '.html,.htm,text/html'}">
+        ${f.kind === 'wb' && id ? `<iframe title="${esc(label)}" src="https://drive.google.com/file/d/${id}/preview" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:#fff"></iframe>` : ''}
+      </div>`;
+    }
     v.innerHTML = `<h2 class="st"><span>📖 تصفح الكتاب — ${esc(label)}</span>${snd}</h2>
-      <p class="gsub">🔒 للمدرس فقط: الملف غير مشترك على Google Drive الخاص بك، ولا يظهر للطلاب أو الزوار مهما كان إعداد ظهور الكتاب. يفتح بحساب Google الخاص بك؛ إن لم تظهر المعاينة هنا افتحه في Drive مباشرة (لملف HTML: نزّله ثم افتحه بالمتصفح ليعمل تفاعلياً).</p>
-      ${id ? `<div class="gacts" style="flex-wrap:wrap"><a class="gnext" href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener noreferrer">فتح في Google Drive ↗</a>
-      <a class="chip" href="https://drive.google.com/uc?id=${id}&export=download" target="_blank" rel="noopener noreferrer">تنزيل الملف</a></div>
-      <iframe title="${esc(label)}" src="https://drive.google.com/file/d/${id}/preview" style="width:100%;height:75vh;border:1px solid var(--line);border-radius:16px;margin-top:12px;background:#fff" allow="autoplay"></iframe>`
-      : '<p class="gsub">لا يوجد ملف متاح لهذا الكتاب بعد.</p>'}
+      <p class="gsub">🔒 للمدرس فقط: يُعرض داخل الموقع من تخزين خاص بالمدرس، ولا يظهر للطلاب أو الزوار مهما كان إعداد ظهور الكتاب.</p>
+      ${bv.msg ? `<p class="gsub" style="color:var(--bad,#c0392b)">${esc(bv.msg)}</p>` : ''}
+      ${bv.uploading ? '<p class="gsub">جارٍ الحفظ في التخزين الخاص بالمدرس…</p>' : ''}
+      ${bv.status === 'ready' && bv.src === 'local' && bv.file && !bv.uploading ? '<div class="gacts"><button class="chip" data-a="gBonFileSave">حفظ في التخزين الخاص بالمدرس</button></div>' : ''}
+      ${body}
       <div class="gacts"><button class="chip" data-a="gBonjour">← كل الكتب</button></div>`;
     return true;
   }
@@ -6352,7 +6493,12 @@ const GH = {
   gBonExam:()=>{ if(bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) bonStart(G.bonBook || 1, G.bonLesson || 0, 'exam', null, G.bonSeries); },
   gBonVocab:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.view='bonjourVocab'; render(); },
   gBonFile:id=>{ if(!state.teacher) return; const m = String(id).match(/^(book|wb)([1-6])$/); if(!m) return;
-    G.bonFile = { kind:m[1], n:+m[2] }; G.view='bonjourBookFile'; render(); window.scrollTo(0,0); },
+    G.bonFile = { kind:m[1], n:+m[2] }; G.view='bonjourBookFile'; render(); window.scrollTo(0,0); bonFileLoad(); },
+  gBonPageNext:()=>{ if(!state.teacher) return; BON_VIEW.idx = Math.min(BON_VIEW.pages.length - 1, BON_VIEW.idx + 1); render(); },
+  gBonPagePrev:()=>{ if(!state.teacher) return; BON_VIEW.idx = Math.max(0, BON_VIEW.idx - 1); render(); },
+  gBonZoomIn:()=>{ if(!state.teacher) return; BON_VIEW.zoom = Math.min(300, BON_VIEW.zoom + 50); render(); },
+  gBonZoomOut:()=>{ if(!state.teacher) return; BON_VIEW.zoom = Math.max(100, BON_VIEW.zoom - 50); render(); },
+  gBonFileSave:()=>{ if(!state.teacher || !BON_VIEW.file) return; bonFileUpload(BON_VIEW.file); },
   gBonPresExplain:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonPresMode='explain'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
   gBonPresRevise:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonPresMode='revise'; G.bonSlide=0; G.bonReveal=false; G.view='bonjourPres'; render(); window.scrollTo(0,0); },
   gBonPresNext:()=>{ if(!bonGuardLesson(G.bonBook || 1, G.bonLesson || 0)) return; G.bonSlide=(G.bonSlide||0)+1; G.bonReveal=false; render(); },
@@ -13673,7 +13819,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.31-p94';
+const APP_VER = 'v2026.12.31-p95';
 let _updT = 0;
 async function checkNewVersion(){
   try{
