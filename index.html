@@ -1316,7 +1316,8 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 .fo-cover-tx small{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#E8D5A6;font-weight:700}
 .tricolor{background:linear-gradient(90deg,#0B1F3A,#B8893B 55%,#E8D5A6)}
 .fo-cover-mascot{position:absolute;inset-inline-end:18px;bottom:4px;height:86px;width:auto;opacity:.96;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28));pointer-events:none}
-@media(max-width:640px){.fo-cover{min-height:88px;padding:14px 16px;gap:12px}.fo-cover-ic{width:48px;height:48px;border-radius:15px}.fo-cover-ic .i{width:27px;height:27px}.fo-cover-tx b{font-size:20px}.fo-cover-mascot{height:72px;inset-inline-end:8px;opacity:.9}}
+@media(max-width:640px){.fo-cover{min-height:88px;padding:14px 16px;padding-inline-end:76px;gap:12px}.fo-cover::after{z-index:0;pointer-events:none}.fo-cover-ic{width:48px;height:48px;border-radius:15px;position:relative;z-index:2}.fo-cover-ic .i{width:27px;height:27px}.fo-cover-tx{position:relative;z-index:2;min-width:0}.fo-cover-tx b{font-size:20px;overflow-wrap:anywhere}.fo-cover-mascot{height:64px;inset-inline-end:6px;opacity:.55;z-index:0}}
+@media(max-width:400px){.fo-cover{padding-inline-end:58px}.fo-cover-mascot{height:52px;opacity:.45}.fo-cover-tx b{font-size:18px}}
 
 /* FO-GV-STEP9 grammar+vocab visuals */
 @keyframes gvUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1463,7 +1464,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.30-p90</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p91</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1715,6 +1716,12 @@ function renderContact(){
 try{ const _z = +localStorage.getItem('fo_zoom'); if(_z >= .9 && _z <= 1.3 && _z !== 1) document.body.style.zoom = String(_z); }catch(e){}
 const LIVE = { on:false, loading:false, err:'', rooms:null, sel:null, started:false };
 const LIVE_PROV = { zoho:['Zoho Meeting','#E42527'], bbb:['BigBlueButton','#0F70D7'] };
+/* روابط الغرف الثابتة (احتياطي فقط: رابط Supabase إن حُفظ يقدَّم عليها، وكلمة المرور من Supabase فقط) */
+const LIVE_DEF = { zoho:'https://meet.zoho.com/aorc-hto-ekn', bbb:'https://biggerbluebutton.com/rooms/K3zV5IotMCf27mwBGwzdm7J3JeEbOS7Rde8TPCcFXS2pMibbBG' };
+const LIVE_DESC = {
+  zoho:() => lT('الحصة العادية — اجتماع مباشر سريع بلا تسجيل.','Cours ordinaire — réunion en direct rapide, sans enregistrement.','Ordinary class — quick live meeting, no recording.'),
+  bbb:() => lT('الحصة المسجلة — تُسجَّل الحصة ليرجع لها الطلاب بعد ذلك.','Cours enregistré — la séance est enregistrée pour les élèves.','Recorded class — the session is recorded for students to revisit.')
+};
 function liveDot(){}
 function liveWatch(){} function liveTrack(){} function liveLeave(){}
 async function liveLoad(){
@@ -1726,11 +1733,11 @@ async function liveLoad(){
 function liveCopyTxt(t){ try{ navigator.clipboard.writeText(t).then(() => toast(lT('تم النسخ', 'Copié', 'Copied'), 'ok'), () => prompt('', t)); }catch(e){ try{ prompt('', t); }catch(_){} } }
 function renderLive(v){
   v.dir = ''; if(!LIVE.rooms) liveLoad();
-  const T = !!state.teacher, rm = p => (LIVE.rooms || []).find(x => x.provider === p);
+  const T = !!state.teacher, rm = p => { const r = (LIVE.rooms || []).find(x => x.provider === p); return (r && r.url) ? r : { provider:p, url:LIVE_DEF[p], passcode:(r && r.passcode) || '' }; };
   const card = p => {
     const r = rm(p), nm = LIVE_PROV[p][0], col = LIVE_PROV[p][1], ok = r && r.url;
-    return `<div class="card" style="padding:16px;margin-top:12px;border-inline-start:5px solid ${col}"><h3 style="margin:0 0 8px" dir="ltr">${nm}</h3>
-    ${ok ? `<div class="actions"><a class="btn lg" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${I('live','s')} ${lT('ادخل الحصة','Entrer dans le cours','Join the class')}</a><button class="btn sec" data-a="liveCopyU" data-id="${p}">${lT('نسخ الرابط','Copier le lien','Copy link')}</button></div>
+    return `<div class="card" style="padding:16px;margin-top:12px;border-inline-start:5px solid ${col}"><h3 style="margin:0 0 4px" dir="ltr">${nm}</h3><p class="note" style="margin:0 0 10px">${LIVE_DESC[p]()}</p>
+    ${ok ? `<div class="actions"><a class="btn lg" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${I('live','s')} ${T ? lT('ابدأ الحصة','Démarrer le cours','Start the class') : lT('ادخل الحصة','Entrer dans le cours','Join the class')}</a><button class="btn sec" data-a="liveCopyU" data-id="${p}">${lT('نسخ الرابط','Copier le lien','Copy link')}</button>${T ? `<a class="btn sec" href="https://wa.me/?text=${encodeURIComponent(lT('رابط الحصة المباشرة','Lien du cours en direct','Live class link') + ' (' + nm + '): ' + r.url)}" target="_blank" rel="noopener noreferrer">${lT('إرسال للطلاب واتساب','Envoyer aux élèves sur WhatsApp','Send to students on WhatsApp')}</a>` : ''}</div>
       ${r.passcode ? `<p class="note" style="margin:10px 0 0">${lT('كلمة المرور','Mot de passe','Passcode')}: <b dir="ltr" style="user-select:all">${esc(r.passcode)}</b> <button class="btn sec" data-a="liveCopyP" data-id="${p}">${lT('نسخ','Copier','Copy')}</button></p>` : ''}`
       : `<p class="note">${lT('لم يحدد المعلم رابط هذه الغرفة بعد.','Le professeur n’a pas encore défini le lien de cette salle.','The teacher has not set this room link yet.')}</p>`}
     ${T ? `<details style="margin-top:12px"><summary><b>${lT('تعديل الرابط','Modifier le lien','Edit link')}</b></summary>
@@ -1745,7 +1752,7 @@ function renderLive(v){
    <p class="note" style="margin-top:12px">${lT('لا تشارك الرابط وكلمة المرور مع أحد خارج الطلاب.','Ne partage pas le lien ni le mot de passe en dehors des élèves.','Do not share the link or passcode outside the class.')}</p>`;
 }
 const LIVEH = {
-  liveCopyU:id => { const r = (LIVE.rooms || []).find(x => x.provider === id); if(r) liveCopyTxt(r.url); },
+  liveCopyU:id => { const r = (LIVE.rooms || []).find(x => x.provider === id); liveCopyTxt((r && r.url) || LIVE_DEF[id] || ''); },
   liveCopyP:id => { const r = (LIVE.rooms || []).find(x => x.provider === id); if(r && r.passcode) liveCopyTxt(r.passcode); },
   liveSave:async id => {
     const raw = ($('#lr_url_' + id) || {}).value || '', url = raw.trim(), pw = (($('#lr_pw_' + id) || {}).value || '').trim();
@@ -1849,6 +1856,20 @@ function filterBar(addBtn, withCat){
   </div>
   ${state.teacher && classes.length ? clsChips('عام فقط') : ''}
   ${withCat ? `<div class="chips" style="margin:-6px 0 18px"><button class="chip ${state.cat==='all'?'on':''}" data-a="cat" data-id="all">كل التصنيفات</button>${LINK_CATS.map(c=>`<button class="chip ${state.cat===c?'on':''}" data-a="cat" data-id="${esc(c)}">${c}</button>`).join('')}</div>` : ''}`;
+}
+/* عدّادات الرئيسية من نفس مصادر الأقسام نفسها (بلا أرقام ثابتة):
+   الدروس=ملفات items، الفيديوهات=mediaList(false) كما في قسم الفيديوهات،
+   الاختبارات=quizzes، الروابط=links — وتُصفَّر الفلاتر عند فتح القسم فتطابق عنوانه. */
+function sectionCounts(){ return { files:items.filter(i => i.kind === 'file').length, videos:mediaList(false).length, quizzes:quizzes.length, links:links.length }; }
+function homeCountersHtml(){
+  const c = sectionCounts();
+  const tiles = [
+    ['files','book','c-blue',c.files,lT('ملف ودرس','cours et fichiers','lessons and files')],
+    ['videos','video','c-purple',c.videos,lT('فيديو','vidéos','videos')],
+    ['quizzes','quiz','c-green',c.quizzes,lT('اختبار','quiz','quizzes')],
+    ['links','link','c-teal',c.links,lT('رابط مفيد','liens utiles','useful links')]
+  ];
+  return `<div class="tiles">${tiles.map(([tab,ic,col,n,l])=>`<button class="tile" data-a="tab" data-id="${tab}"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${l}</span></div></button>`).join('')}</div>`;
 }
 const match = it => (state.cls==='all' || (state.cls==='none' ? !it.class_id : clsSame(it.class_id, state.cls))) && (state.level==='all' || it.level===state.level || it.level==='all') &&
   (!state.q || ((it.title||'')+' '+(it.description||'')).toLowerCase().includes(state.q.toLowerCase()));
@@ -2039,11 +2060,6 @@ function render0(){
   if(isVisitor() && ['files','quizzes'].includes(state.tab)){ v.innerHTML = err + visitorGate(state.tab); return; }
   if(state.tab==='home'){
     const up = upcoming();
-    const tiles = [
-      ['files','book','c-blue',files.length,'ملف ودرس'], ['videos','video','c-purple',vids.length,'فيديو'],
-      ['quizzes','quiz','c-green',quizzes.length,'اختبار'],
-      ['links','link','c-teal',links.length,'رابط مفيد']
-    ];
     const latest = items.slice(0,3);
     const stu = state.me && state.me.student, nxt = up[0];
     const heroH1 = stu ? `<h1>مرحباً ${esc(String(stu.full_name).split(' ')[0])}، <em>واصل رحلتك</em></h1>` : `<h1>تعلّم الفرنسية <em>خطوة بخطوة</em></h1>`;
@@ -2063,7 +2079,7 @@ function render0(){
       </div>
       <div class="words"><span>Bonjour</span><span>Merci</span><span>Salut</span><span>À bientôt</span><span>S'il vous plaît</span></div>
     </section>
-    <div class="tiles">${tiles.map(([tab,ic,col,n,l])=>`<button class="tile" data-a="tab" data-id="${tab}"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${l}</span></div></button>`).join('')}</div>
+    ${homeCountersHtml()}
 
     <h2 class="st"><span>${I('calendar')} المواعيد القادمة</span></h2>
     ${up.length ? `<div class="up">${up.map(u=>`<div class="upi"><div class="ib ${u.t==='quiz'?'c-green':'c-orange'}">${I(u.t==='quiz'?'quiz':'assign')}</div><div class="t"><b dir="auto">${esc(u.title)}</b><small>${u.t==='quiz'?'يغلق الاختبار':'آخر موعد للتسليم'}: ${fmtDT(u.at)}</small></div><div class="left">${timeLeft(u.at)}</div></div>`).join('')}</div>`
@@ -5354,8 +5370,8 @@ function gHistAdd(){
 }
 function gHistHtml(){
   let h = []; try{ h = JSON.parse(localStorage.getItem('fo_ghist') || '[]'); }catch(e){}
-  if(!h.length) return '';
-  const rows = h.slice(0, 5).map(x => { const d = GAME_DATA[x.g]; return `<li><span dir="auto">${esc(d ? d.title : x.g)} · ${esc(String(x.lv || ''))}</span><b dir="ltr">${x.ok}/${x.n} · ⭐ ${x.pts}</b></li>`; }).join('');
+  if(!h.filter(x => state.teacher || x.g !== 'bonjour').length) return '';
+  const rows = h.filter(x => state.teacher || x.g !== 'bonjour').slice(0, 5).map(x => { const d = GAME_DATA[x.g]; return `<li><span dir="auto">${esc(d ? d.title : x.g)} · ${esc(String(x.lv || ''))}</span><b dir="ltr">${x.ok}/${x.n} · ⭐ ${x.pts}</b></li>`; }).join('');
   return `<div class="ghist"><p class="gsub">${lT('آخر نتائجك على هذا الجهاز','Tes derniers résultats sur cet appareil','Your latest results on this device')}</p><ul style="list-style:none;margin:0;padding:0">${rows}</ul></div>`;
 }
 function gSnapshot(){
@@ -13080,7 +13096,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.30-p90';
+const APP_VER = 'v2026.12.31-p91';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -14674,7 +14690,7 @@ function bookingPage(){
   return `<h2 class="st"><span>${I('user')} ${lT('احجز درساً خصوصياً','Réserver un cours particulier','Book a private lesson')}</span></h2>
    <div class="card bkhead"><span class="ctav bkav">A<img src="teacher.jpg" alt="" loading="lazy" onerror="this.remove()" decoding="async"></span><div><h3>Monsieur Ahmed Sallam</h3>
    <p class="note" style="margin:4px 0 0">${lT('حصص فرنسية فردية أونلاين على قدر مستواك وهدفك.','Cours de français particuliers en ligne, adaptés à ton niveau et à ton objectif.','One-to-one online French lessons tailored to your level and goal.')}</p></div></div>
-   <div class="card" style="padding:16px;margin:0 0 12px"><b>${lT('السعر','Tarif','Price')}</b><p class="note" style="margin:6px 0 0">${lT('يختلف حسب بلدك ومستواك وعدد الحصص. اسألني على واتساب وأرد عليك بالتفاصيل.','Le tarif dépend de ton pays, de ton niveau et du nombre de cours. Écris-moi sur WhatsApp pour les détails.','The price depends on your country, level and number of lessons. Message me on WhatsApp for details.')}</p></div>
+   <div class="card" style="padding:16px;margin:0 0 12px"><b>${lT('الحجز والاتفاق','Réservation et accord','Booking and agreement')}</b><p class="note" style="margin:6px 0 0">${lT('الحجز والاتفاق على كل التفاصيل عبر واتساب فقط. راسلني وأرد عليك.','La réservation et tous les détails se font uniquement sur WhatsApp. Écris-moi et je te répondrai.','Booking and all details are agreed on WhatsApp only. Message me and I will reply.')}</p></div>
    <div class="card" style="padding:16px;margin:0 0 12px"><h4 class="lsh4" style="margin-top:0">${lT('ماذا ستحصل عليه','Ce que tu obtiens','What you get')}</h4>
     <ul class="lvul"><li>${lT('مدة الحصة: ساعة، فردية وأونلاين.','Durée : 1 heure, individuelle et en ligne.','Duration: 1 hour, one-to-one and online.')}</li><li>${lT('خطة تناسب مستواك وهدفك.','Un programme adapté à ton niveau et à ton objectif.','A plan matched to your level and goal.')}</li><li>${lT('تصحيح نطقك وأخطائك أثناء الحصة.','Correction de ta prononciation et de tes erreurs pendant le cours.','Correction of your pronunciation and mistakes during the lesson.')}</li></ul></div>
    <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${wa}" target="_blank" rel="noopener noreferrer">${I('send','s')} ${lT('احجز عبر واتساب','Réserver sur WhatsApp','Book on WhatsApp')}</a><a class="btn sec" href="https://www.apprentus.com/en/in/ahmedsallam" target="_blank" rel="noopener noreferrer">${I('ext','s')} Apprentus</a></div>`;
@@ -14842,7 +14858,7 @@ function landingHtml(){
   return `<section class="landw islot ov">${imgT('landing-welcome', lT('طالب يتعلم الفرنسية في مقهى باريسي','Un étudiant apprend le français dans un café parisien','A student learning French in a Parisian café'))}
     <div class="in2"><span class="eyebrow" style="color:#e6c36a">${greet()}</span><h1>${lT('تعلّم الفرنسية','Apprends le français','Learn French')} <em>${lT('خطوة بخطوة','pas à pas','step by step')}</em></h1><p>${lT('دروس وبودكاست وألعاب وامتحانات ثالثة ثانوي، كل ما تحتاجه في مكان واحد.','Cours, podcast, jeux et examens, tout au même endroit.','Lessons, podcast, games and exams, all in one place.')}</p>
     <div class="cta"><button class="cbtn primary" data-a="tab" data-id="placement">${I('chart','s')} ${lT('حدّد مستواك','Trouve ton niveau','Find your level')}</button></div><div class="cta2"><button data-a="signup">${lT('أنشئ حسابك مجاناً','Crée ton compte gratuitement','Create your free account')}</button><button data-a="tab" data-id="files">${lT('تصفّح الدروس','Voir les cours','Browse lessons')}</button></div></div></section>
-  ${guidePathsHtml()}${qodHtml()}${startHtml()}${podHome()}
+  ${homeCountersHtml()}${guidePathsHtml()}${qodHtml()}${startHtml()}${podHome()}
   <h2 class="st"><span>${I('sparkle')} ${lT('ماذا ستجد في المنصة','Ce que tu trouveras','What you will find')}</span></h2>
   <div class="featg">${feat.map(f => `<div class="featc">${imgSlot(f[0], f[1])}<div class="bd"><b>${f[1]}</b><span class="d">${f[2]}</span></div></div>`).join('')}</div>
   <h2 class="st"><span>${I('lock')} ${lT('معاينة من الداخل','Aperçu de l\'intérieur','A peek inside')}</span></h2>
@@ -15350,10 +15366,11 @@ const H = {
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
     else if(state.me && state.me.student) m.push(['mine','list','نتائجي']);
+    if(state.teacher || (state.me && state.me.student)) m.push(['live','live','الحصة المباشرة']);
     openModal(`<h3>المزيد</h3><div class="moregrid">${m.map(([k,ic,l])=>`<button data-a="moreGo" data-id="${k}">${I(ic)}<span>${l}</span></button>`).join('')}</div>`);
   },
-  moreGo:id=>{ closeModal(); if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; hashPush(id); render(); window.scrollTo(0,0); },
-  tab:(id,_el,_fromRoute)=>{ if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
+  moreGo:id=>{ closeModal(); if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; hashPush(id); render(); window.scrollTo(0,0); },
+  tab:(id,_el,_fromRoute)=>{ if(id==='vocab'){ V.level='A1'; V.view='menu'; V.q=''; } if(id==='grammar'){ GRS.level='A1'; GRS.view='menu'; } LJ.ret = false; state.tab=id; state.level='all'; state.cat='all'; state.cls='all'; state.q=''; state.qk='all'; if(!_fromRoute) hashPush(id); render(); window.scrollTo(0,0); },
   clsf:id=>{ state.cls=id; render(); },
   level:id=>{ state.level=id; render(); },
   cat:id=>{ state.cat=id; render(); },
