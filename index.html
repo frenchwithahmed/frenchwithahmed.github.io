@@ -1408,9 +1408,16 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 .loop2 .ldone{color:#17623a;font-weight:800;font-size:14px}
 @media (max-width:820px){.loopsteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.loopstep,.loop2 .lbar i{transition:none}.loopstep:hover{transform:none}}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;z-index:9999;background:#0B1F3A;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{top:8px;outline:3px solid #E8D5A6}
+.flk{background:transparent;border:0;color:inherit;text-decoration:underline;font:inherit;min-height:36px;padding:6px 8px;cursor:pointer}
+#cnb{position:fixed;inset-inline:10px;bottom:84px;z-index:110;background:#0B1F3A;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.3)}#cnb span{flex:1 1 200px}#cnb button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E8D5A6;background:transparent;color:#E8D5A6;font-weight:700}#cnb button.ok{background:#E8D5A6;color:#0B1F3A}
+@media(min-width:900px){#cnb{bottom:16px;max-width:620px;margin-inline:auto}}
+.seo-intro a{display:inline-block;padding:11px 6px;min-height:40px}
+#view button[data-a=signup],#view button[data-a=login],#view .hero button[data-a=tab],#view .landw button[data-a=tab]{min-height:40px}
 </style>
 </head>
 <body>
+<a class="skip" href="#view">تخطَّ إلى المحتوى · Aller au contenu · Skip to content</a>
 <!-- مكتبة الأيقونات -->
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
@@ -1465,7 +1472,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <span id="fvn">v2026.12.31-p97</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <button type="button" data-a="lg" data-id="privacy" class="flk">Privacy · Confidentialité · الخصوصية</button> · <button type="button" data-a="lg" data-id="terms" class="flk">Terms · Conditions · الشروط</button> · <span id="fvn">v2026.12.31-p98</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -2135,6 +2142,7 @@ function render0(){
       ${loopHtml('quiz')}${state.teacher ? '' : qaSummary()}${filterBar(`<button class="add" data-a="addQuiz">${I('plus','s')} إنشاء اختبار</button>`)}${qBar}
       ${qk==='dictee' ? `<div class="grid" style="margin-bottom:14px">${dicCard()}</div>` : ''}${list.length?quizGrouped(list):emptyBox('quiz','c-green','لا توجد اختبارات مطابقة','', addHint('إنشاء اختبار','addQuiz'))}`;
   }
+  if(state.tab==='legal'){ v.innerHTML = legalPage(); return; }
   if(state.tab==='contact'){ v.innerHTML = renderContact(); return; }
   if(state.tab==='links'){
     const list = links.filter(match).filter(l => state.cat==='all' || l.cat===state.cat);
@@ -13819,7 +13827,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.31-p97';
+const APP_VER = 'v2026.12.31-p98';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -15082,10 +15090,10 @@ Object.assign(DLFH, {
 
 
 /* ===== p75: روابط الأقسام (#/قسم) + عنوان ووصف لكل قسم ===== */
-const ROUTES = { home:'home', placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', books:'books', quizzes:'quizzes', reels:'reels', live:'live', mine:'my-results', results:'results', track:'tracking', people:'classes', writings:'writings', plres:'placement-results', aiadmin:'ai-admin' };
+const ROUTES = { home:'home', placement:'placement', delf:'delf', videos:'videos', podcast:'podcast', links:'links', games:'games', vocab:'vocabulary', grammar:'grammar', booking:'booking', contact:'contact', files:'lessons', books:'books', quizzes:'quizzes', reels:'reels', live:'live', mine:'my-results', results:'results', track:'tracking', people:'classes', writings:'writings', plres:'placement-results', aiadmin:'ai-admin', legal:'legal' };
 const SEO_T = {
   placement:[['حدّد مستواك في الفرنسية','Testez votre niveau de français','Find your French level'],['اختبار مستوى مجاني بأسئلة قواعد ومفردات وقراءة واستماع، يعطيك تقديراً تقريبياً لمستواك وخطة بداية.','Test de niveau gratuit : grammaire, vocabulaire, lecture et écoute, avec une estimation approximative et un plan de départ.','Free placement test with grammar, vocabulary, reading and listening: an approximate level and a starting plan.']],
-  delf:[['DELF — تدريب على الامتحان','DELF — entraînement à l’examen','DELF — exam practice'],['دروس وتدريبات DELF أصلية: فهم شفهي ومكتوب وكتابة وتحدث مع امتحانات تجريبية في A1، وفهم شفهي ومكتوب في A2.','Leçons et exercices DELF originaux : A1 complet avec examens blancs, A2 en cours (compréhension orale et écrite).','Original DELF lessons and practice: full A1 with mock exams, A2 in progress (listening and reading).']],
+  delf:[['DELF — تدريب على الامتحان','DELF — entraînement à l’examen','DELF — exam practice'],['دروس وتدريبات DELF أصلية: فهم شفهي ومكتوب وكتابة وتحدث مع امتحانات تجريبية في A1 وA2.','Leçons et exercices DELF originaux : A1 et A2 complets avec examens blancs.','Original DELF lessons and practice: complete A1 and A2 with mock exams.']],
   videos:[['فيديوهات تعلم الفرنسية','Vidéos pour apprendre le français','French learning videos'],['فيديوهات شرح الفرنسية مع مسيو أحمد سلام.','Vidéos pédagogiques de Monsieur Ahmed Sallam.','Teaching videos by Monsieur Ahmed Sallam.']],
   podcast:[['بودكاست الفرنسية','Podcast de français','French podcast'],['حلقات بودكاست لتدريب الاستماع بالفرنسية مع مسيو أحمد سلام.','Épisodes de podcast pour s’entraîner à l’écoute avec Monsieur Ahmed Sallam.','Podcast episodes for French listening practice with Monsieur Ahmed Sallam.']],
   links:[['روابط مفيدة لتعلم الفرنسية','Liens utiles pour apprendre le français','Useful links for learning French'],['روابط مختارة من مسيو أحمد سلام لتعلم الفرنسية.','Liens sélectionnés par Monsieur Ahmed Sallam.','Links selected by Monsieur Ahmed Sallam.']],
@@ -15096,6 +15104,7 @@ const SEO_T = {
   files:[['دروس الفرنسية من A1 إلى C2','Cours de français de A1 à C2','French lessons A1 to C2'],['دروس فرنسية أونلاين مع مسيو أحمد سلام من A1 إلى C2: شرح بالعربي وتمارين وملخصات.','Cours de français en ligne de A1 à C2 avec Monsieur Ahmed Sallam.','Online French lessons A1 to C2 with Monsieur Ahmed Sallam.']],
   quizzes:[['اختبارات وامتحانات الفرنسية','Quiz et examens de français','French quizzes and exams'],['اختبارات وامتحانات فرنسية بتصحيح فوري مع مسيو أحمد سلام، منها امتحانات ثالثة ثانوي.','Quiz de français avec correction immédiate, avec Monsieur Ahmed Sallam.','French quizzes and exams with instant marking, with Monsieur Ahmed Sallam.']],
   reels:[['ريلز فرنسية قصيرة','Reels de français','Short French reels'],['فيديوهات قصيرة لتعلم الفرنسية.','Courtes vidéos pour apprendre le français.','Short videos for learning French.']],
+  legal:[['الخصوصية والشروط','Confidentialité et conditions','Privacy and terms'],['سياسة الخصوصية وشروط الاستخدام والكوكيز لمنصة French Online.','Politique de confidentialité, conditions d’utilisation et cookies de French Online.','Privacy policy, terms of use and cookies for French Online.']],
   contact:[['تواصل مع مسيو أحمد سلام','Contacter Monsieur Ahmed Sallam','Contact Monsieur Ahmed Sallam'],['طرق التواصل مع مسيو أحمد سلام.','Moyens de contacter Monsieur Ahmed Sallam.','Ways to contact Monsieur Ahmed Sallam.']]
 };
 const SEO_HOME = { t:document.title, d:(document.querySelector('meta[name="description"]')||{}).content||'' };
@@ -16109,6 +16118,75 @@ function loggedTop(){
   return `<section class="wkw">${gradeQueue()}${qodHtml()}<div class="wkrow">${st}<span class="cap" style="margin:0 4px">${lT('جديد هذا الأسبوع','Nouveau cette semaine','New this week')}:</span>${nwh}</div></section>`;
 }
 
+/* ===== p98: الخصوصية والشروط والكوكيز ===== */
+const LG = { sec:'privacy' };
+const LGT = {
+ privacy:{ t:'سياسة الخصوصية|Politique de confidentialité|Privacy Policy', s:[
+  ['ما البيانات التي نجمعها؟|Quelles données collectons-nous ?|What data do we collect?', [
+   'عند إنشاء حساب: الاسم والبريد الإلكتروني (أو اسم دخول يُنشئه المعلم) وكلمة المرور. كلمة المرور تُحفظ مشفّرة لدى مزوّد الدخول، ولا نراها نحن.|À la création du compte : nom, e-mail (ou identifiant créé par l’enseignant) et mot de passe. Le mot de passe est stocké chiffré chez le prestataire d’authentification ; nous ne le voyons pas.|When you create an account: your name, email (or a login created by your teacher) and password. The password is stored encrypted by the sign-in provider; we cannot see it.',
+   'أثناء التعلم: نتائج الاختبارات والألعاب، والتقدم في الدروس، وبطاقات المراجعة، ونتائج اختبار المستوى، والنصوص التي تكتبها في تمارين الكتابة، والفصل الذي تنتمي إليه.|Pendant l’apprentissage : résultats des quiz et jeux, progression, cartes de révision, résultat du test de niveau, textes écrits dans les exercices et classe d’appartenance.|While learning: quiz and game results, lesson progress, review cards, placement-test results, texts you write in writing exercises, and your class.',
+   'لا نطلب رقم هاتفك ولا عنوانك ولا بيانات الدفع. الحجز يتم عبر واتساب خارج الموقع.|Nous ne demandons ni téléphone, ni adresse, ni données de paiement. La réservation se fait via WhatsApp, hors du site.|We do not ask for your phone number, address or payment details. Booking happens through WhatsApp, outside the site.' ]],
+  ['كيف نستخدمها؟|Comment les utilisons-nous ?|How do we use it?', [
+   'لتشغيل حسابك وحفظ تقدمك، ولكي يتابع المعلم أداء طلابه ويصحّح كتاباتهم. لا نبيع بياناتك ولا نستخدمها للإعلانات.|Pour faire fonctionner votre compte, sauvegarder votre progression et permettre à l’enseignant de suivre et corriger ses élèves. Nous ne vendons pas vos données et ne les utilisons pas pour la publicité.|To run your account, save your progress, and let the teacher follow and correct his students. We do not sell your data or use it for advertising.',
+   'الدرجة الرسمية يعتمدها المعلم فقط. تقييم الذكاء الاصطناعي إرشاد للتعلم وليس درجة رسمية.|La note officielle est validée uniquement par l’enseignant. L’évaluation par l’IA est une aide à l’apprentissage, pas une note officielle.|Only the teacher approves official marks. AI feedback is learning guidance, not an official mark.' ]],
+  ['الذكاء الاصطناعي|Intelligence artificielle|Artificial intelligence', [
+   'عند طلب شرح خطأ أو فحص نص كتابي، يُرسل نص السؤال أو المقال فقط إلى خدمة ذكاء اصطناعي عبر خادمنا. لا يُرسل اسمك ولا بريدك ولا رقم حسابك.|Lorsque vous demandez l’explication d’une erreur ou la vérification d’un texte, seul le texte de la question ou de l’essai est envoyé à un service d’IA via notre serveur. Votre nom, e-mail et identifiant ne sont pas envoyés.|When you ask for an explanation of a mistake or a check of your writing, only the question or essay text is sent to an AI service through our server. Your name, email and account ID are not sent.',
+   'لا تكتب بيانات شخصية (عنوان، هاتف، أرقام) داخل نص التمرين.|N’écrivez pas de données personnelles (adresse, téléphone, numéros) dans vos textes d’exercice.|Do not write personal details (address, phone, numbers) in exercise texts.' ]],
+  ['الصوت والميكروفون|Voix et microphone|Voice and microphone', [
+   'التحقق من النطق يستخدم خاصية التعرف على الكلام في متصفحك، وقد يعالج المتصفح الصوت لدى مزوّده وفق سياسته. موقعنا لا يرفع تسجيلاتك الصوتية إلى خوادمنا. تسجيلات التدريب الذاتي تبقى على جهازك فقط.|La vérification de la prononciation utilise la reconnaissance vocale de votre navigateur ; celui-ci peut traiter l’audio chez son fournisseur selon sa politique. Notre site n’envoie pas vos enregistrements à nos serveurs. Les enregistrements d’entraînement restent sur votre appareil.|Pronunciation checking uses your browser’s speech recognition; the browser may process audio with its provider under its own policy. Our site does not upload your recordings to our servers. Practice recordings stay on your device only.' ]],
+  ['خدمات خارجية|Services externes|Third-party services', [
+   'نعتمد على: Supabase (قاعدة البيانات وتسجيل الدخول)، وjsDelivr (مكتبة برمجية)، وGoogle Fonts (الخطوط؛ يرى مزوّد الخطوط عنوان IP). الروابط إلى YouTube وTikTok وFacebook وTelegram وWhatsApp وZoho وBigBlueButton تفتح مواقع لها سياساتها الخاصة.|Nous utilisons : Supabase (base de données et connexion), jsDelivr (bibliothèque) et Google Fonts (polices ; le fournisseur voit l’adresse IP). Les liens vers YouTube, TikTok, Facebook, Telegram, WhatsApp, Zoho et BigBlueButton ouvrent des sites avec leurs propres politiques.|We rely on: Supabase (database and sign-in), jsDelivr (a code library) and Google Fonts (fonts; the provider sees your IP address). Links to YouTube, TikTok, Facebook, Telegram, WhatsApp, Zoho and BigBlueButton open sites with their own policies.' ]],
+  ['القاصرون|Mineurs|Minors', [
+   'قد يكون بين الطلاب من هم دون 18 سنة. نوصي بأن يستخدم القاصر المنصة بعلم ولي أمره. يمكن لولي الأمر طلب الاطلاع على بيانات ابنه أو تصحيحها أو حذفها.|Certains élèves ont moins de 18 ans. Nous recommandons qu’un mineur utilise la plateforme avec l’accord de ses parents. Un parent peut demander l’accès, la correction ou la suppression des données de son enfant.|Some students are under 18. We recommend that minors use the platform with a parent’s knowledge. A parent may ask to see, correct or delete their child’s data.' ]],
+  ['حقوقك والتواصل|Vos droits et contact|Your rights and contact', [
+   'يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذف حسابك في أي وقت عبر صفحة التواصل. نحتفظ ببياناتك ما دام حسابك قائماً، وتُحذف عند طلبك.|Vous pouvez demander l’accès, la correction ou la suppression de votre compte à tout moment via la page Contact. Nous conservons vos données tant que votre compte existe ; elles sont supprimées sur demande.|You can ask to access, correct or delete your data at any time through the Contact page. We keep your data while your account exists, and delete it on request.' ]]
+ ]},
+ terms:{ t:'شروط الاستخدام|Conditions d’utilisation|Terms of Use', s:[
+  ['الغرض من المنصة|Objet de la plateforme|Purpose', [
+   'French Online منصة تعليمية لتعلّم الفرنسية يديرها مسيو أحمد سلام. باستخدامك لها فأنت توافق على هذه الشروط.|French Online est une plateforme d’apprentissage du français gérée par Monsieur Ahmed Sallam. En l’utilisant, vous acceptez ces conditions.|French Online is a French-learning platform run by Monsieur Ahmed Sallam. By using it you accept these terms.' ]],
+  ['حقوق المحتوى|Droits sur le contenu|Content rights', [
+   'الدروس والتمارين والأسئلة من تأليف المنصة، ولا يجوز نسخها أو إعادة نشرها أو بيعها دون إذن كتابي. مواد DELF عندنا تدريب أصلي على صيغة الامتحان وليست أسئلة رسمية، والمنصة غير تابعة لجهة DELF الرسمية.|Les leçons, exercices et questions sont créés pour la plateforme ; il est interdit de les copier, republier ou vendre sans autorisation écrite. Nos contenus DELF sont un entraînement original au format de l’examen, pas des sujets officiels ; la plateforme n’est pas affiliée à l’organisme officiel du DELF.|Lessons, exercises and questions are written for the platform; copying, republishing or selling them without written permission is not allowed. Our DELF material is original practice in the exam format, not official papers, and the platform is not affiliated with the official DELF body.' ]],
+  ['حسابك|Votre compte|Your account', [
+   'حافظ على سرية كلمة المرور، ولا تشارك حسابك مع غيرك. يجوز إيقاف الحسابات التي تسيء استخدام المنصة أو تحاول اختراقها أو تعطيلها.|Gardez votre mot de passe secret et ne partagez pas votre compte. Les comptes qui abusent de la plateforme ou tentent de la perturber peuvent être suspendus.|Keep your password secret and do not share your account. Accounts that abuse or try to disrupt the platform may be suspended.' ]],
+  ['حدود المسؤولية|Limites de responsabilité|Limits', [
+   'نبذل جهدنا في دقة المحتوى، لكننا لا نضمن نتيجة معينة في أي امتحان. شرح الذكاء الاصطناعي قد يخطئ، فراجع المعلم عند الشك. قد تتوقف المنصة مؤقتاً للصيانة.|Nous soignons l’exactitude du contenu mais ne garantissons aucun résultat à un examen. L’IA peut se tromper : demandez à l’enseignant en cas de doute. La plateforme peut être interrompue pour maintenance.|We take care over accuracy but do not guarantee any exam result. AI explanations can be wrong, so check with the teacher if unsure. The platform may be paused for maintenance.' ]],
+  ['الحجز والتغييرات|Réservation et modifications|Booking and changes', [
+   'الحجز يتم عبر واتساب مباشرة مع المعلم، ولا تُعرض أسعار على الموقع. قد نحدّث هذه الشروط، وتاريخ آخر تحديث مذكور أدناه.|La réservation se fait directement avec l’enseignant sur WhatsApp ; aucun prix n’est affiché sur le site. Nous pouvons mettre à jour ces conditions ; la date de mise à jour figure ci-dessous.|Booking is done directly with the teacher on WhatsApp; no prices are shown on the site. We may update these terms; the last update date is shown below.' ]]
+ ]},
+ cookies:{ t:'الكوكيز والتخزين المحلي|Cookies et stockage local|Cookies and local storage', s:[
+  ['لا كوكيز تتبّع|Aucun cookie de suivi|No tracking cookies', [
+   'لا نستخدم كوكيز إعلانية ولا أدوات تحليل أو تتبّع.|Nous n’utilisons ni cookies publicitaires ni outils d’analyse ou de suivi.|We use no advertising cookies and no analytics or tracking tools.' ]],
+  ['ما الذي يُحفظ على جهازك؟|Que stockons-nous sur votre appareil ?|What is stored on your device?', [
+   'نحفظ محلياً في متصفحك: اللغة، وحجم الخط، وآخر قسم فتحته، وتقدمك في بعض التمارين مثل DELF، وجلسة الدخول، وتسجيلات التدريب الصوتي إن سجّلتها. هذا ضروري لعمل الموقع ولا يُرسل لأي جهة إعلانية.|Nous enregistrons dans votre navigateur : la langue, la taille du texte, la dernière section ouverte, votre progression dans certains exercices (DELF par exemple), la session de connexion et vos enregistrements d’entraînement si vous en faites. C’est nécessaire au fonctionnement du site et n’est transmis à aucun annonceur.|We store in your browser: language, text size, the last section you opened, your progress in some exercises (such as DELF), your sign-in session and your practice recordings if you make any. This is needed for the site to work and is not shared with advertisers.' ],
+  ],
+  ['كيف تحذفه؟|Comment le supprimer ?|How to delete it?', [
+   'امسح بيانات الموقع من إعدادات المتصفح. تنبيه: سيُفقد التقدم المحفوظ على الجهاز فقط.|Effacez les données du site dans les réglages du navigateur. Attention : la progression stockée uniquement sur l’appareil sera perdue.|Clear site data in your browser settings. Note: progress stored only on the device will be lost.' ]]
+ ]}
+};
+const LG_DATE = '2026-12-31';
+function legalPage(){
+  const sec = LGT[LG.sec] ? LG.sec : 'privacy', d = LGT[sec];
+  const tabs = ['privacy', 'terms', 'cookies'].map(k => `<button class="chip${k === sec ? ' on' : ''}" type="button" data-a="lg" data-id="${k}">${esc(lt3(LGT[k].t))}</button>`).join('');
+  return `<h2 class="st"><span>${esc(lt3(d.t))}</span></h2><div class="chips" role="tablist" style="margin:0 0 14px;flex-wrap:wrap">${tabs}</div>
+   <div class="card" style="padding:18px"><p class="cap">${lT('آخر تحديث', 'Dernière mise à jour', 'Last updated')}: <span dir="ltr">${LG_DATE}</span></p>
+   ${d.s.map(x => `<h3 style="margin:16px 0 6px">${esc(lt3(x[0]))}</h3>${x[1].map(p => `<p style="line-height:1.9;margin:0 0 8px">${esc(lt3(p))}</p>`).join('')}`).join('')}
+   <div class="acts" style="margin-top:16px"><button class="btn" type="button" data-a="tab" data-id="contact">${lT('تواصل معنا', 'Nous contacter', 'Contact us')}</button></div></div>`;
+}
+function cnBanner(){
+  try{ if(localStorage.getItem('fo_cn') === '1') return; }catch(e){}
+  if(document.getElementById('cnb')) return;
+  const b = document.createElement('div'); b.id = 'cnb'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Cookies');
+  b.innerHTML = `<span>${esc(lT('الموقع لا يستخدم كوكيز تتبّع أو إعلانات، ويحفظ تفضيلاتك وتقدمك على جهازك فقط.', 'Ce site n’utilise aucun cookie de suivi ou publicitaire ; vos préférences et votre progression restent sur votre appareil.', 'This site uses no tracking or advertising cookies; your preferences and progress stay on your device.'))}</span><button type="button" data-a="lg" data-id="cookies">${esc(lT('التفاصيل', 'Détails', 'Details'))}</button><button type="button" class="ok" data-a="cnOk">${esc(lT('حسناً', 'OK', 'OK'))}</button>`;
+  document.body.appendChild(b);
+}
+const LGH = {
+  lg:(id) => { LG.sec = LGT[id] ? id : 'privacy'; if(id === 'cookies' || id === 'privacy' || id === 'terms'){ try{ localStorage.setItem('fo_cn', '1'); }catch(e){} const c = document.getElementById('cnb'); if(c) c.remove(); } if(state.tab === 'legal'){ render(); window.scrollTo(0, 0); } else H.tab('legal'); },
+  cnOk:() => { try{ localStorage.setItem('fo_cn', '1'); }catch(e){} const c = document.getElementById('cnb'); if(c) c.remove(); }
+};
+setTimeout(() => { try{ cnBanner(); }catch(e){} }, 1200);
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.skip'); if(a){ e.preventDefault(); const v = document.getElementById('view'); if(v){ v.setAttribute('tabindex', '-1'); v.focus(); v.scrollIntoView(); } } });
+/* ===== /p98 ===== */
+
 const H = {
   toggleLock: async id => {
     const z = quizzes.find(x => x.id === id); if(!z) return;
@@ -16119,7 +16197,7 @@ const H = {
     toast(was ? lT('تم فتح الاختبار للطلاب','Quiz ouvert aux élèves','Quiz unlocked for students') : lT('تم قفل الاختبار','Quiz verrouillé','Quiz locked'), 'ok');
   },
   copyTxt:id => { const done = () => toast(lT('تم النسخ','Copié','Copied'),'ok'); try{ navigator.clipboard.writeText(id).then(done, () => toast(id,'ok')); }catch(e){ toast(id,'ok'); } },
-  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH, ...DLFH, ...TAH, ...LIVEH,
+  ...VWH, ...PODH, ...PTH, ...GH, ...LVH, ...PWAH, ...VH, ...GRH, ...RESH, ...DASHH, ...DASHH_UI, ...GSH, ...AIH, ...AIAH, ...QAH, ...BKH, ...AIDRH, ...AIESH, ...WRAIH, ...WSH, ...PLRH, ...DLFH, ...LGH, ...TAH, ...LIVEH,
   moreMenu:()=>{
     const m = TABS.filter(t => !BNAV_MAIN.includes(t[0]));   // الفيديوهات، الواجبات، الروابط، المفردات، القواعد
     if(state.teacher){ m.unshift(['books','book','الكتب']); m.push(['results','list','النتائج']); m.push(['track','chart','المتابعة']); m.push(['people','users','الصفوف والطلاب']); m.push(['writings','assign','كتابات الطلاب']); m.push(['plres','chart','نتائج المستوى']); m.push(['aiadmin','sparkle','المساعد الذكي']); }
