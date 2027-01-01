@@ -1472,7 +1472,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <button type="button" data-a="lg" data-id="privacy" class="flk">Privacy · Confidentialité · الخصوصية</button> · <button type="button" data-a="lg" data-id="terms" class="flk">Terms · Conditions · الشروط</button> · <span id="fvn">v2026.12.31-p99</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <button type="button" data-a="lg" data-id="privacy" class="flk">Privacy · Confidentialité · الخصوصية</button> · <button type="button" data-a="lg" data-id="terms" class="flk">Terms · Conditions · الشروط</button> · <span id="fvn">v2027.01.01-p100</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -13827,7 +13827,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2026.12.31-p99';
+const APP_VER = 'v2027.01.01-p100';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -16002,8 +16002,150 @@ PT_BANK.push(
   ["C1", "l", "الاستماع|L'écoute|Listening", "Il aurait été préférable que la décision soit prise après consultation des habitants, ce qui n'a pas été le cas.", "Que regrette le locuteur ?", ["Le manque de consultation des habitants", "La décision elle-même", "Le retard de la décision", "Le choix du lieu"]],
   ["C1", "l", "الاستماع|L'écoute|Listening", "Aussi brillant soit-il, ce chercheur peine à vulgariser ses travaux auprès du grand public.", "Quelle difficulté a ce chercheur ?", ["Expliquer ses travaux au grand public", "Trouver des financements", "Mener ses recherches", "Travailler en équipe"]]
 );
+/* ===== p100: توسيع بنك تحديد المستوى — A1–B2 من بنك DELF الأصلي وC2 (أسئلة C2 من تأليف المنصة وتحتاج مراجعة لغوية) ===== */
+PT_BANK.push(
+["A1",'g',"verbe être",null,"Je ___ professeur de français.",["suis", "est", "es"]],
+["A1",'g',"verbe avoir",null,"Nous ___ deux enfants.",["avons", "avez", "ont"]],
+["A1",'g',"articles définis",null,"___ école est près de ma maison.",["L'", "Le", "La"]],
+["A1",'g',"articles indéfinis",null,"J'ai ___ sœur et deux frères.",["une", "un", "des"]],
+["A1",'g',"genre des adjectifs",null,"La table est ___.",["grande", "grand", "grands"]],
+["A1",'g',"pluriel des noms",null,"Je lis deux ___ en français.",["livres", "livre", "livress"]],
+["A1",'g',"présent régulier en -er",null,"Tu ___ français avec tes amis.",["parles", "parle", "parlons"]],
+["A1",'g',"présent régulier en -ir",null,"Nous ___ le cours à midi.",["finissons", "finissez", "finissent"]],
+["A1",'v',"vocabulaire de la famille",null,"La mère de ma mère est ma ___.",["grand-mère", "tante", "sœur"]],
+["A1",'v',"vocabulaire de la nourriture",null,"J'ai soif, je bois de l'___.",["eau", "pain", "fromage"]],
+["A1",'v',"vocabulaire de la ville",null,"Pour prendre le train, je vais à la ___.",["gare", "pharmacie", "boulangerie"]],
+["A1",'v',"vocabulaire de la météo",null,"Il fait froid, je mets un ___.",["manteau", "maillot de bain", "short"]],
+["A1",'v',"vocabulaire des vêtements",null,"Pour courir, je mets des ___.",["chaussures de sport", "gants", "chapeaux"]],
+["A1",'r',PTT.rdS,"Ne pas fumer dans le restaurant.","Que signifie cette affiche ?",["Il est interdit de fumer ici.", "On peut fumer ici.", "On peut manger ici."]],
+["A1",'r',PTT.rdS,"Entrée libre pour les enfants de moins de six ans.","Que signifie cette affiche ?",["Les petits enfants ne paient pas.", "Les enfants ne peuvent pas entrer.", "L'entrée coûte six euros."]],
+["A1",'r',PTT.rdS,"Caisse fermée. Payez à la caisse numéro 2.","Que devez-vous faire ?",["Payer à une autre caisse.", "Attendre ici.", "Partir sans payer."]],
+["A1",'r',PTT.rdS,"Interdit aux chiens dans le parc.","Que signifie cette affiche ?",["Les chiens ne peuvent pas entrer.", "Les chiens peuvent jouer ici.", "Il y a des chiens dans le parc."]],
+["A1",'r',PTT.rdS,"La bibliothèque est ouverte le samedi de neuf heures à dix-sept heures. Elle est fermée le lundi.","Vrai ou faux ? On peut aller à la bibliothèque le samedi matin.",["Vrai", "Faux", "On ne sait pas"]],
+["A1",'r',PTT.rdS,"Cours de yoga : mardi et jeudi à dix-huit heures. Prix : dix euros par cours.","Vrai ou faux ? Le cours de yoga est le mercredi.",["Faux", "Vrai", "On ne sait pas"]],
+["A1",'r',PTT.rdS,"Chère Lina, je suis en vacances à la mer avec ma famille. Il fait beau et je nage tous les jours. Bises, Emma","Vrai ou faux ? Emma est à la montagne.",["Faux", "Vrai", "On ne sait pas"]],
+["A1",'r',PTT.rdS,"Appartement à louer : deux chambres, une cuisine, près du métro. Loyer : 700 euros par mois.","Vrai ou faux ? L'appartement a deux chambres.",["Vrai", "Faux", "On ne sait pas"]],
+["A1",'l',"الاستماع|L’écoute|Listening","Léa va au travail en vélo parce que son bureau est près de sa maison.","Vrai ou faux ? Léa va au travail en bus.",["Faux", "Vrai"]],
+["A1",'l',"الاستماع|L’écoute|Listening","Paul a deux frères et une petite sœur.","Vrai ou faux ? Paul a deux frères.",["Vrai", "Faux"]],
+["A1",'l',"الاستماع|L’écoute|Listening","La pharmacie est ouverte du lundi au samedi et fermée le dimanche.","Vrai ou faux ? La pharmacie est fermée le dimanche.",["Vrai", "Faux"]],
+["A1",'l',"الاستماع|L’écoute|Listening","Sara aime le thé, mais elle n'aime pas le café.","Vrai ou faux ? Sara aime le café.",["Faux", "Vrai"]],
+["A1",'l',"الاستماع|L’écoute|Listening","Le rendez-vous chez le médecin est jeudi à dix heures.","Vrai ou faux ? Le rendez-vous est jeudi.",["Vrai", "Faux"]],
+["A1",'l',"الاستماع|L’écoute|Listening","Ce livre coûte douze euros, mais aujourd'hui il est en solde à neuf euros.","Vrai ou faux ? Aujourd'hui, le livre coûte douze euros.",["Faux", "Vrai"]],
+["A2",'g',"passé composé (avoir)",null,"Hier, nous ___ un bon film.",["avons regardé", "regardons", "sommes regardé"]],
+["A2",'g',"passé composé (être)",null,"Elle ___ à Paris la semaine dernière.",["est allée", "a allé", "est aller"]],
+["A2",'g',"passé composé (être)",null,"Ils ___ très tôt ce matin.",["sont partis", "sont parti", "ont partis"]],
+["A2",'g',"passé composé (avoir)",null,"Tu ___ tes devoirs ?",["as fait", "a fait", "es fait"]],
+["A2",'g',"passé composé (accord)",null,"Les filles sont ___ à la maison.",["restées", "resté", "restés"]],
+["A2",'g',"passé composé (négation)",null,"Je n'ai ___ mangé ce matin.",["pas", "plus de", "jamais de"]],
+["A2",'g',"passé composé (verbes pronominaux)",null,"Ce matin, je me suis ___ à sept heures.",["levé", "lève", "lever"]],
+["A2",'g',"imparfait (formation)",null,"Quand j'étais enfant, je ___ au football tous les jours.",["jouais", "ai joué hier", "jouerai"]],
+["A2",'v',"vocabulaire voyage",null,"Pour prendre l'avion, il faut un ___.",["passeport", "cahier", "menu"]],
+["A2",'v',"vocabulaire santé",null,"J'ai mal à la tête, je vais prendre un ___.",["médicament", "billet", "manteau"]],
+["A2",'v',"vocabulaire travail",null,"Mon ___ commence à neuf heures et finit à dix-sept heures.",["horaire de travail", "loyer", "jardin"]],
+["A2",'v',"vocabulaire logement",null,"L'appartement a un grand salon et deux ___.",["chambres", "rues", "voitures"]],
+["A2",'v',"vocabulaire loisirs",null,"Le dimanche, nous faisons une ___ en forêt.",["promenade", "réunion", "facture"]],
+["A2",'r',PTT.rdS,"A. Cours de cuisine le samedi matin. B. Club de lecture le jeudi soir. C. Football le dimanche après-midi.","Sami veut apprendre à préparer des repas le week-end. Quelle activité choisit-il ?",["A", "B", "C"]],
+["A2",'r',PTT.rdS,"A. Appartement au centre-ville, deux chambres, 700 euros. B. Studio près de l'université, une pièce, 450 euros. C. Maison avec jardin, quatre chambres, 1 100 euros.","Léa, étudiante seule, cherche un petit logement pas cher près de l'université. Que choisit-elle ?",["B", "A", "C"]],
+["A2",'r',PTT.rdS,"A. Piscine ouverte tous les jours sauf le lundi. B. Gymnase ouvert le week-end seulement. C. Parc ouvert jour et nuit.","Nour veut nager le mardi. Où va-t-elle ?",["A", "B", "C"]],
+["A2",'r',PTT.rdS,"A. Cours de guitare pour enfants de 6 à 10 ans. B. Cours de piano pour adultes débutants. C. Chorale pour chanteurs expérimentés.","Monsieur Bernard, 40 ans, veut commencer le piano. Quel cours choisit-il ?",["B", "A", "C"]],
+["A2",'r',PTT.rdS,"La boulangerie Chez Paul ouvre à sept heures et ferme à dix-neuf heures. Le dimanche, elle ferme à treize heures.","Vrai ou faux ? Le dimanche, la boulangerie ferme à dix-neuf heures.",["Faux", "Vrai", "On ne sait pas"]],
+["A2",'r',PTT.rdS,"Chère Amina, merci pour ton invitation. Je ne pourrai pas venir samedi car je travaille. Mais je serai libre dimanche. Bises, Julie.","Vrai ou faux ? Julie accepte l'invitation pour samedi.",["Faux", "Vrai", "On ne sait pas"]],
+["A2",'r',PTT.rdS,"Le nouveau cinéma a cinq salles. Les billets coûtent 9 euros, et 6 euros pour les enfants de moins de douze ans.","Vrai ou faux ? Un enfant de dix ans paie 6 euros.",["Vrai", "Faux", "On ne sait pas"]],
+["A2",'r',PTT.rdS,"Hassan habite à Lyon depuis 2020. Avant, il habitait à Marseille avec ses parents.","Vrai ou faux ? Hassan habite à Marseille maintenant.",["Faux", "Vrai", "On ne sait pas"]],
+["A2",'l',"الاستماع|L’écoute|Listening","Le cours de natation commence mardi prochain à dix-sept heures. Ce mardi, la piscine est fermée pour des travaux.","Vrai ou faux ? Le cours de natation commence ce mardi.",["Faux, car la piscine est fermée ce mardi.", "Vrai, car le cours commence à dix-sept heures.", "Faux, car le professeur est malade."]],
+["A2",'l',"الاستماع|L’écoute|Listening","Fatima voulait une robe rouge, mais elle n'a pas trouvé sa taille. Elle a donc acheté la même robe en bleu.","Vrai ou faux ? Fatima a acheté une robe rouge.",["Faux, car elle a acheté une robe bleue.", "Vrai, car elle aime le rouge.", "Faux, car elle n'a rien acheté."]],
+["A2",'l',"الاستماع|L’écoute|Listening","Exceptionnellement, la bibliothèque sera ouverte dimanche matin, de dix heures à treize heures. L'après-midi, elle restera fermée.","Vrai ou faux ? La bibliothèque est ouverte dimanche après-midi.",["Faux, car elle est ouverte seulement le matin.", "Vrai, car elle ouvre à dix heures.", "Vrai, car elle ferme à treize heures."]],
+["A2",'l',"الاستماع|L’écoute|Listening","Omar va au travail à vélo quand il fait beau. Quand il pleut, il prend le bus. Aujourd'hui, il y a du soleil.","Vrai ou faux ? Aujourd'hui, Omar prend le bus.",["Faux, car il fait beau, il prend son vélo.", "Vrai, car il pleut aujourd'hui.", "Faux, car il reste à la maison."]],
+["A2",'l',"الاستماع|L’écoute|Listening","Le concert est gratuit pour les étudiants avec leur carte. Les autres personnes paient dix euros. Lina est étudiante et elle a sa carte.","Vrai ou faux ? Lina doit payer dix euros pour le concert.",["Faux, car le concert est gratuit pour les étudiants avec leur carte.", "Vrai, car tout le monde paie.", "Faux, car Lina ne va pas au concert."]],
+["A2",'l',"الاستماع|L’écoute|Listening","À l'hôtel du Lac, le petit déjeuner est inclus dans le prix de la chambre. Le parking coûte huit euros par jour.","Vrai ou faux ? Le parking de l'hôtel est gratuit.",["Faux, car le parking coûte huit euros par jour.", "Vrai, car le petit déjeuner est inclus.", "Vrai, car la chambre est gratuite."]],
+["A2",'l',"الاستماع|L’écoute|Listening","Pour la fête de samedi, Paul apportera les boissons, Marie préparera un gâteau au chocolat et Hugo achètera les fruits.","Qui préparera le gâteau ?",["Marie", "Paul", "Hugo"]],
+["A2",'l',"الاستماع|L’écoute|Listening","Attention, la réunion prévue mercredi à dix heures est déplacée. Elle aura lieu jeudi à quatorze heures dans la même salle.","Quand aura lieu la réunion ?",["Jeudi à quatorze heures", "Mercredi à dix heures", "Jeudi à dix heures"]],
+["B1",'g',"imparfait vs passé composé",null,"Quand j'étais enfant, je ___ tous les étés chez mes grands-parents.",["allais", "irai", "suis allé"]],
+["B1",'g',"imparfait vs passé composé",null,"Hier soir, nous ___ un film excellent au cinéma.",["avons regardé", "regarderons", "regardions"]],
+["B1",'g',"imparfait vs passé composé",null,"Il ___ quand je suis arrivé à la gare.",["pleuvait", "pleuvra", "a plu une fois"]],
+["B1",'g',"imparfait vs passé composé",null,"Soudain, le téléphone ___.",["a sonné", "sonnerait", "sonnait toujours"]],
+["B1",'g',"imparfait vs passé composé",null,"Autrefois, les gens ___ des lettres au lieu d'envoyer des messages.",["écrivaient", "écriront", "ont écrit hier"]],
+["B1",'g',"plus-que-parfait",null,"Quand je suis arrivé, le film ___ déjà ___.",["avait / commencé", "commencera", "a / commencé demain"]],
+["B1",'g',"plus-que-parfait",null,"Elle était fatiguée parce qu'elle ___ toute la nuit.",["avait travaillé", "travaillera", "travaille"]],
+["B1",'g',"plus-que-parfait",null,"Nous avons mangé le gâteau que maman ___ le matin.",["avait préparé", "prépare demain", "préparera"]],
+["B1",'v',"vocabulaire : environnement",null,"Pour protéger l'environnement, il faut réduire la ___ de l'air.",["pollution", "production de livres", "population"]],
+["B1",'v',"vocabulaire : environnement",null,"Les panneaux solaires transforment la lumière du soleil en ___.",["énergie", "déchets", "pluie"]],
+["B1",'v',"vocabulaire : technologie",null,"Avant d'utiliser l'application, il faut ___ un compte avec un mot de passe.",["créer", "imprimer", "effacer le téléphone"]],
+["B1",'v',"vocabulaire : technologie",null,"Mon ordinateur est en panne : l'écran reste noir et je ne peux pas le ___.",["allumer", "éteindre hier", "vendre"]],
+["B1",'v',"vocabulaire : éducation",null,"À la fin du cours, le professeur donne des ___ à faire à la maison.",["devoirs", "vacances", "salaires"]],
+["B1",'r',PTT.rdI,"Depuis que la ville a créé des pistes cyclables, de plus en plus d'habitants laissent leur voiture au garage pour les petits trajets.","Que peut-on déduire ?",["Les pistes cyclables encouragent l'usage du vélo.", "Les habitants n'ont plus de voiture.", "La ville interdit toutes les voitures."]],
+["B1",'r',PTT.rdI,"Les devoirs à la maison peuvent aider les élèves, à condition de rester courts et utiles. En revanche, des exercices interminables fatiguent les enfants sans améliorer leurs résultats.","Quelle est l'opinion de l'auteur ?",["Les devoirs sont utiles s'ils sont limités.", "Il faut supprimer tous les devoirs.", "Plus les devoirs sont longs, mieux c'est."]],
+["B1",'r',PTT.rdI,"Ce quartier autrefois calme est devenu très animé grâce à l'ouverture de cafés et d'une librairie.","« animé » signifie ici :",["plein de vie", "silencieux", "dangereux"]],
+["B1",'r',PTT.rdI,"D'abord, le texte présente le problème du gaspillage alimentaire. Ensuite, il donne des exemples dans les cantines. Enfin, il propose des solutions simples pour les familles.","Quelle est la structure du texte ?",["Problème, exemples, solutions", "Solutions, problème, conclusion personnelle", "Histoire, dialogue, recette"]],
+["B1",'r',PTT.rdI,"Samir relit toujours son texte avant de l'envoyer. Il corrige les fautes et vérifie que ses idées sont claires.","Samir est probablement :",["soigneux", "pressé", "indifférent"]],
+["B1",'r',PTT.rdI,"Certains pensent que le télétravail isole les employés. Pour ma part, je crois qu'il offre une liberté précieuse si l'équipe se retrouve régulièrement.","L'auteur est :",["favorable au télétravail sous condition", "contre le télétravail", "sans opinion"]],
+["B1",'r',PTT.rdI,"Le directeur a reporté la réunion à jeudi parce que plusieurs collègues étaient absents.","« reporté » signifie :",["déplacé à plus tard", "annulé définitivement", "préparé avec soin"]],
+["B1",'r',PTT.rdI,"Bien que les transports publics coûtent moins cher, beaucoup de gens préfèrent leur voiture pour sa liberté. Pourtant, dans les grandes villes, le métro évite les embouteillages.","Le mot « Pourtant » introduit :",["une opposition", "une cause", "un exemple"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Nadia : Je voulais acheter une voiture, mais finalement je me déplace à vélo. C'est moins cher et je me sens en meilleure forme.","Nadia a acheté une voiture. Vrai ou faux ?",["Faux", "Vrai"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Le directeur a annoncé que la bibliothèque resterait ouverte jusqu'à vingt heures pendant les examens.","La bibliothèque fermera plus tard pendant les examens. Vrai ou faux ?",["Vrai", "Faux"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Karim : J'adore le football, pourtant je ne regarde jamais les matchs à la télévision ; je préfère jouer avec mes amis.","Karim regarde souvent les matchs à la télévision. Vrai ou faux ?",["Faux", "Vrai"]],
+["B1",'l',"الاستماع|L’écoute|Listening","La météo prévoit de la pluie samedi, alors la sortie au parc est reportée à dimanche.","La sortie aura lieu samedi. Vrai ou faux ?",["Faux", "Vrai"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Mme Roy : Mon fils a réussi son examen parce qu'il a révisé régulièrement pendant trois mois.","Le fils de Mme Roy a révisé régulièrement. Vrai ou faux ?",["Vrai", "Faux"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Le magasin offre une réduction de dix pour cent, sauf sur les ordinateurs.","La réduction concerne aussi les ordinateurs. Vrai ou faux ?",["Faux", "Vrai"]],
+["B1",'l',"الاستماع|L’écoute|Listening","Je trouve les cours en ligne très pratiques, mais rien ne remplace le contact avec un professeur en classe.","Quelle est l'attitude de la personne ?",["Elle reconnaît un avantage mais préfère la classe.", "Elle est totalement contre les cours en ligne.", "Elle ne connaît pas les cours en ligne."]],
+["B1",'l',"الاستماع|L’écoute|Listening","Franchement, interdire les voitures au centre-ville, c'est une excellente idée ! On respirera enfin mieux.","La personne est :",["favorable à l'interdiction", "opposée à l'interdiction", "indifférente"]],
+["B2",'g',"subjonctif vs indicatif",null,"Bien qu'il ___ fatigué, il a terminé son rapport.",["soit", "est", "sera"]],
+["B2",'g',"subjonctif vs indicatif",null,"Je pense qu'elle ___ raison dans ce débat.",["a", "ait", "ait eu"]],
+["B2",'g',"subjonctif vs indicatif",null,"Il faut que nous ___ une décision avant vendredi.",["prenions", "prenons", "prendrons"]],
+["B2",'g',"subjonctif vs indicatif",null,"Je doute qu'il ___ accepter cette proposition.",["puisse", "peut", "pourra"]],
+["B2",'g',"conditionnel passé",null,"Si tu m'avais prévenu, je ___ t'aider.",["aurais pu", "pourrai", "peux"]],
+["B2",'g',"conditionnel passé",null,"Elle ___ venir, mais elle a manqué son train.",["aurait voulu", "voudra", "veut"]],
+["B2",'g',"hypothèse",null,"Si le prix baissait, davantage de familles ___ ce service.",["utiliseraient", "utiliseront", "utilisent"]],
+["B2",'g',"hypothèse",null,"Au cas où il ___ , prends un parapluie.",["pleuvrait", "pleut", "pleuvra"]],
+["B2",'v',"vocabulaire société",null,"Un « ménage modeste » désigne :",["une famille aux revenus limités", "une maison propre", "un couple sans enfants"]],
+["B2",'v',"vocabulaire société",null,"« Précarité » signifie :",["insécurité économique et sociale", "stabilité de l'emploi", "richesse soudaine"]],
+["B2",'v',"vocabulaire environnement",null,"« Réduire son empreinte carbone » veut dire :",["diminuer ses émissions de gaz à effet de serre", "marcher dans la boue", "augmenter sa consommation"]],
+["B2",'v',"vocabulaire environnement",null,"Un produit « biodégradable » :",["se décompose naturellement", "ne se décompose jamais", "est toujours en plastique"]],
+["B2",'v',"vocabulaire économie",null,"« Le pouvoir d'achat » désigne :",["la capacité d'acheter avec ses revenus", "le droit de voter", "le prix d'un magasin"]],
+["B2",'r',PTT.rdA,"Depuis l'ouverture de la médiathèque, les habitants du quartier s'y retrouvent le soir pour travailler, lire ou simplement discuter. Le lieu, autrefois réservé aux livres, est devenu un véritable espace de vie.","Que peut-on déduire de ce texte ?",["Son rôle dépasse désormais la simple lecture.", "La médiathèque ne prête plus de livres.", "Elle est fermée le soir."]],
+["B2",'r',PTT.rdA,"On nous répète que le bonheur se mesure à ce que nous possédons. Pourtant, les études montrent que ce sont les relations humaines qui rendent les gens durablement heureux.","Quelle est la position de l'auteur ?",["Il critique l'idée que posséder rend heureux.", "Il défend la consommation comme source du bonheur.", "Il ne prend pas position."]],
+["B2",'r',PTT.rdA,"D'abord, le projet créerait des emplois. Ensuite, il réduirait les trajets quotidiens. Enfin, il rendrait le quartier plus attractif. Pour toutes ces raisons, nous le soutenons.","Quelle est la fonction du dernier paragraphe de cet extrait ?",["Conclure en résumant la position", "Présenter un exemple", "Introduire une objection"]],
+["B2",'r',PTT.rdA,"Je vous serais reconnaissant de bien vouloir examiner ma demande dans les meilleurs délais et vous prie d'agréer mes salutations distinguées.","Quel est le registre de cette phrase ?",["Formel / soutenu", "Familier", "Argotique"]],
+["B2",'r',PTT.rdA,"Le maire a annoncé une baisse significative des impôts locaux pour l'année prochaine.","« significative » signifie ici :",["importante / notable", "symbolique", "temporaire"]],
+["B2",'r',PTT.rdA,"Marie relit son rapport pour la troisième fois. Elle vérifie chaque chiffre, corrige une virgule, puis soupire : « Cette fois, il doit être parfait. »","Que comprend-on sur Marie ?",["Elle est perfectionniste et anxieuse du détail.", "Elle est négligente.", "Elle déteste son travail."]],
+["B2",'r',PTT.rdA,"Certes, l'intelligence artificielle fait gagner du temps. Mais à force de déléguer nos tâches, ne risquons-nous pas de perdre certaines compétences essentielles ?","L'auteur est :",["favorable avec une inquiétude", "totalement enthousiaste", "totalement opposé"]],
+["B2",'r',PTT.rdA,"Les forêts absorbent le CO2. En revanche, lorsqu'on les détruit, ce carbone est libéré dans l'atmosphère, ce qui aggrave le réchauffement.","Le connecteur « En revanche » introduit :",["une opposition", "une conséquence", "un exemple"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Le télétravail a tout changé chez nous. Au début, j'étais sceptique, mais aujourd'hui je ne pourrais plus m'en passer, même si les réunions en ligne restent parfois fatigantes.","La personne regrette d'avoir adopté le télétravail.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Certes, les prix ont augmenté, mais il serait exagéré de parler de crise : les ventes restent stables depuis six mois.","Le locuteur estime que la situation est une crise grave.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— On nous avait promis une piste cyclable en 2024. Nous sommes en 2026 et rien n'a commencé. Bravo pour l'efficacité !","Le locuteur est sincèrement satisfait de la rapidité des travaux.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Je ne dis pas que la réforme est parfaite, loin de là, mais elle va dans la bonne direction.","Le locuteur rejette totalement la réforme.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Si le musée fermait le lundi, nous perdrions une partie importante de nos visiteurs étrangers.","Le musée est actuellement fermé le lundi.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Les résultats sont encourageants, à condition toutefois que nous maintenions nos efforts l'an prochain.","Les bons résultats sont garantis pour l'année prochaine.",["Faux", "Vrai"]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Les écrans à l'école ? On nous les présente comme la solution miracle, mais personne ne parle de la fatigue des élèves ni du coût pour les familles.","Quelle est la position du locuteur ?",["Il est critique envers un discours trop optimiste.", "Il est enthousiaste et sans réserve.", "Il n'a aucune opinion sur le sujet."]],
+["B2",'l',"الاستماع|L’écoute|Listening","— Je ne suis pas contre les voitures électriques, mais tant que l'électricité viendra du charbon, le bénéfice restera limité.","Le locuteur est :",["favorable mais avec une réserve importante", "totalement opposé aux voitures électriques", "favorable sans condition"]],
+['C2','g',PTT.subj,null,"Quoi qu'il en ___, nous maintiendrons notre décision.",["soit", "est", "sera", "serait"]],
+['C2','g',PTT.subj,null,"Pour peu qu'il ___ de la chance, il réussira.",["ait", "a", "aura", "avait"]],
+['C2','g',PTT.seq,null,"Il eût fallu que nous ___ plus tôt.",["partissions", "partions", "partîmes", "partirions"]],
+['C2','g',PTT.subj,null,"Aussi spécialisé ___-il, ce vocabulaire reste accessible.",["soit", "est", "sera", "serait"]],
+['C2','g',PTT.acc,null,"Les efforts qu'il a ___ pour y parvenir sont considérables.",["déployés", "déployé", "déployées", "déployer"]],
+['C2','g',PTT.acc,null,"Ils se sont ___ les mains avant de passer à table.",["lavé", "lavés", "lavées", "laver"]],
+['C2','g',PTT.conn,null,"Force est de ___ que la situation a empiré.",["constater", "constaté", "constatant", "constate"]],
+['C2','g',PTT.acc,null,"Une fois les résultats ___, l'équipe a célébré.",["connus", "connu", "connaissant", "connaître"]],
+['C2','g',PTT.subj,null,"Je doute qu'il ___ compris la portée de ses propos.",["ait", "a", "eut", "aura"]],
+['C2','v',PTT.vocA,null,"Son discours, plein d'___, n'a convaincu personne.",["emphase", "embrasure", "empan", "emplacement"]],
+['C2','v',PTT.vocA,null,"Un argument ___ semble logique mais il est faux.",["fallacieux", "fastidieux", "facétieux", "fructueux"]],
+['C2','v',PTT.vocA,null,"Il a fait preuve d'une ___ remarquable face aux critiques.",["équanimité", "équation", "équinoxe", "équerre"]],
+['C2','v',PTT.vocA,null,"Cette décision a été prise de façon ___ : personne n'a été consulté.",["unilatérale", "unanime", "unitaire", "universelle"]],
+['C2','v',PTT.vocA,null,"Cet écrivain ___ a publié plus de cinquante livres.",["prolifique", "prolixe", "proverbial", "probant"]],
+['C2','v',PTT.vocA,null,"Ses propos ambigus prêtent à ___.",["équivoque", "équilibre", "équipe", "équation"]],
+['C2','r',PTT.rdA,"Le romancier se défend de toute intention didactique ; il prétend seulement exposer, sans la juger, la complexité des rapports de pouvoir, quitte à déconcerter le lecteur en quête de certitudes.","Quelle posture l'auteur adopte-t-il ?",["Exposer la complexité sans juger, au risque de déconcerter", "Enseigner une morale claire", "Condamner le pouvoir", "Rassurer le lecteur"]],
+['C2','r',PTT.rdA,"Nul ne conteste l'utilité de l'expertise ; on peut en revanche douter qu'elle suffise à trancher des choix qui relèvent, en dernier ressort, de valeurs et non de données.","Que soutient l'auteur ?",["L'expertise est utile mais ne peut décider seule des choix de valeurs", "L'expertise est inutile", "Les valeurs doivent être ignorées", "Les données suffisent toujours"]],
+['C2','r',PTT.rdA,"Le chroniqueur feint de s'étonner : comment une mesure si manifestement inefficace a-t-elle pu être votée à l'unanimité ?","Quel est le ton du chroniqueur ?",["Ironique", "Enthousiaste", "Neutre", "Compatissant"]],
+['C2','r',PTT.rdA,"Faute de moyens, le musée a dû renoncer à son projet d'extension, ce qui n'a pas empêché sa fréquentation de croître, contre toute attente.","Qu'est-ce qui surprend l'auteur ?",["La fréquentation a augmenté malgré l'abandon de l'extension", "Le musée a obtenu des fonds", "L'extension a été achevée", "La fréquentation a chuté"]],
+['C2','r',PTT.rdA,"Si l'on en croit certains économistes, la croissance serait indissociable du progrès ; d'autres y voient, au contraire, la cause première de nos déséquilibres.","Comment l'auteur présente-t-il le débat ?",["Il oppose deux thèses sans trancher", "Il défend la première thèse", "Il rejette les deux thèses", "Il ne cite qu'une seule position"]],
+['C2','r',PTT.rdA,"Loin d'être un simple ornement, la métaphore structure ici toute la pensée de l'auteur : c'est par elle que le réel devient pensable.","Quel rôle l'auteur accorde-t-il à la métaphore ?",["Elle organise la pensée et rend le réel compréhensible", "Elle décore le texte", "Elle complique inutilement", "Elle remplace l'argumentation"]],
+['C2','l',"الاستماع|L’écoute|Listening","Certes, le texte a été amendé, mais les modifications, purement cosmétiques, ne changent rien à l'économie générale du projet.","Que pense le locuteur des modifications ?",["Elles sont superficielles", "Elles sont essentielles", "Elles sont dangereuses", "Elles sont trop nombreuses"]],
+['C2','l',"الاستماع|L’écoute|Listening","On aurait tort d'y voir un simple effet de mode : ce phénomène plonge ses racines dans des transformations sociales profondes.","Comment le locuteur explique-t-il le phénomène ?",["Par des changements sociaux profonds", "Par une mode passagère", "Par une décision politique", "Par le hasard"]],
+['C2','l',"الاستماع|L’écoute|Listening","Sans prétendre épuiser le sujet, je voudrais simplement esquisser trois pistes de réflexion.","Que va faire le locuteur ?",["Proposer trois pistes sans traiter tout le sujet", "Traiter le sujet complètement", "Critiquer trois auteurs", "Résumer trois livres"]],
+['C2','l',"الاستماع|L’écoute|Listening","Il n'en demeure pas moins que, malgré ces réserves, les résultats de l'étude sont remarquables.","Quelle est la conclusion du locuteur ?",["Les résultats sont remarquables malgré les réserves", "Les résultats sont décevants", "L'étude n'a aucune réserve", "L'étude est à refaire"]]
+);
 const PT_LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], PT_SK = { g:['القواعد', 'Grammaire', 'Grammar'], v:['المفردات', 'Vocabulaire', 'Vocabulary'], l:['الاستماع', 'Écoute', 'Listening'], r:['القراءة', 'Lecture', 'Reading'] };
-const PT = { view:'intro', n:25, cur:'A2', up:0, dn:0, log:[], q:null, used:{}, res:null };
+const PT = { view:'intro', n:32, cur:'A2', up:0, dn:0, log:[], q:null, used:{}, res:null };
 function ptItem(L, s){
   const idx = []; PT_BANK.forEach((x, k) => { if(x[0] === L && (!s || x[1] === s) && !PT.used[k]) idx.push(k); }); if(!idx.length) return null;
   const k = idx[Math.floor(Math.random() * idx.length)], x = PT_BANK[k];
@@ -16015,7 +16157,7 @@ const PT_WT = { A:['Présente-toi en 3 ou 4 phrases : ta ville, ta famille et ce
 const ptWTask = () => PT_WT[PT.cur[0] === 'A' ? 'A' : PT.cur[0] === 'B' ? 'B' : 'C'];
 function ptNext(){
   if(PT.log.length >= PT.n){ ptEnd(); return; }
-  const SKS = ptLisOk() ? ['g', 'l', 'r', 'v'] : ['g', 'r', 'v'], sk = SKS[PT.log.length % SKS.length], ci = PT_LV.indexOf(PT.cur), order = [ci, ci + 1, ci - 1, ci + 2, ci - 2, ci + 3, ci - 3].filter(i => i >= 0 && i <= 4);
+  const SKS = ptLisOk() ? ['g', 'l', 'r', 'v'] : ['g', 'r', 'v'], sk = SKS[PT.log.length % SKS.length], ci = PT_LV.indexOf(PT.cur), order = [ci, ci + 1, ci - 1, ci + 2, ci - 2, ci + 3, ci - 3].filter(i => i >= 0 && i <= 5);
   let it = null; for(const i of order){ it = ptItem(PT_LV[i], sk); if(it) break; }
   if(!it) for(const i of order){ it = ptItem(PT_LV[i], null); if(it) break; }
   if(!it){ ptFinish(); return; } PT.q = it;
@@ -16029,7 +16171,7 @@ function ptLast(){ try{ const h = ptHist(); if(h.length) return h[h.length - 1];
 function ptFinish(w){
   const lv = {}, sk = { g:[0, 0], v:[0, 0], r:[0, 0], l:[0, 0] }, wrong = {};
   PT.log.forEach(a => { const l = lv[a.L] = lv[a.L] || [0, 0]; l[1]++; sk[a.s][1]++; if(a.ok){ l[0]++; sk[a.s][0]++; } else wrong[a.t] = (wrong[a.t] || 0) + 1; });
-  let placed = null; PT_LV.forEach(L => { const l = lv[L]; if(l && l[1] >= 2 && l[0] / l[1] >= .6) placed = L; });
+  let placed = null; PT_LV.forEach(L => { const l = lv[L]; if(l && ((l[1] >= 3 && l[0] / l[1] >= .6) || (l[1] === 2 && l[0] === 2))) placed = L; });
   const start = !placed ? 'A1' : PT_LV[Math.min(PT_LV.indexOf(placed) + 1, 5)];
   const weak = Object.keys(wrong).sort((a, b) => wrong[b] - wrong[a]).slice(0, 3);
   PT.res = { lv, sk, placed, start, weak, at:Date.now(), n:PT.log.length, w:(w || '').trim() }; PT.view = 'result'; PT.q = null; PT.saved = false; setTimeout(confetti, 150); ptSave(PT.res);
@@ -16037,6 +16179,18 @@ function ptFinish(w){
 }
 const ptPct = a => a[1] ? Math.round(a[0] / a[1] * 100) : 0;
 function ptPlanLesson(L){ try{ const ls = lvLs(L) || []; return ls.find(a => !lvProg(a).done) || ls[0] || null; }catch(e){ return null; } }
+function ptDelfHtml(r){
+  const dl = ['A1', 'A2', 'B1', 'B2'], rows = dl.map(L => { const a = r.lv[L], pct = a && a[1] >= 2 ? Math.round(a[0] / a[1] * 100) : null;
+    const v = pct === null ? ['—', lT('لم يُختبر بما يكفي', 'Pas assez testé', 'Not tested enough')] : pct >= 70 ? ['✓', lT('جاهز', 'Prêt', 'Ready')] : pct >= 50 ? ['≈', lT('قريب', 'Proche', 'Close')] : ['✗', lT('يحتاج تحضيراً', 'À préparer', 'Needs preparation')];
+    return `<div class="r"><b dir="ltr">DELF ${L}</b><span>${pct === null ? '' : '<bdi dir="ltr">' + pct + '%</bdi> · '}${v[0]} ${v[1]}</span></div>`; }).join('');
+  const st = r.start, above = r.placed === 'C1' || r.placed === 'C2', tgt = (above || r.placed === 'B2') ? 'B2' : st;
+  const msg = above ? lT('مستواك يتجاوز DELF B2. الامتحان الأنسب لك هو DALF (C1 أو C2) وهو غير متوفر في المنصة حالياً؛ تواصل مع المعلم.', 'Ton niveau dépasse le DELF B2. L’examen adapté est le DALF (C1 ou C2), pas encore disponible sur la plateforme ; contacte le professeur.', 'Your level is above DELF B2. The suitable exam is the DALF (C1 or C2), not yet available on the platform; contact the teacher.')
+    : r.placed === 'B2' ? lT('أنت قريب من مستوى DELF B2. راجع تدريبات DELF B2 ثم فكّر في المرحلة التالية.', 'Tu es proche du niveau DELF B2. Révise le DELF B2 puis pense à l’étape suivante.', 'You are close to DELF B2 level. Review DELF B2, then think about the next step.')
+    : lT('الخطوة المناسبة لك: التحضير لـ DELF ' + tgt + '.', 'Étape conseillée : préparer le DELF ' + tgt + '.', 'Recommended next step: prepare for DELF ' + tgt + '.');
+  return `<h4 class="lsh4">${lT('مستواك بالنسبة لـ DELF', 'Ton niveau par rapport au DELF', 'Your level against DELF')}</h4><div class="ptres">${rows}</div><p>${msg}</p>
+   <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${DELF[tgt] ? `<button class="btn" type="button" data-a="ptDelf" data-id="${tgt}">${I('play', 's')} ${lT('ابدأ تدريب DELF ' + tgt, 'Commencer le DELF ' + tgt, 'Start DELF ' + tgt + ' practice')}</button>` : `<span class="cap">${lT('تدريب DELF ' + tgt + ' قادم قريباً.', 'L’entraînement DELF ' + tgt + ' arrive bientôt.', 'DELF ' + tgt + ' practice is coming soon.')}</span>`}</div>
+   <p class="cap">${lT('الاختبار يقيس القواعد والمفردات والقراءة والاستماع فقط. الكتابة والكلام في DELF لا تُقاس آلياً ويقيّمها المعلم.', 'Le test mesure grammaire, vocabulaire, lecture et écoute seulement. L’écriture et l’oral du DELF ne sont pas mesurés automatiquement ; le professeur les évalue.', 'The test measures grammar, vocabulary, reading and listening only. DELF writing and speaking are not measured automatically; the teacher assesses them.')}</p>`;
+}
 function placementPage(){
   const head = `<h2 class="st"><span>${I('chart')} ${lT('حدّد مستواك', 'Trouve ton niveau', 'Find your level')}</span></h2>`;
   if(PT.view === 'run' && PT.q){
@@ -16060,7 +16214,7 @@ function placementPage(){
       <p style="text-align:center;margin:0 0 10px">${pl ? lT('أنت تُتقن أساسيات مستوى ' + pl + ' تقريباً.', 'Tu maîtrises à peu près les bases du niveau ' + pl + '.', 'You roughly master the basics of level ' + pl + '.') : lT('نقترح أن تبدأ من الأساسيات خطوة بخطوة.', 'Nous te conseillons de commencer par les bases, pas à pas.', 'We suggest starting from the basics, step by step.')}</p>
       <h4 class="lsh4">${lT('نتيجة كل مهارة', 'Résultat par compétence', 'Result by skill')}</h4><div class="ptsk">${SKR.map(k => `<div><div class="cap" style="display:flex;justify-content:space-between"><span>${lT(PT_SK[k][0], PT_SK[k][1], PT_SK[k][2])}</span><b dir="ltr">${ptPct(r.sk[k])}%</b></div><div class="b"><i style="width:${ptPct(r.sk[k])}%"></i></div></div>`).join('')}</div>
       <p class="cap">${lT('المحادثة تُضاف قريباً إلى الاختبار.', 'L\'oral sera bientôt ajouté au test.', 'Speaking will be added to the test soon.')}</p>
-      ${PT.saved ? `<p class="cap" style="color:#1FA463">✓ ${lT('حُفظت نتيجتك في حسابك ويراها معلمك.', 'Ton résultat est enregistré dans ton compte et visible par ton professeur.', 'Your result was saved to your account and your teacher can see it.')}</p>` : ''}<h4 class="lsh4">${lT('نتيجتك في كل مستوى', 'Résultat par niveau', 'Result by level')}</h4><div class="ptres">${PT_LV.filter(L => r.lv[L]).map(L => `<div class="r"><b dir="ltr">${L}</b><span dir="ltr">${r.lv[L][0]} / ${r.lv[L][1]}</span></div>`).join('')}</div>
+      ${PT.saved ? `<p class="cap" style="color:#1FA463">✓ ${lT('حُفظت نتيجتك في حسابك ويراها معلمك.', 'Ton résultat est enregistré dans ton compte et visible par ton professeur.', 'Your result was saved to your account and your teacher can see it.')}</p>` : ''}${ptDelfHtml(r)}<h4 class="lsh4">${lT('نتيجتك في كل مستوى', 'Résultat par niveau', 'Result by level')}</h4><div class="ptres">${PT_LV.filter(L => r.lv[L]).map(L => `<div class="r"><b dir="ltr">${L}</b><span dir="ltr">${r.lv[L][0]} / ${r.lv[L][1]}</span></div>`).join('')}</div>
       ${strong.length ? `<p>👍 <b>${lT('نقاط القوة', 'Points forts', 'Strengths')}:</b> ${strong.map(k => lT(PT_SK[k][0], PT_SK[k][1], PT_SK[k][2])).join(' · ')}</p>` : ''}
       ${r.weak.length ? `<h4 class="lsh4">${lT('أهم نقاط تحتاج مراجعة', 'À réviser en priorité', 'Top things to review')}</h4><ul class="aidrl">${r.weak.map(t => `<li>${esc(lt3(t))}</li>`).join('')}</ul>` : `<p>${lT('لا توجد نقاط ضعف واضحة في هذه الأسئلة. أحسنت!', 'Aucun point faible net sur ces questions. Bravo !', 'No clear weak points on these questions. Well done!')}</p>`}
       <h4 class="lsh4">${lT('خطتك للبداية', 'Ton plan pour commencer', 'Your starting plan')}</h4>
@@ -16069,11 +16223,12 @@ function placementPage(){
       <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-a="ptShare">${I('send', 's')} ${lT('شارك نتيجتي', 'Partager mon résultat', 'Share my result')}</button><button class="btn sec" data-a="tab" data-id="booking">${I('user', 's')} ${lT('احجز حصة', 'Réserver un cours', 'Book a lesson')}</button><button class="btn sec" data-a="ptRetry">${lT('أعد الاختبار', 'Refaire le test', 'Retake the test')}</button>${isVisitor() ? `<button class="btn sec" data-a="signup">${I('userplus', 's')} ${lT('أنشئ حسابك', 'Crée ton compte', 'Create your account')}</button>` : ''}</div></div>`;
   }
   const h = ptHist().slice(-5).reverse();
-  return head + `<div class="ptw card" style="padding:18px">${mascotHtml()}<p style="line-height:1.9;margin:0 0 10px">${lT('اختبار تكيّفي من 25 سؤالاً في نحو 15 دقيقة: يبدأ من مستوى A2 ثم يرتفع أو ينزل حسب إجاباتك، ويغطي القواعد والمفردات والقراءة والاستماع، مع مهمة كتابة قصيرة اختيارية. الأسئلة بالفرنسية، لا وقت محدد، ولا يلزم تسجيل الدخول. النتيجة تظهر في النهاية.', 'Un test adaptatif de 25 questions en environ 15 minutes : il commence à A2 puis monte ou descend selon tes réponses (grammaire, vocabulaire, lecture, écoute) et une courte tâche d\'écriture facultative. Questions en français, sans limite de temps, sans compte nécessaire. Le résultat s\'affiche à la fin.', 'An adaptive 25-question test in about 15 minutes: it starts at A2, then goes up or down depending on your answers (grammar, vocabulary, reading, listening) and an optional short writing task. Questions are in French, no time limit, no login needed. Your result appears at the end.')}</p>
+  return head + `<div class="ptw card" style="padding:18px">${mascotHtml()}<p style="line-height:1.9;margin:0 0 10px">${lT('اختبار تكيّفي من 32 سؤالاً في نحو 20 دقيقة يغطي المستويات من A1 إلى C2 ويربط نتيجتك بمستويات DELF: يبدأ من مستوى A2 ثم يرتفع أو ينزل حسب إجاباتك، ويغطي القواعد والمفردات والقراءة والاستماع، مع مهمة كتابة قصيرة اختيارية. الأسئلة بالفرنسية، لا وقت محدد، ولا يلزم تسجيل الدخول. النتيجة تظهر في النهاية.', 'Un test adaptatif de 32 questions en environ 20 minutes, de A1 à C2, avec lien vers les niveaux DELF : il commence à A2 puis monte ou descend selon tes réponses (grammaire, vocabulaire, lecture, écoute) et une courte tâche d\'écriture facultative. Questions en français, sans limite de temps, sans compte nécessaire. Le résultat s\'affiche à la fin.', 'An adaptive 32-question test in about 20 minutes, A1 to C2, linked to DELF levels: it starts at A2, then goes up or down depending on your answers (grammar, vocabulary, reading, listening) and an optional short writing task. Questions are in French, no time limit, no login needed. Your result appears at the end.')}</p>
     ${h.length ? `<h4 class="lsh4">${lT('سجل نتائجك على هذا الجهاز', 'Historique sur cet appareil', 'Your results on this device')}</h4><ul class="aidrl">${h.map(x => `<li><span dir="ltr">${esc(new Date(x.at).toLocaleDateString())}</span> — <b dir="ltr">${esc(x.start)}</b></li>`).join('')}</ul>` : ''}
     <div class="acts"><button class="btn lg" data-a="ptStart">${I('play', 's')} ${lT('ابدأ الاختبار', 'Commencer le test', 'Start the test')}</button></div></div>`;
 }
 const PTH = {
+  ptDelf:id => { if(!DELF[id]) return; DL.lvl = id; DL.view = 'home'; H.tab('delf'); },
   ptStart:() => {
     const last = ptLast(), days = last && last.at ? (Date.now() - last.at) / 864e5 : 99;
     if(days < 14 && !uiConfirm(lT('آخر اختبار لك كان قبل ' + Math.max(1, Math.round(days)) + ' يوماً. ننصحك بالدراسة أسبوعين قبل إعادته. هل تريد البدء الآن؟', 'Ton dernier test date de ' + Math.max(1, Math.round(days)) + ' jour(s). Nous conseillons d\'étudier deux semaines avant de le refaire. Commencer maintenant ?', 'Your last test was ' + Math.max(1, Math.round(days)) + ' day(s) ago. We suggest studying for two weeks before retaking it. Start now?'))) return;
@@ -16082,12 +16237,12 @@ const PTH = {
   },
   ptPick:id => {
     const q = PT.q; if(!q || PT.view !== 'run') return; const ok = !!(q.o[+id] && q.o[+id].ok); PT.used[q.k] = true; PT.log.push({ k:q.k, L:q.L, s:q.s, t:q.t, ok });
-    const ci = PT_LV.indexOf(PT.cur); if(ok){ PT.up++; PT.dn = 0; if(PT.up >= 2 && ci < 4){ PT.cur = PT_LV[ci + 1]; PT.up = 0; } } else { PT.dn++; PT.up = 0; if(PT.dn >= 2 && ci > 0){ PT.cur = PT_LV[ci - 1]; PT.dn = 0; } }
+    const ci = PT_LV.indexOf(PT.cur); if(ok){ PT.up++; PT.dn = 0; if(PT.up >= 2 && ci < 5){ PT.cur = PT_LV[ci + 1]; PT.up = 0; } } else { PT.dn++; PT.up = 0; if(PT.dn >= 2 && ci > 0){ PT.cur = PT_LV[ci - 1]; PT.dn = 0; } }
     ptNext(); render(); window.scrollTo(0, 0);
   },
   ptWrite:() => { const ta = document.getElementById('ptwta'), v = ta ? ta.value.trim() : ''; if(v.length < 15){ toast(lT('اكتب نصاً أطول قليلاً أو اختر التخطّي.', 'Écris un peu plus ou choisis de passer.', 'Write a little more or choose skip.'), 'err'); return; } ptFinish(v); render(); window.scrollTo(0, 0); },
   ptSkipW:() => { ptFinish(''); render(); window.scrollTo(0, 0); },
-  ptSay:() => { const q = PT.q; if(q && q.s === 'l' && !speak(q.x, .85)) toast(lT('تعذّر تشغيل الصوت على جهازك.', 'Lecture audio impossible sur cet appareil.', 'Audio is not available on this device.'), 'err'); },
+  ptSay:() => { const q = PT.q; if(q && q.s === 'l' && !speakDlg(q.x, .85)) toast(lT('تعذّر تشغيل الصوت على جهازك.', 'Lecture audio impossible sur cet appareil.', 'Audio is not available on this device.'), 'err'); },
   ptRetry:() => { PT.view = 'intro'; PT.q = null; PT.res = null; PT.log = []; render(); window.scrollTo(0, 0); },
   ptShare:() => {
     const r = PT.res; if(!r) return;
