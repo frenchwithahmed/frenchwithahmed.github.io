@@ -2,7 +2,7 @@
    - الصفحة نفسها: الشبكة أولاً (تصل التحديثات فوراً)، والنسخة المخزّنة عند انقطاع الإنترنت.
    - لا يتدخل في أي طلب خارج الموقع (Supabase، الخطوط، الفيديو) ولا في أي طلب غير GET. */
 /* Pages rebuild trigger 2026-12-30: p89 content unchanged. */
-const CACHE = 'fo-pwa-p101-delf-b2-20270101';
+const CACHE = 'fo-pwa-p104-fixes-20270102';
 const SHELL = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'assets/sections/visual-v2.css', 'assets/sections/visual-v2.js', 'lessons.html', 'quizzes.html', 'reels.html'];
 
 self.addEventListener('install', e => {

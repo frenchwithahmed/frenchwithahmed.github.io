@@ -1472,7 +1472,7 @@ h2.st>span:first-child>.i:first-child{background:linear-gradient(145deg,#13305A,
 <div id="tbar"></div>
 <main id="view"></main>
 <section class="seo-intro" id="seoIntro"><h2>تعلّم الفرنسية مع مسيو أحمد سلام</h2><p>مسيو أحمد سلام معلم لغة فرنسية بخبرة 13 سنة. منصة French Online لتعلم الفرنسية خطوة بخطوة: دروس من A1 إلى C2، امتحانات ثالثة ثانوي بتصحيح فوري، بودكاست وفيديوهات وألعاب ومفردات وقواعد بالعربي.</p><p lang="fr" dir="ltr" data-notr>Monsieur Ahmed Sallam, professeur de français depuis 13 ans : cours en ligne de A1 à C2, exercices, quiz corrigés et préparation aux examens.</p><p><a href="/lessons.html">الدروس</a> · <a href="/reels.html">ريلز</a> · <a href="/quizzes.html">الاختبارات</a> · <a href="/videos.html">الفيديوهات</a> · <a href="/podcast.html">البودكاست</a> · <a href="/grammar.html">القواعد</a> · <a href="/vocabulary.html">المفردات</a> · <a href="/games.html">الألعاب</a> · <a href="/delf.html">DELF</a> · <a href="/placement.html">حدّد مستواك</a></p></section>
-<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <button type="button" data-a="lg" data-id="privacy" class="flk">Privacy · Confidentialité · الخصوصية</button> · <button type="button" data-a="lg" data-id="terms" class="flk">Terms · Conditions · الشروط</button> · <span id="fvn">v2027.01.01-p101</span></div></footer>
+<footer><div class="fl"><b>FRENCH ONLINE</b> <span class="by">by Monsieur Ahmed Sallam</span></div><div class="fs">Learn French. Speak with Confidence. · © 2026–2027 · Apprendre le français, pas à pas</div><div class="fs" id="fver"><span class="fz"><button type="button" data-a="fsz" data-id="-1" aria-label="Smaller text">A−</button><button type="button" data-a="fsz" data-id="0" aria-label="Normal text">A</button><button type="button" data-a="fsz" data-id="1" aria-label="Larger text">A+</button></span> · <button type="button" data-a="lg" data-id="privacy" class="flk">Privacy · Confidentialité · الخصوصية</button> · <button type="button" data-a="lg" data-id="terms" class="flk">Terms · Conditions · الشروط</button> · <span id="fvn">v2027.01.02-p104</span></div></footer>
 <nav id="bnav" aria-label="التنقل السريع"></nav>
 <div id="modal"></div>
 
@@ -1678,7 +1678,7 @@ async function loadAll0(){
   ]);
   const bad = [a,b,c,d,e,f].find(x=>x.error);
   state.err = bad ? 'تعذر تحميل البيانات: ' + errMsg(bad.error) + (/relation|does not exist|schema cache/i.test(errMsg(bad.error)) ? ' — تأكد من تشغيل سكربت التحديث (v2 ثم v3) في Supabase.' : '') : '';
-  items = a.data||[]; quizzes = b.data||[]; assignments = c.data||[]; links = d.data||[];
+  items = a.data||[]; quizzes = b.data||[]; assignments = c.data||[]; links = uniqLinks(d.data||[]);
   classes = e.data||[]; students = f.data||[];
   normAllQuizzes();
   await refreshCounts();
@@ -1859,7 +1859,7 @@ function renderShell0(){
 }
 function filterBar(addBtn, withCat){
   return `<div class="tools">
-    <div class="sbox">${I('search','s')}<input type="search" placeholder="ابحث بالعنوان..." value="${esc(state.q)}" data-a="search"></div>
+    <div class="sbox">${I('search','s')}<input type="search" aria-label="ابحث بالعنوان" placeholder="ابحث بالعنوان..." value="${esc(state.q)}" data-a="search"></div>
     <div class="chips">
       <button class="chip ${state.level==='all'?'on':''}" data-a="level" data-id="all">كل المستويات</button>
       ${LEVELS.map(l=>`<button class="chip ${state.level===l?'on':''}" data-a="level" data-id="${l}">${l}</button>`).join('')}
@@ -1869,6 +1869,8 @@ function filterBar(addBtn, withCat){
   ${state.teacher && classes.length ? clsChips('عام فقط') : ''}
   ${withCat ? `<div class="chips" style="margin:-6px 0 18px"><button class="chip ${state.cat==='all'?'on':''}" data-a="cat" data-id="all">كل التصنيفات</button>${LINK_CATS.map(c=>`<button class="chip ${state.cat===c?'on':''}" data-a="cat" data-id="${esc(c)}">${c}</button>`).join('')}</div>` : ''}`;
 }
+/* p102: إخفاء الروابط المكررة من العرض فقط (البيانات لا تُحذف): نفس الرابط ونفس الصف */
+function uniqLinks(a){ const seen = new Set(); return (a||[]).filter(x => { const k = String(x.url||'').trim().toLowerCase().replace(/\/+$/,'') + '|' + (x.class_id||''); if(seen.has(k)) return false; seen.add(k); return true; }); }
 /* عدّادات الرئيسية من نفس مصادر الأقسام نفسها (بلا أرقام ثابتة):
    الدروس=ملفات items، الفيديوهات=mediaList(false) كما في قسم الفيديوهات،
    الاختبارات=quizzes، الروابط=links — وتُصفَّر الفلاتر عند فتح القسم فتطابق عنوانه. */
@@ -1876,11 +1878,11 @@ function sectionCounts(){ return { files:items.filter(i => i.kind === 'file').le
 function homeCountersHtml(){
   const c = sectionCounts();
   const tiles = [
-    ['files','book','c-blue',c.files,lT('ملف ودرس','cours et fichiers','lessons and files')],
-    ['videos','video','c-purple',c.videos,lT('فيديو','vidéos','videos')],
-    ['quizzes','quiz','c-green',c.quizzes,lT('اختبار','quiz','quizzes')],
-    ['links','link','c-teal',c.links,lT('رابط مفيد','liens utiles','useful links')]
-  ];
+    ['files','book','c-blue',c.files,c.files===1?lT('ملف ودرس','cours ou fichier','lesson or file'):lT('ملف ودرس','cours et fichiers','lessons and files')],
+    ['videos','video','c-purple',c.videos,c.videos===1?lT('فيديو','vidéo','video'):lT('فيديو','vidéos','videos')],
+    ['quizzes','quiz','c-green',c.quizzes,c.quizzes===1?lT('اختبار','quiz','quiz'):lT('اختبار','quiz','quizzes')],
+    ['links','link','c-teal',c.links,c.links===1?lT('رابط مفيد','lien utile','useful link'):lT('رابط مفيد','liens utiles','useful links')]
+  ].filter(t => state.me || t[3] > 0);
   return `<div class="tiles">${tiles.map(([tab,ic,col,n,l])=>`<button class="tile" data-a="tab" data-id="${tab}"><div class="ib ${col}">${I(ic)}</div><div><b>${n}</b><span>${l}</span></div></button>`).join('')}</div>`;
 }
 const match = it => (state.cls==='all' || (state.cls==='none' ? !it.class_id : clsSame(it.class_id, state.cls))) && (state.level==='all' || it.level===state.level || it.level==='all') &&
@@ -2446,7 +2448,9 @@ function uploadForm(kind, pod, reel){
     try{
       if(file){
         path = await upMedia(file, kind, $('#f_cls').value || null);
+        if(!path) throw new Error('لم يكتمل رفع الملف، لم يُنشأ أي كرت. حاول مرة أخرى.');
       }
+      if(!path && !url) throw new Error('لا يوجد ملف ولا رابط صالح، لم يُنشأ أي كرت.');
       const row = { kind, title:$('#f_title').value.trim(), level:$('#f_level').value,
         cat: pod ? 'بودكاست' : reel ? 'ريلز' : isV ? null : $('#f_cat').value, description:$('#f_desc').value.trim() || null,
         file_path: path, file_name: file ? file.name : null, size: file ? file.size : null, url: url || null, class_id: $('#f_cls').value || null };
@@ -3093,12 +3097,14 @@ const OFFICE_RE = /\.(pptx?|docx?|xlsx?)(\?|#|$)/i;
 const officeView = u => `<div class="vwrap" style="border-radius:14px;overflow:hidden;min-height:60vh"><iframe src="${esc('https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(u))}" allowfullscreen loading="lazy"></iframe></div><p class="cap" style="margin-top:8px">إن لم يظهر العرض، استخدم زر «تنزيل / فتح» بالأسفل.</p>`;
 function preview(id){
   try{ fdMark(id); }catch(e){}
-  const it = items.find(i=>i.id===id); if(!it||(!it.file_path && !it.url)) return;
+  const it = items.find(i=>i.id===id);
+  if(!it || (!it.file_path && !it.url)){ toast(lT('هذا الملف غير متاح حالياً. أخبر معلمك ليعيد رفعه.','Ce fichier n’est pas disponible. Prévenez votre enseignant.','This file is not available. Please tell your teacher.'),'err'); return; }
   if(!it.file_path){
     openModal(`<h3 dir="auto">${esc(it.title)}</h3>${mediaHtml(embedInfo(it.url))}<div class="actions"><a class="btn sec" href="${esc(safeHref(it.url))}" target="_blank" rel="noopener noreferrer">${I('ext','s')} فتح في نافذة جديدة</a></div>`, true);
     return;
   }
   const raw = pubUrl(it.file_path), u = esc(raw); const n = (it.file_name||'').toLowerCase();
+  if(!raw || raw === '#'){ toast(lT('تعذّر تجهيز رابط الملف. أعد تحميل الصفحة وحاول مرة أخرى.','Lien du fichier indisponible. Rechargez la page.','Could not prepare the file link. Reload the page.'),'err'); return; }
   let body, dl = '';
   const dlBtns = `<div class="actions"><a class="btn" href="${u}" target="_blank" rel="noopener noreferrer" download="${esc(it.file_name || '')}">${I('download','s')} تنزيل</a><a class="btn sec" href="${u}" target="_blank" rel="noopener noreferrer">${I('ext','s')} فتح في نافذة جديدة</a></div>`;
   if(n.endsWith('.pdf')){ body = `<iframe class="pv" loading="lazy" src="${u}"></iframe>`; dl = dlBtns; }
@@ -3106,8 +3112,12 @@ function preview(id){
   else if(OFFICE_RE.test(n)){ body = officeView(raw); dl = `<div class="actions"><a class="btn sec" href="${u}" target="_blank" rel="noopener noreferrer">${I('ext','s')} تنزيل / فتح</a></div>`; }
   else if(/\.(mp3|wav|m4a|ogg)$/.test(n)){ body = `<audio controls src="${u}" style="width:100%"></audio>`; dl = dlBtns; }
   else { body = `<p class="cap">لا توجد معاينة لهذا النوع من الملفات.</p>`; dl = `<div class="actions"><a class="btn" href="${u}" target="_blank" rel="noopener noreferrer">${I('ext','s')} تنزيل / فتح</a></div>`; }
-  openModal(`<h3 dir="auto">${esc(it.title)}</h3>${body}${dl}`, true);
+  const back = `<div class="actions pvm" style="justify-content:flex-start"><button class="btn sec" data-a="close">${I('x','s')} ${lT('رجوع','Retour','Back')}</button></div>`;
+  openModal(`${back}<h3 dir="auto">${esc(it.title)}</h3><div id="pvbody">${body}</div>${dl}`, true);
+  /* p103: لو الملف محذوف أو الرابط منتهٍ نعرض رسالة عربية بدل 404 الخام */
+  try{ fetch(raw, { method:'HEAD' }).then(r => { if(r && !r.ok && r.status !== 405){ const b = document.getElementById('pvbody'); if(b) b.innerHTML = `<div class="infobox">${lT('هذا الملف لم يعد موجوداً أو انتهى رابطه. أخبر معلمك ليعيد رفعه.','Ce fichier n’existe plus ou son lien a expiré. Prévenez votre enseignant.','This file no longer exists or its link has expired. Please tell your teacher.')}</div>`; } }).catch(() => {}); }catch(_){}
 }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.querySelector('#modal .pvm')) closeModal(); });
 
 /* ============ دخول المدرس ============ */
 function login(){
@@ -13827,7 +13837,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA_EV
 window.addEventListener('appinstalled', () => { PWA_EV = null; try{ toast(lT('تم تثبيت التطبيق ✓', 'Application installée ✓', 'App installed ✓')); if(state.tab === 'contact') render(); }catch(_){} });
 
 /* ===== تحديث آمن مرة واحدة عند توفر نسخة جديدة (لا يعيد التحميل أثناء امتحان ولا يمسح أي بيانات) ===== */
-const APP_VER = 'v2027.01.01-p101';
+const APP_VER = 'v2027.01.02-p104';
 let _updT = 0;
 async function checkNewVersion(){
   try{
@@ -15150,12 +15160,19 @@ function savedTab(){
     return id;
   }catch(_){ return 'home'; }
 }
+try{ history.scrollRestoration = 'manual'; }catch(_){}
 function routeFromHash(){
   try{
     if(state.loading) return;
-    const id = tabFromHash() || (((location.hash || '') === '' || location.hash === '#') ? savedTab() : '');
+    const _first = !window._foRouted;
+    if(_first) setTimeout(() => { try{ window.scrollTo(0,0); }catch(_){} }, 0);
+    const id = tabFromHash() || (((location.hash || '') === '' || location.hash === '#') ? (state.me ? savedTab() : 'home') : '');
     window._foRouted = true;
-    if(!id) return;
+    if(!id){
+      const bad = (location.hash || '').match(/^#\/([^\/?]+)/);
+      if(bad && !state.loading){ toast(lT('القسم «' + bad[1] + '» غير موجود. رجعناك للرئيسية.','La section « ' + bad[1] + ' » n’existe pas. Retour à l’accueil.','The section “' + bad[1] + '” does not exist. Back to home.'),'err'); try{ history.replaceState(null, '', location.pathname + location.search + '#/home'); }catch(_){} if(state.tab !== 'home') H.tab('home', null, true); }
+      return;
+    }
     tabSave(id);
     if(id === state.tab){ if(!location.hash && ROUTES[id]) hashPush(id); return; }
     H.tab(id, null, true);
